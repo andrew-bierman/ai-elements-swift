@@ -42,6 +42,48 @@ import SwiftUI
 #endif
 
 #if DEBUG
+#Preview("Code and artifact components") {
+    ScrollView {
+        VStack(alignment: .leading, spacing: 18) {
+            AICodeBlock(
+                """
+                import SwiftUI
+
+                struct Greeting: View {
+                    let name: String  // Shown in the header
+
+                    var body: some View {
+                        Text("Hello, \\(name)!")
+                    }
+                }
+                """,
+                language: .swift,
+                title: "Greeting.swift"
+            )
+            AICodeBlock(
+                "{\"name\": \"swift-ai-elements\", \"stars\": 42, \"private\": true}",
+                language: .json,
+                title: "package.json"
+            )
+            AIArtifact(
+                title: "Release checklist",
+                kind: .markdown,
+                content: """
+                # Release checklist
+
+                - [x] Freeze the schema
+                - [ ] Publish the package
+                - [ ] Announce the release
+                """,
+                metadata: [AIArtifactMetadata(label: "Language", value: "Markdown")],
+                onExport: { _ in }
+            )
+        }.padding(24)
+    }.frame(width: 620, height: 760)
+}
+#endif
+
+#if DEBUG
 #Preview("Core chat states") {
     ScrollView {
         VStack(alignment: .leading, spacing: 18) {
