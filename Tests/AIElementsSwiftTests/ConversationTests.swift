@@ -15,7 +15,8 @@ struct AIConversationScrollStateTests {
     @Test("New content while pinned asks the view to scroll")
     func followsWhenPinned() {
         var state = AIConversationScrollState()
-        #expect(state.contentDidGrow(newItems: 1))
+        let grew1 = state.contentDidGrow(newItems: 1)
+        #expect(grew1)
         #expect(state.unreadCount == 0)
     }
 
@@ -36,8 +37,10 @@ struct AIConversationScrollStateTests {
         state.bottomVisibilityChanged(false)
         #expect(state.isPausedByUser)
         #expect(state.shouldShowScrollButton)
-        #expect(!state.contentDidGrow(newItems: 2))
-        #expect(!state.contentDidGrow(newItems: 1))
+        let grew2 = state.contentDidGrow(newItems: 2)
+        #expect(!grew2)
+        let grew3 = state.contentDidGrow(newItems: 1)
+        #expect(!grew3)
         #expect(state.unreadCount == 3)
     }
 
@@ -49,7 +52,8 @@ struct AIConversationScrollStateTests {
         state.bottomVisibilityChanged(true)
         #expect(!state.isPausedByUser)
         #expect(state.unreadCount == 0)
-        #expect(state.contentDidGrow(newItems: 1))
+        let grew4 = state.contentDidGrow(newItems: 1)
+        #expect(grew4)
     }
 
     @Test("Jumping to the bottom resets the pill")
