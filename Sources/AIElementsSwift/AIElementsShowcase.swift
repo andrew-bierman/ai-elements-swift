@@ -84,6 +84,26 @@ import SwiftUI
 #endif
 
 #if DEBUG
+#Preview("Context meter and citations") {
+    ScrollView {
+        VStack(alignment: .leading, spacing: 20) {
+            AIContextMeter(system: 2_000, history: 18_000, tools: 4_000, output: 1_000, capacity: 128_000)
+            AIContextMeter(system: 2_000, history: 92_000, tools: 8_000, output: 3_000, capacity: 128_000)
+            AIContextMeter(system: 2_000, history: 118_000, tools: 6_000, output: 4_000, capacity: 128_000)
+            HStack(spacing: 8) {
+                AICitation(number: 1, title: "Launch planning — meeting notes",
+                            url: URL(string: "https://www.example.com/launch-planning")!,
+                            snippet: "Let's launch Friday once the final review is complete.", onOpen: { _ in })
+                AICitation(number: 2, title: "Release checklist",
+                            url: URL(string: "https://docs.example.org/checklist")!,
+                            snippet: "Confirm the rollback plan before tagging the release.", onOpen: { _ in })
+            }
+        }.padding(24)
+    }.frame(width: 520, height: 560)
+}
+#endif
+
+#if DEBUG
 #Preview("Core chat states") {
     ScrollView {
         VStack(alignment: .leading, spacing: 18) {
