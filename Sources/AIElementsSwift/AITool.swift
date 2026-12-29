@@ -26,6 +26,7 @@ public struct AITool: View {
     private let error: String?
     @State private var isExpanded: Bool
     @Environment(\.aiElementsTheme) private var theme
+    @ScaledMetric(relativeTo: .caption) private var iconSize: CGFloat = 14
 
     public init(
         title: String,
@@ -54,27 +55,27 @@ public struct AITool: View {
             .padding(.top, 10)
         } label: {
             HStack(spacing: 8) {
-                AIIcon(.wrench, size: 14).foregroundStyle(theme.muted)
-                Text(title).font(.system(size: 12, weight: .medium))
+                AIIcon(.wrench, size: iconSize).foregroundStyle(theme.muted)
+                Text(title).font(.footnote.weight(.medium))
                 Spacer(minLength: 8)
                 HStack(spacing: 4) {
                     AIExecutionIndicator(state: state).accessibilityHidden(true)
-                    Text(state.label).font(.system(size: 11)).foregroundStyle(theme.muted)
+                    Text(state.label).font(.caption).foregroundStyle(theme.muted)
                 }
             }
             .accessibilityElement(children: .combine)
         }
         .disclosureGroupStyle(AIElementsDisclosureStyle())
         .padding(12)
-        .background(theme.surface, in: RoundedRectangle(cornerRadius: 10))
+        .liquidGlassSurface(cornerRadius: 10)
         .overlay(RoundedRectangle(cornerRadius: 10).stroke(theme.border, lineWidth: 1))
     }
 
     @ViewBuilder private func section(_ title: String, text: String?) -> some View {
         if let text, !text.isEmpty {
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.system(size: 11, weight: .semibold)).foregroundStyle(theme.muted)
-                Text(verbatim: text).font(.system(size: 12, design: .monospaced))
+                Text(title).font(.caption.weight(.semibold)).foregroundStyle(theme.muted)
+                Text(verbatim: text).font(.footnote.monospaced())
                     .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
             }

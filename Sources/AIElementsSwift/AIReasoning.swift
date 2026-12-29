@@ -22,6 +22,7 @@ public struct AIReasoning: View {
     private let elapsedSeconds: TimeInterval?
     @State private var isExpanded: Bool
     @Environment(\.aiElementsTheme) private var theme
+    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 16
 
     public init(
         summary: String,
@@ -38,7 +39,7 @@ public struct AIReasoning: View {
     public var body: some View {
         DisclosureGroup(isExpanded: $isExpanded) {
             if !summary.isEmpty {
-                AIResponse(summary, inlineContent: Self.summaryInlineContent).font(.system(size: 12))
+                AIResponse(summary, inlineContent: Self.summaryInlineContent).font(.footnote)
                     .foregroundStyle(theme.muted)
                     .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
@@ -47,17 +48,17 @@ public struct AIReasoning: View {
             }
         } label: {
             HStack(spacing: 8) {
-                AIIcon(.brain, size: 16).accessibilityHidden(true)
+                AIIcon(.brain, size: iconSize).accessibilityHidden(true)
                 Group {
                     if state == .completed {
                         Text(state.label)
                     } else {
                         AIShimmer(state.label)
                     }
-                }.font(.system(size: 12, weight: .medium))
+                }.font(.footnote.weight(.medium))
                 Spacer(minLength: 8)
                 if let duration = Self.durationLabel(elapsedSeconds) {
-                    Text(duration).font(.system(size: 11).monospacedDigit())
+                    Text(duration).font(.caption.monospacedDigit())
                         .foregroundStyle(theme.muted)
                         .accessibilityLabel("Elapsed \(duration)")
                 }

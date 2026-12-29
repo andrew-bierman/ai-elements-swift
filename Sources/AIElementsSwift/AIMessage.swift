@@ -11,6 +11,8 @@ public struct AIMessage<Content: View>: View {
     public let role: AIMessageRole
     private let content: Content
     @Environment(\.aiElementsTheme) private var theme
+    @ScaledMetric(relativeTo: .body) private var bubbleHorizontalPadding: CGFloat = 14
+    @ScaledMetric(relativeTo: .body) private var bubbleVerticalPadding: CGFloat = 10
 
     public init(role: AIMessageRole, @ViewBuilder content: () -> Content) {
         self.role = role
@@ -23,9 +25,9 @@ public struct AIMessage<Content: View>: View {
                 HStack(alignment: .top, spacing: 0) {
                     Spacer(minLength: 24)
                     content
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 10)
-                        .background(theme.surface, in: RoundedRectangle(cornerRadius: 14))
+                        .padding(.horizontal, bubbleHorizontalPadding)
+                        .padding(.vertical, bubbleVerticalPadding)
+                        .liquidGlassSurface(cornerRadius: 14)
                 }
             } else {
                 content.frame(maxWidth: .infinity, alignment: .leading)

@@ -13,6 +13,7 @@ public struct AIShimmer: View {
 
     public var body: some View {
         Text(verbatim: text)
+            .accessibilityLabel(text)
             .overlay {
                 if !reduceMotion {
                     AIShimmerSweep(text: text)

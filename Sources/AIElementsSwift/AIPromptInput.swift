@@ -9,6 +9,7 @@ public struct AIPromptInput<Header: View, Editor: View, Footer: View>: View {
     private let editor: Editor
     private let footer: Footer
     @Environment(\.aiElementsTheme) private var theme
+    @ScaledMetric(relativeTo: .body) private var padding: CGFloat = 10
 
     public init(
         isFocused: Bool = false,
@@ -28,8 +29,9 @@ public struct AIPromptInput<Header: View, Editor: View, Footer: View>: View {
             editor
             footer
         }
-        .padding(10)
-        .background(theme.surface, in: RoundedRectangle(cornerRadius: 12))
+        .padding(padding)
+        .liquidGlassSurface(cornerRadius: 12)
         .overlay(RoundedRectangle(cornerRadius: 12).stroke(isFocused ? theme.accent.opacity(0.5) : theme.border, lineWidth: 1))
+        .accessibilityLabel("Message input")
     }
 }

@@ -20,6 +20,7 @@ public struct AIThinkingSlider: View {
     private let selectedID: String
     private let onSelect: (String) -> Void
     @Environment(\.aiElementsTheme) private var theme
+    @ScaledMetric(relativeTo: .body) private var rowSpacing: CGFloat = 7
 
     public init(title: String = "Thinking level", choices: [AIThinkingChoice], selectedID: String,
                 onSelect: @escaping (String) -> Void) {
@@ -36,11 +37,11 @@ public struct AIThinkingSlider: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 7) {
+        VStack(alignment: .leading, spacing: rowSpacing) {
             HStack {
-                Text(title).font(.system(size: 13))
+                Text(title).font(.callout)
                 Spacer()
-                Text(valueLabel).font(.system(size: 12, weight: .medium)).foregroundStyle(theme.muted)
+                Text(valueLabel).font(.footnote.weight(.medium)).foregroundStyle(theme.muted)
             }
             Slider(value: Binding(get: { Double(selectedIndex ?? 0) }, set: { value in
                 guard selectedIndex != nil,
@@ -48,8 +49,10 @@ public struct AIThinkingSlider: View {
                 onSelect(choice.id)
             }), in: 0...Double(max(available.count - 1, 1)), step: 1)
                 .tint(theme.accent)
+                .sensoryFeedback(.selection, trigger: selectedID)
                 .disabled(available.count < 2 || selectedIndex == nil)
                 .accessibilityLabel(title)
+                .accessibilityHint("Adjust thinking level")
                 .accessibilityValue(valueLabel)
             if available.count > 1 {
                 HStack(spacing: 0) {
@@ -62,10 +65,10 @@ public struct AIThinkingSlider: View {
                     Text(available.first?.title ?? "")
                     Spacer()
                     Text(available.last?.title ?? "")
-                }.font(.system(size: 10)).foregroundStyle(theme.muted).accessibilityHidden(true)
+                }.font(.caption2).foregroundStyle(theme.muted).accessibilityHidden(true)
             }
             if let reason = choices.first(where: { $0.id == selectedID })?.disabledReason {
-                Text(reason).font(.system(size: 11)).foregroundStyle(theme.muted)
+                Text(reason).font(.caption).foregroundStyle(theme.muted)
             }
         }
     }

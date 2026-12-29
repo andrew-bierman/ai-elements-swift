@@ -20,6 +20,7 @@ public struct AIModelSelector: View {
     private let currentTitle: String?
     private let onSelect: (String) -> Void
     @Environment(\.aiElementsTheme) private var theme
+    @ScaledMetric(relativeTo: .body) private var rowVerticalPadding: CGFloat = 10
 
     public init(choices: [AIModelChoice], selectedID: String, currentTitle: String? = nil,
                 onSelect: @escaping (String) -> Void) {
@@ -35,7 +36,7 @@ public struct AIModelSelector: View {
                 if !choices.contains(where: { $0.id == selectedID }) {
                     VStack(alignment: .leading, spacing: 4) {
                         row(title: currentTitle ?? selectedID, selected: true)
-                        Text("Current custom model").font(.system(size: 11)).foregroundStyle(theme.muted)
+                        Text("Current custom model").font(.caption).foregroundStyle(theme.muted)
                             .padding(.horizontal, 16).padding(.bottom, 8)
                     }
                 }
@@ -47,9 +48,11 @@ public struct AIModelSelector: View {
                         row(title: choice.title, selected: choice.id == selectedID)
                     }
                     .buttonStyle(.plain)
+                    .sensoryFeedback(.selection, trigger: selectedID)
                     .disabled(choice.disabledReason != nil)
                     .help(choice.disabledReason ?? choice.title)
-                    .accessibilityAddTraits(choice.id == selectedID ? .isSelected : [])
+                    .accessibilityHint(choice.disabledReason ?? "Select \(choice.title)")
+                    .accessibilityAddTraits(choice.id == selectedID ? [.isSelected, .isButton] : [.isButton])
                 }
             }
         }.frame(maxHeight: 280)
@@ -57,11 +60,11 @@ public struct AIModelSelector: View {
 
     private func row(title: String, selected: Bool) -> some View {
         HStack {
-            Text(title).font(.system(size: 13))
+            Text(title).font(.callout)
             Spacer()
             if selected { AIIcon(.check, size: 12).accessibilityHidden(true) }
         }
-        .padding(.horizontal, 16).padding(.vertical, 10).contentShape(Rectangle())
+        .padding(.horizontal, 16).padding(.vertical, rowVerticalPadding).contentShape(Rectangle())
         .background(selected ? theme.surface : Color.clear)
     }
 }

@@ -22,6 +22,7 @@ public struct AIActivityRow: View {
     private let detail: String?
     private let state: AIActivityState
     @Environment(\.aiElementsTheme) private var theme
+    @ScaledMetric(relativeTo: .caption) private var indicatorSize: CGFloat = 16
 
     public init(title: String, detail: String? = nil, state: AIActivityState) {
         self.title = title
@@ -31,16 +32,18 @@ public struct AIActivityRow: View {
 
     public var body: some View {
         HStack(alignment: .top, spacing: 8) {
-            stateIndicator.frame(width: 16, height: 16).accessibilityHidden(true)
+            stateIndicator.frame(width: indicatorSize, height: indicatorSize).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(.system(size: 12, weight: .medium))
+                Text(title).font(.footnote.weight(.medium))
                 if let detail, !detail.isEmpty {
-                    Text(detail).font(.system(size: 12)).foregroundStyle(theme.muted)
+                    Text(detail).font(.footnote).foregroundStyle(theme.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
         .accessibilityElement(children: .combine)
+        .accessibilityLabel(title)
+        .accessibilityHint(state.accessibilityDescription)
         .accessibilityValue(state.accessibilityDescription)
     }
 
