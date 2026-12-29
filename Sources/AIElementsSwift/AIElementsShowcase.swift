@@ -102,3 +102,45 @@ import SwiftUI
     }.frame(width: 560, height: 820)
 }
 #endif
+
+#if DEBUG
+private struct BranchSuggestionsShowcase: View {
+    @State private var branchSelection = 1
+    @State private var lastSuggestion = "None"
+
+    private let summaries: [AIBranchSummary] = [
+        AIBranchSummary(title: "Initial plan", detail: "Launch on Thursday"),
+        AIBranchSummary(title: "Review feedback", detail: "Launch on Friday"),
+        AIBranchSummary(title: "Final", detail: "Friday after review")
+    ]
+
+    private let suggestions: [AISuggestion] = [
+        AISuggestion(title: "Summarize decisions", icon: .fileText),
+        AISuggestion(title: "Find action items", icon: .check),
+        AISuggestion(title: "Compare options", icon: .slidersHorizontal),
+        AISuggestion(title: "Draft a follow-up", icon: .squarePen)
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            AIBranch(count: 3, selection: $branchSelection)
+            AIBranch(count: 3, selection: $branchSelection, summaries: summaries)
+            AISuggestions(suggestions: suggestions, layout: .horizontal) { suggestion in
+                lastSuggestion = suggestion.title
+            }
+            AISuggestions(suggestions: suggestions, layout: .wrapping) { suggestion in
+                lastSuggestion = suggestion.title
+            }
+            Text("Selected suggestion: \(lastSuggestion)")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+        .padding(24)
+        .frame(width: 520)
+    }
+}
+
+#Preview("Branch and suggestions") {
+    BranchSuggestionsShowcase()
+}
+#endif
