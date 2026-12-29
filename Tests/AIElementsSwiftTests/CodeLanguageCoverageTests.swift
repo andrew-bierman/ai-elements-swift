@@ -171,6 +171,23 @@ struct CodeLanguageCoverageTests {
         #expect(texts(.string, in: tokens) == ["'/x'"])
     }
 
+    @Test("PHP variables named like keywords stay plain")
+    func phpVariables() {
+        let code = "function f($array) { return $array; }"
+        let tokens = AICodeTokenizer.tokenize(code, language: .php)
+        #expect(texts(.keyword, in: tokens) == ["function", "return"])
+        #expect(tokens.map(\.text).joined() == code)
+    }
+
+    @Test("CSS keywords inside longer names stay plain")
+    func cssNames() {
+        let code = "@media print { .media { transition-timing-function: ease; cursor: not-allowed; "
+            + "--from: var(--to); margin: auto !important; } }"
+        let tokens = AICodeTokenizer.tokenize(code, language: .css)
+        #expect(texts(.keyword, in: tokens) == ["media", "var", "auto", "important"])
+        #expect(tokens.map(\.text).joined() == code)
+    }
+
     @Test("Python docstrings are one string with either delimiter", arguments: [
         "'''doc'''", "\"\"\"doc\"\"\"", "'''it's\n\"two\" lines'''", "'''open\nended"
     ])
@@ -216,6 +233,76 @@ struct OriginalLanguageRegressionTests {
             AICodeToken(kind: .keyword, text: "return"),
             AICodeToken(kind: .plain, text: " "),
             AICodeToken(kind: .keyword, text: "null")
+        ])
+    }
+
+    @Test("Python output is unchanged")
+    func python() {
+        let code = "def f(x):  # c\n    return \"\"\"a\nb\"\"\" if x else None"
+        #expect(AICodeTokenizer.tokenize(code, language: .python) == [
+            AICodeToken(kind: .keyword, text: "def"),
+            AICodeToken(kind: .plain, text: " "),
+            AICodeToken(kind: .plain, text: "f"),
+            AICodeToken(kind: .plain, text: "("),
+            AICodeToken(kind: .plain, text: "x"),
+            AICodeToken(kind: .plain, text: "):  "),
+            AICodeToken(kind: .comment, text: "# c"),
+            AICodeToken(kind: .plain, text: "\n    "),
+            AICodeToken(kind: .keyword, text: "return"),
+            AICodeToken(kind: .plain, text: " "),
+            AICodeToken(kind: .string, text: "\"\"\"a\nb\"\"\""),
+            AICodeToken(kind: .plain, text: " "),
+            AICodeToken(kind: .keyword, text: "if"),
+            AICodeToken(kind: .plain, text: " "),
+            AICodeToken(kind: .plain, text: "x"),
+            AICodeToken(kind: .plain, text: " "),
+            AICodeToken(kind: .keyword, text: "else"),
+            AICodeToken(kind: .plain, text: " "),
+            AICodeToken(kind: .keyword, text: "None")
+        ])
+    }
+
+    @Test("Shell output is unchanged")
+    func bash() {
+        let code = "if [ -f \"$HOME/.x\" ]; then echo 'ok' # done\nfi"
+        #expect(AICodeTokenizer.tokenize(code, language: .bash) == [
+            AICodeToken(kind: .keyword, text: "if"),
+            AICodeToken(kind: .plain, text: " [ -"),
+            AICodeToken(kind: .plain, text: "f"),
+            AICodeToken(kind: .plain, text: " "),
+            AICodeToken(kind: .string, text: "\"$HOME/.x\""),
+            AICodeToken(kind: .plain, text: " ]; "),
+            AICodeToken(kind: .keyword, text: "then"),
+            AICodeToken(kind: .plain, text: " "),
+            AICodeToken(kind: .plain, text: "echo"),
+            AICodeToken(kind: .plain, text: " "),
+            AICodeToken(kind: .string, text: "'ok'"),
+            AICodeToken(kind: .plain, text: " "),
+            AICodeToken(kind: .comment, text: "# done"),
+            AICodeToken(kind: .plain, text: "\n"),
+            AICodeToken(kind: .keyword, text: "fi")
+        ])
+    }
+
+    @Test("Go output is unchanged")
+    func go() {
+        let code = "func main() { s := `a`; n := 0x1F /* c */ } // d"
+        #expect(AICodeTokenizer.tokenize(code, language: .go) == [
+            AICodeToken(kind: .keyword, text: "func"),
+            AICodeToken(kind: .plain, text: " "),
+            AICodeToken(kind: .plain, text: "main"),
+            AICodeToken(kind: .plain, text: "() { "),
+            AICodeToken(kind: .plain, text: "s"),
+            AICodeToken(kind: .plain, text: " := "),
+            AICodeToken(kind: .string, text: "`a`"),
+            AICodeToken(kind: .plain, text: "; "),
+            AICodeToken(kind: .plain, text: "n"),
+            AICodeToken(kind: .plain, text: " := "),
+            AICodeToken(kind: .number, text: "0x1F"),
+            AICodeToken(kind: .plain, text: " "),
+            AICodeToken(kind: .comment, text: "/* c */"),
+            AICodeToken(kind: .plain, text: " } "),
+            AICodeToken(kind: .comment, text: "// d")
         ])
     }
 
