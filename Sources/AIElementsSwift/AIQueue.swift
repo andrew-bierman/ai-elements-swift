@@ -29,7 +29,7 @@ public enum AIQueueStatus: String, Equatable, Sendable, CaseIterable {
         case .running: .clock
         case .completed: .circleCheckBig
         case .failed: .circleX
-        case .cancelled: .circleX
+        case .cancelled: .x
         }
     }
 }

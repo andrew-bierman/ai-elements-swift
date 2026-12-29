@@ -178,5 +178,7 @@ struct AIQueueActionTests {
         #expect(AIQueueStatus.queued.iconName == .circle)
         #expect(AIQueueStatus.running.iconName == .clock)
         #expect(AIQueueStatus.completed.iconName == .circleCheckBig)
+        #expect(AIQueueStatus.failed.iconName == .circleX)
+        #expect(AIQueueStatus.cancelled.iconName == .x)
     }
 }
