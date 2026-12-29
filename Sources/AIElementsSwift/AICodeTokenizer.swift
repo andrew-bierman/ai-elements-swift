@@ -57,6 +57,37 @@ public enum AICodeLanguage: String, CaseIterable, Sendable, Equatable, Identifia
 
     /// SF Symbol used to identify a code surface.
     public var systemName: String { "chevron.left.forwardslash.chevron.right" }
+
+    /// Resolves a Markdown fence info string (such as `rust`, `c++`, or
+    /// `python title="app.py"`) to a supported language.
+    ///
+    /// Only the first whitespace-separated token is read, ignoring case.
+    /// Missing and unknown languages resolve to `plainText`.
+    public static func resolve(fenceInfo: String?) -> AICodeLanguage {
+        let token = fenceInfo?.split(whereSeparator: { $0.isWhitespace }).first?.lowercased() ?? ""
+        switch token {
+        case "swift": return .swift
+        case "ts", "tsx", "typescript", "js", "jsx", "javascript": return .typescript
+        case "py", "python", "python3": return .python
+        case "json", "jsonc", "jsonl": return .json
+        case "sh", "bash", "zsh", "shell": return .bash
+        case "go", "golang": return .go
+        case "rust", "rs": return .rust
+        case "java": return .java
+        case "kotlin", "kt", "kts": return .kotlin
+        case "c", "h": return .c
+        case "cpp", "c++", "cc", "hpp", "cxx": return .cpp
+        case "csharp", "cs", "c#": return .csharp
+        case "ruby", "rb": return .ruby
+        case "php": return .php
+        case "sql", "psql", "mysql", "sqlite": return .sql
+        case "yaml", "yml": return .yaml
+        case "html", "htm": return .html
+        case "xml", "svg", "plist": return .xml
+        case "css", "scss", "less": return .css
+        default: return .plainText
+        }
+    }
 }
 
 /// The kinds of token produced by `AICodeTokenizer`.
