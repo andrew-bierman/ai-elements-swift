@@ -194,6 +194,19 @@ struct AIConversationScrollStateTests {
         #expect(state.isPausedByUser)
     }
 
+    @Test("A negative threshold is treated as zero")
+    func negativeThreshold() {
+        var state = AIConversationScrollState(bottomThreshold: -10)
+        #expect(state.bottomThreshold == 0)
+        state.scrollGeometryChanged(offsetY: 1_400, contentHeight: 2_000, viewportHeight: 600)
+        state.scrollGeometryChanged(offsetY: 1_300, contentHeight: 2_000, viewportHeight: 600)
+        #expect(state.isPausedByUser)
+        // The exact end of the content must still count as the bottom.
+        state.scrollGeometryChanged(offsetY: 1_400, contentHeight: 2_000, viewportHeight: 600)
+        #expect(state.isAtBottom)
+        #expect(!state.isPausedByUser)
+    }
+
     @Test("Returning to the bottom resumes following and clears unread")
     func resumes() {
         var scroll = ScrollSimulator()
