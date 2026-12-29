@@ -239,3 +239,17 @@ private struct BranchSuggestionsShowcase: View {
     }.frame(width: 520, height: 420)
 }
 #endif
+
+#if DEBUG
+#Preview("Message toolbar and feedback") {
+    VStack(alignment: .leading, spacing: 20) {
+        AIMessage(role: .assistant) {
+            Text("The team agreed to launch Friday after the final review.").font(.system(size: 14))
+        }
+        AIMessageToolbar(text: "The team agreed to launch Friday after the final review.", visibility: .always)
+        AIFeedbackControl(initialValue: .down)
+    }
+    .padding(24)
+    .frame(width: 520)
+}
+#endif
