@@ -8,6 +8,7 @@ public struct AIDisclosure<Content: View>: View {
     private let content: Content
     @State private var isExpanded: Bool
     @Environment(\.aiElementsTheme) private var theme
+    @ScaledMetric(relativeTo: .caption) private var iconSize: CGFloat = 13
 
     public init(
         title: String,
@@ -26,8 +27,8 @@ public struct AIDisclosure<Content: View>: View {
             content.padding(.top, 8)
         } label: {
             HStack(spacing: 6) {
-                if let icon { AIIcon(icon, size: 13).accessibilityHidden(true) }
-                Text(title).font(.system(size: 12, weight: .medium))
+                if let icon { AIIcon(icon, size: iconSize).accessibilityHidden(true) }
+                Text(title).font(.footnote.weight(.medium))
             }.foregroundStyle(theme.muted)
         }
         .disclosureGroupStyle(AIElementsDisclosureStyle())
@@ -37,6 +38,8 @@ public struct AIDisclosure<Content: View>: View {
 /// Shared Lucide trigger matching the upstream trailing-chevron disclosures.
 struct AIElementsDisclosureStyle: DisclosureGroupStyle {
     @Environment(\.aiElementsTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ScaledMetric(relativeTo: .caption) private var chevronSize: CGFloat = 14
 
     func makeBody(configuration: Configuration) -> some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -45,14 +48,19 @@ struct AIElementsDisclosureStyle: DisclosureGroupStyle {
             } label: {
                 HStack(spacing: 8) {
                     configuration.label
-                    AIIcon(.chevronDown, size: 14)
+                    AIIcon(.chevronDown, size: chevronSize)
                         .rotationEffect(.degrees(configuration.isExpanded ? 180 : 0))
                         .foregroundStyle(theme.muted)
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: configuration.isExpanded)
+            .sensoryFeedback(.selection, trigger: configuration.isExpanded)
+            .accessibilityLabel("Toggle details")
+            .accessibilityHint("Expand or collapse the details")
             .accessibilityValue(configuration.isExpanded ? "Expanded" : "Collapsed")
+            .accessibilityAddTraits(.isButton)
             if configuration.isExpanded { configuration.content }
         }
     }

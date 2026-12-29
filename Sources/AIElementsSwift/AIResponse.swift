@@ -5,6 +5,7 @@ public struct AIResponse: View {
     private let markdown: String
     private let inlineContent: ((String) -> AttributedString)?
     @Environment(\.aiElementsTheme) private var theme
+    @ScaledMetric(relativeTo: .body) private var cellPadding: CGFloat = 10
 
     /// Supply inlineContent to enforce host-specific link policies or render citations.
     /// Link activation follows SwiftUI's openURL environment. This view loads no remote media.
@@ -24,7 +25,7 @@ public struct AIResponse: View {
                 switch block {
                 case .code(let code):
                     ScrollView(.horizontal) {
-                        Text(code).font(.system(size: 12, design: .monospaced)).padding(12)
+                        Text(code).font(.footnote.monospaced()).padding(12)
                     }.background(theme.surface, in: RoundedRectangle(cornerRadius: 8))
                 case .line(let line):
                     lineView(line)
@@ -35,9 +36,9 @@ public struct AIResponse: View {
                                 GridRow {
                                     ForEach(Array(cells.enumerated()), id: \.offset) { _, cell in
                                         Text(attributed(cell))
-                                            .font(.system(size: 13, weight: index == 0 ? .semibold : .regular))
+                                            .font(.callout.weight(index == 0 ? .semibold : .regular))
                                             .frame(minWidth: 120, maxWidth: 240, alignment: .leading)
-                                            .padding(10)
+                                            .padding(cellPadding)
                                             .background(index == 0 ? theme.surface.opacity(0.7) : theme.surface)
                                             .overlay(Rectangle().stroke(theme.border, lineWidth: 0.5))
                                     }

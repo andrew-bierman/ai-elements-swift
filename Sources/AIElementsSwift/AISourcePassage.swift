@@ -8,6 +8,8 @@ public struct AISourcePassage: View {
     private let preview: String
     private let action: () -> Void
     @Environment(\.aiElementsTheme) private var theme
+    @ScaledMetric(relativeTo: .caption) private var iconSize: CGFloat = 12
+    @State private var tapCount = 0
 
     public init(number: Int, metadata: String, preview: String, action: @escaping () -> Void) {
         self.number = number
@@ -17,24 +19,30 @@ public struct AISourcePassage: View {
     }
 
     public var body: some View {
-        Button(action: action) {
+        Button {
+            tapCount += 1
+            action()
+        } label: {
             HStack(alignment: .top, spacing: 10) {
-                Text("\(number)").font(.system(size: 11, design: .monospaced))
+                Text("\(number)").font(.caption.monospaced())
                     .frame(minWidth: 22, minHeight: 22)
                     .background(theme.surface, in: RoundedRectangle(cornerRadius: 5))
                     .overlay(RoundedRectangle(cornerRadius: 5).stroke(theme.border, lineWidth: 1))
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(metadata).font(.system(size: 11, weight: .medium)).foregroundStyle(theme.muted)
-                    Text(preview).font(.system(size: 12)).lineLimit(3)
+                    Text(metadata).font(.caption.weight(.medium)).foregroundStyle(theme.muted)
+                    Text(preview).font(.footnote).lineLimit(3)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                AIIcon(.arrowUpRight, size: 12).foregroundStyle(theme.muted).accessibilityHidden(true)
+                AIIcon(.arrowUpRight, size: iconSize).foregroundStyle(theme.muted).accessibilityHidden(true)
             }
             .padding(.vertical, 8)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .sensoryFeedback(.selection, trigger: tapCount)
         .accessibilityElement(children: .combine)
+        .accessibilityLabel("Source \(number): \(metadata)")
         .accessibilityHint("Open source passage")
+        .accessibilityAddTraits(.isButton)
     }
 }
