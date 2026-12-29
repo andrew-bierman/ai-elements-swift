@@ -2,43 +2,96 @@ import SwiftUI
 
 /// Pure scroll-tracking state for `AIConversation`.
 ///
-/// The view feeds it two kinds of events: whether the bottom sentinel is
-/// visible, and when content grows. Everything else (pause detection, unread
+/// The view feeds it two kinds of events: the scroll geometry whenever it
+/// changes, and when content grows. Everything else (pause detection, unread
 /// counting, whether to auto-scroll) is decided here so it can be unit-tested
 /// without a view hierarchy.
 public struct AIConversationScrollState: Equatable, Sendable {
-    /// `true` while the newest content is on screen.
+    /// `true` while the newest content is on screen, within `bottomThreshold`.
+    /// Briefly `false` while following, between content growing and the view
+    /// catching up.
     public private(set) var isAtBottom: Bool
     /// `true` once the user scrolled away from the bottom; auto-scroll stays off
     /// until they return or jump back.
     public private(set) var isPausedByUser: Bool
     /// Items that arrived while the user was scrolled away.
     public private(set) var unreadCount: Int
-    /// Set when we asked the view to follow new content; the sentinel briefly
-    /// leaves the viewport while content grows, and that must not read as the
-    /// user scrolling away.
-    private var expectingGrowth: Bool
+    /// How far above the end of the content, in points, still counts as the bottom.
+    public let bottomThreshold: CGFloat
 
-    public init() {
+    /// Upward movement up to this many points is layout noise, not a scroll.
+    private static let movementTolerance: CGFloat = 1
+
+    private struct Geometry: Equatable, Sendable {
+        var offsetY: CGFloat
+        var contentHeight: CGFloat
+        var viewportHeight: CGFloat
+    }
+
+    /// The geometry that upward movement is measured from.
+    private var reference: Geometry?
+
+    public init(bottomThreshold: CGFloat = 32) {
         isAtBottom = true
         isPausedByUser = false
         unreadCount = 0
-        expectingGrowth = false
+        self.bottomThreshold = bottomThreshold
     }
 
     /// The jump-to-bottom pill is shown only while the user is paused above the bottom.
     public var shouldShowScrollButton: Bool { isPausedByUser && !isAtBottom }
 
-    /// The bottom sentinel entered or left the viewport.
+    /// The scroll position, content height, or viewport height changed.
+    ///
+    /// Only an upward scroll that ends above the bottom pauses following.
+    /// Content growth, a shrinking viewport (keyboard, rotation), and an
+    /// animated scroll to the bottom never move the offset up, so they don't.
+    ///
+    /// - Parameters:
+    ///   - offsetY: Distance from the top of the content to the top of the viewport.
+    ///   - contentHeight: Height of the scrollable content.
+    ///   - viewportHeight: Height of the visible area.
+    public mutating func scrollGeometryChanged(
+        offsetY: CGFloat,
+        contentHeight: CGFloat,
+        viewportHeight: CGFloat
+    ) {
+        let current = Geometry(offsetY: offsetY, contentHeight: contentHeight, viewportHeight: viewportHeight)
+        let distanceFromBottom = contentHeight - offsetY - viewportHeight
+
+        guard distanceFromBottom > bottomThreshold else {
+            reachedBottom()
+            reference = current
+            return
+        }
+
+        isAtBottom = false
+        guard let last = reference else {
+            reference = current
+            return
+        }
+
+        let movedUp = last.offsetY - offsetY
+        // The scroll view itself moves the offset up when content shrinks (lazy
+        // stacks correcting an estimated height) or the viewport grows.
+        let movedByLayout = max(last.contentHeight - contentHeight, 0)
+            + max(viewportHeight - last.viewportHeight, 0)
+
+        if movedUp > movedByLayout + Self.movementTolerance {
+            isPausedByUser = true
+        } else if movedUp > 0 && movedByLayout == 0 {
+            // Keep the old reference so a slow drag adds up instead of being
+            // dismissed as noise one small step at a time.
+            return
+        }
+        reference = current
+    }
+
+    /// The end of the content entered or left the viewport.
+    @available(*, deprecated, message: "Use scrollGeometryChanged(offsetY:contentHeight:viewportHeight:), which can tell a user scroll from content growth.")
     public mutating func bottomVisibilityChanged(_ isVisible: Bool) {
         if isVisible {
-            isAtBottom = true
-            isPausedByUser = false
-            unreadCount = 0
-            expectingGrowth = false
-        } else if expectingGrowth {
-            // Content grew under us; the scroll that follows will bring the bottom back.
-            return
+            reachedBottom()
         } else {
             isAtBottom = false
             isPausedByUser = true
@@ -53,16 +106,18 @@ public struct AIConversationScrollState: Equatable, Sendable {
             unreadCount += max(newItems, 0)
             return false
         }
-        expectingGrowth = true
         return true
     }
 
     /// The user tapped the pill (or the host jumped to the bottom).
     public mutating func didJumpToBottom() {
+        reachedBottom()
+    }
+
+    private mutating func reachedBottom() {
         isAtBottom = true
         isPausedByUser = false
         unreadCount = 0
-        expectingGrowth = true
     }
 }
 
