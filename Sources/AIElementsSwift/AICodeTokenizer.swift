@@ -157,9 +157,10 @@ public enum AICodeTokenizer {
                 index = tagName.nextIndex
                 continue
             }
-            if isIdentifierStart(character), let word = matchIdentifier(characters, at: index) {
+            if isIdentifierStart(character), let word = matchIdentifier(characters, at: index, rules: rules) {
                 flushPlain()
-                let kind: AICodeTokenKind = rules.isKeyword(word.token.text) ? .keyword : .plain
+                let isName = index > 0 && rules.namePrefixes.contains(characters[index - 1])
+                let kind: AICodeTokenKind = !isName && rules.isKeyword(word.token.text) ? .keyword : .plain
                 tokens.append(AICodeToken(kind: kind, text: word.token.text))
                 index = word.nextIndex
                 continue
@@ -290,9 +291,11 @@ public enum AICodeTokenizer {
         return (AICodeToken(kind: .number, text: String(characters[index..<end])), end)
     }
 
-    private static func matchIdentifier(_ characters: [Character], at index: Int) -> (token: AICodeToken, nextIndex: Int)? {
+    private static func matchIdentifier(_ characters: [Character], at index: Int,
+                                        rules: AICodeLanguageRules) -> (token: AICodeToken, nextIndex: Int)? {
         var end = index
-        while end < characters.count, isIdentifierPart(characters[end]) { end += 1 }
+        while end < characters.count,
+              isIdentifierPart(characters[end]) || rules.identifierJoiners.contains(characters[end]) { end += 1 }
         return (AICodeToken(kind: .plain, text: String(characters[index..<end])), end)
     }
 
@@ -339,6 +342,12 @@ public enum AICodeTokenizer {
         var tripleQuoteDelimiters: [String] = []
         /// Colours markup element names as keywords, whatever the name is.
         var highlightsTagNames = false
+        /// Characters that continue an identifier once it has started, so a keyword
+        /// inside a longer name (`function` in `transition-timing-function`) stays plain.
+        var identifierJoiners: Set<Character> = []
+        /// An identifier directly after one of these is a name, never a keyword
+        /// (`$class` in PHP; `--from`, `$none` and `.media` in CSS).
+        var namePrefixes: Set<Character> = []
         /// The source holds unquoted prose, so a quote inside a word (`don't`) and
         /// a line comment marker with no whitespace before it (`/docs#setup`) are text.
         var containsProse = false
@@ -546,7 +555,8 @@ public enum AICodeTokenizer {
                 ],
                 lineCommentPrefixes: ["//", "# ", "#!"],
                 blockComments: cStyleBlockComments,
-                stringDelimiters: ["\"", "'", "`"]
+                stringDelimiters: ["\"", "'", "`"],
+                namePrefixes: ["$"]
             )
         case .sql:
             return AICodeLanguageRules(
@@ -593,6 +603,8 @@ public enum AICodeTokenizer {
                 ],
                 blockComments: cStyleBlockComments,
                 stringDelimiters: ["\"", "'"],
+                identifierJoiners: ["-"],
+                namePrefixes: ["-", "$", ".", "#"],
                 containsProse: true
             )
         case .plainText:
