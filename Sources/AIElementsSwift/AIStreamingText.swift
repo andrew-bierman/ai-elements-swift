@@ -17,10 +17,13 @@ public struct AIStreamingText: View {
     private let inlineContent: ((String) -> AttributedString)?
 
     @Environment(\.aiElementsTheme) private var theme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @ScaledMetric(relativeTo: .body) private var cellPadding: CGFloat = 10
     @ScaledMetric(relativeTo: .body) private var blockSpacing: CGFloat = 7
 
+    /// Creates a streaming text view.
+    ///
+    /// `inlineContent` runs when a block's own content or the streaming state
+    /// changes, not on every update. If its output depends on other host data,
+    /// change this view's `id` when that data changes.
     public init(
         _ text: String,
         state: AIStreamingTextState = .streaming,
@@ -64,21 +67,13 @@ public struct AIStreamingText: View {
         )
     }
 
-    private var blocks: [AIStreamingBlock] {
-        guard rendersMarkdown else { return [] }
-        return AIStreamingMarkdown.parse(text, isStreaming: state.isActive)
-    }
-
-    private var lastContentBlockID: Int? {
-        blocks.last(where: {
-            if case .blank = $0.kind { return false }
-            return true
-        })?.id
-    }
-
     public var body: some View {
+        // Parse once per evaluation; every row below reads from this array.
+        let blocks = rendersMarkdown ? AIStreamingMarkdown.parse(text, isStreaming: state.isActive) : []
+        let lastContentBlockID = blocks.last(where: { $0.kind != .blank })?.id
+
         VStack(alignment: .leading, spacing: blockSpacing) {
-            contentBody
+            contentBody(blocks: blocks, lastContentBlockID: lastContentBlockID)
             if showsMetrics, let summary = metrics?.summaryText {
                 metricsPill(summary)
             }
@@ -90,7 +85,7 @@ public struct AIStreamingText: View {
         .accessibilityValue(state.label)
     }
 
-    @ViewBuilder private var contentBody: some View {
+    @ViewBuilder private func contentBody(blocks: [AIStreamingBlock], lastContentBlockID: Int?) -> some View {
         if text.isEmpty {
             if state.isActive {
                 AIShimmer("Generating…")
@@ -108,13 +103,83 @@ public struct AIStreamingText: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {
             ForEach(blocks) { block in
-                blockView(block, isTrailingActive: state.showsCursor && block.id == lastContentBlockID)
+                AIStreamingBlockRow(
+                    block: block,
+                    isTrailingActive: state.showsCursor && block.id == lastContentBlockID,
+                    isActive: state.isActive,
+                    cursorStyle: cursorStyle,
+                    showsCodeBlocks: showsCodeBlocks,
+                    inlineContent: inlineContent
+                )
+                .equatable()
             }
         }
     }
 
-    @ViewBuilder private func blockView(_ block: AIStreamingBlock, isTrailingActive: Bool) -> some View {
-        let stabilize = !block.isFinalized && state.isActive
+    private func metricsPill(_ summary: String) -> some View {
+        HStack(spacing: 6) {
+            if state.isActive {
+                Circle()
+                    .fill(theme.accent)
+                    .frame(width: 6, height: 6)
+                    .accessibilityHidden(true)
+            }
+            Text(summary)
+                .font(.caption2.monospacedDigit())
+                .foregroundStyle(theme.muted)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 4)
+        .liquidGlassSurface(style: .clear, cornerRadius: 10)
+        .overlay(RoundedRectangle(cornerRadius: 10).stroke(theme.border, lineWidth: 0.5))
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Streaming metrics: \(summary)")
+    }
+}
+
+/// One parsed block, compared by value so finalized blocks skip inline Markdown
+/// parsing while later tokens stream in.
+private struct AIStreamingBlockRow: View, Equatable {
+    let block: AIStreamingBlock
+    let isTrailingActive: Bool
+    let isActive: Bool
+    let cursorStyle: AIStreamingCursorStyle
+    let showsCodeBlocks: Bool
+    let inlineContent: ((String) -> AttributedString)?
+
+    @Environment(\.aiElementsTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ScaledMetric(relativeTo: .body) private var cellPadding: CGFloat = 10
+
+    init(
+        block: AIStreamingBlock,
+        isTrailingActive: Bool,
+        isActive: Bool,
+        cursorStyle: AIStreamingCursorStyle,
+        showsCodeBlocks: Bool,
+        inlineContent: ((String) -> AttributedString)?
+    ) {
+        self.block = block
+        self.isTrailingActive = isTrailingActive
+        self.isActive = isActive
+        self.cursorStyle = cursorStyle
+        self.showsCodeBlocks = showsCodeBlocks
+        self.inlineContent = inlineContent
+    }
+
+    /// Leaves out `inlineContent`: closures cannot be compared, and hosts
+    /// usually pass a new one on every update, which would defeat the skip.
+    /// Environment changes such as the theme still refresh the row.
+    nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.block == rhs.block
+            && lhs.isTrailingActive == rhs.isTrailingActive
+            && lhs.isActive == rhs.isActive
+            && lhs.cursorStyle == rhs.cursorStyle
+            && lhs.showsCodeBlocks == rhs.showsCodeBlocks
+    }
+
+    @ViewBuilder var body: some View {
+        let stabilize = !block.isFinalized && isActive
         switch block.kind {
         case .blank:
             Color.clear.frame(height: 5).accessibilityHidden(true)
@@ -188,7 +253,7 @@ public struct AIStreamingText: View {
                         title: infoString,
                         showsLineNumbers: false
                     )
-                    if !isClosed && state.isActive {
+                    if !isClosed && isActive {
                         streamingCodeBadge
                     }
                 }
@@ -240,26 +305,6 @@ public struct AIStreamingText: View {
         .padding(.horizontal, 4)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Streaming code block")
-    }
-
-    private func metricsPill(_ summary: String) -> some View {
-        HStack(spacing: 6) {
-            if state.isActive {
-                Circle()
-                    .fill(theme.accent)
-                    .frame(width: 6, height: 6)
-                    .accessibilityHidden(true)
-            }
-            Text(summary)
-                .font(.caption2.monospacedDigit())
-                .foregroundStyle(theme.muted)
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 4)
-        .liquidGlassSurface(style: .clear, cornerRadius: 10)
-        .overlay(RoundedRectangle(cornerRadius: 10).stroke(theme.border, lineWidth: 0.5))
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("Streaming metrics: \(summary)")
     }
 
     private func attributed(_ raw: String, stabilize: Bool) -> AttributedString {
