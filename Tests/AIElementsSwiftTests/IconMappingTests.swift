@@ -82,9 +82,9 @@ struct IconMappingTests {
         let imported = coverage.files.flatMap(\.icons)
         #expect(Set(imported.map(\.svg)).count == 33)
         for icon in imported {
-            #expect(AIIconName(rawValue: icon.swift) != nil, "missing case for \(icon.svg)")
+            #expect(AIIconName(rawValue: icon.swift) != nil)
             #expect(FileManager.default.fileExists(atPath:
-                root.appendingPathComponent("Upstream/Lucide/\(icon.svg).svg").path), icon.svg)
+                root.appendingPathComponent("Upstream/Lucide/\(icon.svg).svg").path))
         }
     }
 }
