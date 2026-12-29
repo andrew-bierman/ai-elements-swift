@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import AIElementsSwift
 
@@ -78,5 +79,62 @@ struct MarkdownParserLineRulesTests {
             return
         }
         #expect(AIMarkdownLineRules.isThematicBreak(raw))
+    }
+}
+
+@MainActor
+@Suite("Streaming block row equality")
+struct StreamingBlockRowEqualityTests {
+    private func row(
+        _ text: String = "Hello",
+        isFinalized: Bool = true,
+        isTrailingActive: Bool = false,
+        isActive: Bool = true,
+        cursorStyle: AIStreamingCursorStyle = .bar,
+        showsCodeBlocks: Bool = true,
+        inlineContent: ((String) -> AttributedString)? = nil
+    ) -> AIStreamingBlockRow {
+        AIStreamingBlockRow(
+            block: AIStreamingBlock(id: 0, kind: .paragraph(text), isFinalized: isFinalized),
+            isTrailingActive: isTrailingActive,
+            isActive: isActive,
+            cursorStyle: cursorStyle,
+            showsCodeBlocks: showsCodeBlocks,
+            inlineContent: inlineContent
+        )
+    }
+
+    @Test("Rows with the same inputs compare equal, so unchanged blocks can be skipped")
+    func unchangedRowsAreEqual() {
+        let isEqual = row() == row()
+        #expect(isEqual)
+    }
+
+    @Test("A change to any rendered input makes rows unequal")
+    func changedRowsDiffer() {
+        let base = row()
+        let sameAfterTextChange = base == row("Hello, world")
+        let sameAfterFinalizedChange = base == row(isFinalized: false)
+        let sameAfterCursorMove = base == row(isTrailingActive: true)
+        let sameAfterStreamEnd = base == row(isActive: false)
+        let sameAfterCursorStyleChange = base == row(cursorStyle: .dot)
+        let sameAfterCodeBlockToggle = base == row(showsCodeBlocks: false)
+        #expect(!sameAfterTextChange)
+        #expect(!sameAfterFinalizedChange)
+        #expect(!sameAfterCursorMove)
+        #expect(!sameAfterStreamEnd)
+        #expect(!sameAfterCursorStyleChange)
+        #expect(!sameAfterCodeBlockToggle)
+    }
+
+    @Test("Rows that render through a host closure never compare equal")
+    func hostInlineContentDisablesSkip() {
+        let render: (String) -> AttributedString = { AttributedString($0) }
+        let bothCustom = row(inlineContent: render) == row(inlineContent: render)
+        let customThenBuiltIn = row(inlineContent: render) == row()
+        let builtInThenCustom = row() == row(inlineContent: render)
+        #expect(!bothCustom)
+        #expect(!customThenBuiltIn)
+        #expect(!builtInThenCustom)
     }
 }

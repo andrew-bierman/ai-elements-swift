@@ -21,9 +21,10 @@ public struct AIStreamingText: View {
 
     /// Creates a streaming text view.
     ///
-    /// `inlineContent` runs when a block's own content or the streaming state
-    /// changes, not on every update. If its output depends on other host data,
-    /// change this view's `id` when that data changes.
+    /// With the built-in inline Markdown, a block is rendered again only when
+    /// its own content or the streaming state changes. A custom `inlineContent`
+    /// runs for every block on every update, because its output may depend on
+    /// host data this view cannot see, such as citations that arrive later.
     public init(
         _ text: String,
         state: AIStreamingTextState = .streaming,
@@ -139,13 +140,16 @@ public struct AIStreamingText: View {
 
 /// One parsed block, compared by value so finalized blocks skip inline Markdown
 /// parsing while later tokens stream in.
-private struct AIStreamingBlockRow: View, Equatable {
+struct AIStreamingBlockRow: View, Equatable {
     let block: AIStreamingBlock
     let isTrailingActive: Bool
     let isActive: Bool
     let cursorStyle: AIStreamingCursorStyle
     let showsCodeBlocks: Bool
     let inlineContent: ((String) -> AttributedString)?
+    /// Whether the host supplied `inlineContent`. Kept as a plain value so
+    /// `==` never has to read the closure itself.
+    let usesHostInlineContent: Bool
 
     @Environment(\.aiElementsTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -165,13 +169,21 @@ private struct AIStreamingBlockRow: View, Equatable {
         self.cursorStyle = cursorStyle
         self.showsCodeBlocks = showsCodeBlocks
         self.inlineContent = inlineContent
+        self.usesHostInlineContent = inlineContent != nil
     }
 
-    /// Leaves out `inlineContent`: closures cannot be compared, and hosts
-    /// usually pass a new one on every update, which would defeat the skip.
-    /// Environment changes such as the theme still refresh the row.
+    /// Rows that render through a host `inlineContent` closure never compare
+    /// equal, so they render on every update. A closure cannot be compared,
+    /// and its output can change while the block stays the same, for example
+    /// when citations arrive after the text. Skipping those rows would show
+    /// stale content.
+    ///
+    /// Rows that use the built-in inline Markdown compare by value.
+    /// Environment changes such as the theme still refresh every row.
     nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.block == rhs.block
+        !lhs.usesHostInlineContent
+            && !rhs.usesHostInlineContent
+            && lhs.block == rhs.block
             && lhs.isTrailingActive == rhs.isTrailingActive
             && lhs.isActive == rhs.isActive
             && lhs.cursorStyle == rhs.cursorStyle
