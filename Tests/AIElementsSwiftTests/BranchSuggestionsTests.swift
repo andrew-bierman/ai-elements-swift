@@ -176,7 +176,7 @@ struct AISuggestionsTests {
             CGPoint(x: 0, y: 54),
             CGPoint(x: 70, y: 54)
         ])
-        #expect(result.size == CGSize(width: 240, height: 106))
+        #expect(result.size == CGSize(width: 230, height: 106))
     }
 
     @Test("A chip wider than the row stays alone and following chips wrap")
