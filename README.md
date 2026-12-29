@@ -80,6 +80,7 @@ Your app supplies the content and state. Components do not call a model, retriev
 | Sources | `AISourcePassage`, `AIDisclosure` | Passage previews and expandable content |
 | Code | `AICodeBlock`, `AICodeTokenizer` | Syntax-highlighted code blocks with a language header, copy, wrap, and line numbers |
 | Artifacts | `AIArtifact` | Collapsible artifact cards with code, markdown, and preview tabs |
+| Approvals & queue | `AIConfirmation`, `AIQueue` | Tool approval cards with a risk summary, and a reorderable queue of pending tasks |
 | Styling | `AIElementsTheme`, `AIIcon`, `AILiquidGlass` | Environment-based colors, SF Symbols, and Liquid Glass surfaces |
 
 `AIPromptInput` accepts your own editor; keyboard shortcuts, sending, uploads, and mention autocomplete remain under your control. Model controls use host-supplied choices and callbacks so your app can enforce provider capabilities and save preferences.
