@@ -2,26 +2,26 @@ import Foundation
 import Testing
 @testable import AIElementsSwift
 
-@Suite("Streaming phase and cursor state")
-struct AIStreamingPhaseTests {
-    @Test("Every phase has a non-empty label and expected activity flags")
-    func phaseProperties() {
-        #expect(AIStreamingPhase.idle.label == "Ready")
-        #expect(AIStreamingPhase.streaming.label == "Streaming")
-        #expect(AIStreamingPhase.paused.label == "Paused")
-        #expect(AIStreamingPhase.completed.label == "Completed")
-        #expect(AIStreamingPhase.failed.label == "Failed")
+@Suite("Streaming text state and cursor style")
+struct AIStreamingTextStateTests {
+    @Test("Every streaming state has a non-empty label and expected activity flags")
+    func stateProperties() {
+        #expect(AIStreamingTextState.idle.label == "Ready")
+        #expect(AIStreamingTextState.streaming.label == "Streaming")
+        #expect(AIStreamingTextState.paused.label == "Paused")
+        #expect(AIStreamingTextState.completed.label == "Completed")
+        #expect(AIStreamingTextState.failed.label == "Failed")
 
-        #expect(AIStreamingPhase.streaming.isActive)
-        #expect(AIStreamingPhase.streaming.showsCursor)
-        #expect(!AIStreamingPhase.paused.isActive)
-        #expect(!AIStreamingPhase.completed.showsCursor)
+        #expect(AIStreamingTextState.streaming.isActive)
+        #expect(AIStreamingTextState.streaming.showsCursor)
+        #expect(!AIStreamingTextState.paused.isActive)
+        #expect(!AIStreamingTextState.completed.showsCursor)
 
-        #expect(AIStreamingPhase.completed.isTerminal)
-        #expect(AIStreamingPhase.failed.isTerminal)
-        #expect(!AIStreamingPhase.idle.isTerminal)
-        #expect(!AIStreamingPhase.streaming.isTerminal)
-        #expect(!AIStreamingPhase.paused.isTerminal)
+        #expect(AIStreamingTextState.completed.isTerminal)
+        #expect(AIStreamingTextState.failed.isTerminal)
+        #expect(!AIStreamingTextState.idle.isTerminal)
+        #expect(!AIStreamingTextState.streaming.isTerminal)
+        #expect(!AIStreamingTextState.paused.isTerminal)
     }
 
     @Test("Cursor styles expose expected inline glyphs")
@@ -148,7 +148,7 @@ struct AIStreamingMarkdownTests {
     }
 }
 
-@Suite("Message metadata, actions, feedback, and scroll button")
+@Suite("Message metadata, actions, and feedback")
 struct AIMessageActionsTests {
     @Test("Feedback toggles cleanly between active and none")
     func feedbackToggle() {
@@ -182,19 +182,6 @@ struct AIMessageActionsTests {
         #expect(AIMessageSurfaceStyle.standard.cornerRadius == 14)
         #expect(AIMessageSurfaceStyle.glass.cornerRadius == 16)
         #expect(AIMessageSurfaceStyle.compact.cornerRadius == 12)
-    }
-
-    @Test("Conversation scroll button formats badges and accessibility labels")
-    func scrollButtonFormatting() {
-        #expect(AIConversationScrollState.badgeText(for: 0) == nil)
-        #expect(AIConversationScrollState.badgeText(for: -3) == nil)
-        #expect(AIConversationScrollState.badgeText(for: 4) == "4")
-        #expect(AIConversationScrollState.badgeText(for: 99) == "99")
-        #expect(AIConversationScrollState.badgeText(for: 140) == "99+")
-
-        #expect(AIConversationScrollState.accessibilityLabel(unreadCount: 0) == "Scroll to latest message")
-        #expect(AIConversationScrollState.accessibilityLabel(unreadCount: 1) == "Scroll to latest message, 1 new message")
-        #expect(AIConversationScrollState.accessibilityLabel(unreadCount: 5) == "Scroll to latest message, 5 new messages")
     }
 
     @Test("Custom message actions default their identifier to the title")

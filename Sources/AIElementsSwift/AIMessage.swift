@@ -162,14 +162,10 @@ private struct AIMessagePreviewHost: View {
                 ) {
                     AIStreamingText(
                         "Here is a **streaming** example:\n\n```swift\nText(\"Liquid Glass\")\n    .liquidGlassSurface()\n```",
-                        phase: .streaming,
+                        state: .streaming,
                         metrics: AIStreamingMetrics(tokenCount: 84, tokensPerSecond: 62.5, elapsedSeconds: 1.3),
                         showsMetrics: true
                     )
-                }
-                HStack {
-                    Spacer()
-                    AIConversationScrollButton(unreadCount: 3, label: "Latest") {}
                 }
             }
             .padding(24)

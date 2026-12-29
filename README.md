@@ -71,7 +71,7 @@ Your app supplies the content and state. Components do not call a model, retriev
 
 | Area | Components | What they provide |
 | --- | --- | --- |
-| Messages | `AIMessage`, `AIMessageActionBar`, `AIConversationScrollButton` | Role-aware layout, Liquid Glass bubbles/cards, metadata headers, copy/regenerate/feedback action bar, and jump-to-latest pill |
+| Messages | `AIMessage`, `AIMessageActionBar` | Role-aware layout, Liquid Glass bubbles/cards, metadata headers, and copy/regenerate/feedback action bar |
 | Responses & streaming | `AIResponse`, `AIStreamingText`, `AIMarkdownBlock`, `AIStreamingMarkdown` | Native Markdown layout and streaming-safe renderer with live code fences, inline stabilization, cursor, and optional metrics |
 | Composer | `AIPromptInput`, `AIAttachment` | Input surface with header/editor/footer slots and removable context chips |
 | Model controls | `AIModelSelector`, `AIThinkingSlider` | Model choices and discrete supported thinking levels |

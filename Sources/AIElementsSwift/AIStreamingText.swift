@@ -8,7 +8,7 @@ import SwiftUI
 /// smoothly when Reduce Motion is off.
 public struct AIStreamingText: View {
     private let text: String
-    private let phase: AIStreamingPhase
+    private let state: AIStreamingTextState
     private let cursorStyle: AIStreamingCursorStyle
     private let rendersMarkdown: Bool
     private let showsCodeBlocks: Bool
@@ -23,7 +23,7 @@ public struct AIStreamingText: View {
 
     public init(
         _ text: String,
-        phase: AIStreamingPhase = .streaming,
+        state: AIStreamingTextState = .streaming,
         cursorStyle: AIStreamingCursorStyle = .bar,
         rendersMarkdown: Bool = true,
         showsCodeBlocks: Bool = true,
@@ -32,7 +32,7 @@ public struct AIStreamingText: View {
         inlineContent: ((String) -> AttributedString)? = nil
     ) {
         self.text = text
-        self.phase = phase
+        self.state = state
         self.cursorStyle = cursorStyle
         self.rendersMarkdown = rendersMarkdown
         self.showsCodeBlocks = showsCodeBlocks
@@ -54,7 +54,7 @@ public struct AIStreamingText: View {
     ) {
         self.init(
             text,
-            phase: isStreaming ? .streaming : .completed,
+            state: isStreaming ? .streaming : .completed,
             cursorStyle: cursorStyle,
             rendersMarkdown: rendersMarkdown,
             showsCodeBlocks: showsCodeBlocks,
@@ -66,7 +66,7 @@ public struct AIStreamingText: View {
 
     private var blocks: [AIStreamingBlock] {
         guard rendersMarkdown else { return [] }
-        return AIStreamingMarkdown.parse(text, isStreaming: phase.isActive)
+        return AIStreamingMarkdown.parse(text, isStreaming: state.isActive)
     }
 
     private var lastContentBlockID: Int? {
@@ -87,12 +87,12 @@ public struct AIStreamingText: View {
         .textSelection(.enabled)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
-        .accessibilityValue(phase.label)
+        .accessibilityValue(state.label)
     }
 
     @ViewBuilder private var contentBody: some View {
         if text.isEmpty {
-            if phase.isActive {
+            if state.isActive {
                 AIShimmer("Generating…")
                     .font(.callout)
                     .foregroundStyle(theme.muted)
@@ -101,20 +101,20 @@ public struct AIStreamingText: View {
             AIStreamingInlineText(
                 attributed: AttributedString(text),
                 plainText: text,
-                showsCursor: phase.showsCursor,
+                showsCursor: state.showsCursor,
                 cursorStyle: cursorStyle,
                 accentColor: theme.accent
             )
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {
             ForEach(blocks) { block in
-                blockView(block, isTrailingActive: phase.showsCursor && block.id == lastContentBlockID)
+                blockView(block, isTrailingActive: state.showsCursor && block.id == lastContentBlockID)
             }
         }
     }
 
     @ViewBuilder private func blockView(_ block: AIStreamingBlock, isTrailingActive: Bool) -> some View {
-        let stabilize = !block.isFinalized && phase.isActive
+        let stabilize = !block.isFinalized && state.isActive
         switch block.kind {
         case .blank:
             Color.clear.frame(height: 5).accessibilityHidden(true)
@@ -188,7 +188,7 @@ public struct AIStreamingText: View {
                         title: infoString,
                         showsLineNumbers: false
                     )
-                    if !isClosed && phase.isActive {
+                    if !isClosed && state.isActive {
                         streamingCodeBadge
                     }
                 }
@@ -244,7 +244,7 @@ public struct AIStreamingText: View {
 
     private func metricsPill(_ summary: String) -> some View {
         HStack(spacing: 6) {
-            if phase.isActive {
+            if state.isActive {
                 Circle()
                     .fill(theme.accent)
                     .frame(width: 6, height: 6)
@@ -322,7 +322,7 @@ private struct AIStreamingInlineText: View {
         VStack(alignment: .leading, spacing: 24) {
             AIStreamingText(
                 "## Streaming overview\n\nHere is a **partial bold phrase with an open code block:\n\n```swift\nfunc greet(_ name: String) -> String {\n    \"Hello, \\(name)!\"",
-                phase: .streaming,
+                state: .streaming,
                 cursorStyle: .bar,
                 metrics: AIStreamingMetrics(tokenCount: 142, tokensPerSecond: 68.4, elapsedSeconds: 2.1),
                 showsMetrics: true
@@ -330,12 +330,12 @@ private struct AIStreamingInlineText: View {
             Divider()
             AIStreamingText(
                 "The final migration plan is **ready** with [release notes](https://example.com) and zero breaking changes.",
-                phase: .completed,
+                state: .completed,
                 metrics: AIStreamingMetrics(tokenCount: 1_240, tokensPerSecond: 74.0, elapsedSeconds: 16.8),
                 showsMetrics: true
             )
             Divider()
-            AIStreamingText("", phase: .streaming)
+            AIStreamingText("", state: .streaming)
         }
         .padding(24)
     }

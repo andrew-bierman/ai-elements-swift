@@ -4,7 +4,7 @@ import Foundation
 ///
 /// The package never owns network streams or infers completion from text
 /// pauses; callers drive this state directly from their provider events.
-public enum AIStreamingPhase: String, Equatable, Sendable, CaseIterable {
+public enum AIStreamingTextState: String, Equatable, Sendable, CaseIterable {
     case idle
     case streaming
     case paused
