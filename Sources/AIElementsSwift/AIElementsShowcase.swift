@@ -220,3 +220,22 @@ private struct BranchSuggestionsShowcase: View {
     }.frame(width: 560, height: 720)
 }
 #endif
+
+#if DEBUG
+#Preview("Tool timeline and streaming status") {
+    let now = Date()
+    return ScrollView {
+        VStack(alignment: .leading, spacing: 20) {
+            AIStreamingIndicator(phase: .usingTool, startedAt: now.addingTimeInterval(-9), detail: "Search meetings")
+            AIToolCallTimeline(
+                steps: [
+                    .init(id: "1", title: "Search meetings", state: .completed, startedAt: now.addingTimeInterval(-9), finishedAt: now.addingTimeInterval(-6), input: "launch plan", output: "2 passages returned"),
+                    .init(id: "2", title: "Summarize passages", state: .running, startedAt: now.addingTimeInterval(-6)),
+                    .init(id: "3", title: "Draft answer", state: .pending)
+                ],
+                initiallyExpanded: ["1"]
+            )
+        }.padding(24)
+    }.frame(width: 520, height: 420)
+}
+#endif
