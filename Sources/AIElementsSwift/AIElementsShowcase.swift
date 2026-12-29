@@ -239,3 +239,23 @@ private struct BranchSuggestionsShowcase: View {
     }.frame(width: 520, height: 420)
 }
 #endif
+
+#if DEBUG
+#Preview("Media grid and token speed") {
+    let start = Date(timeIntervalSinceNow: -3)
+    VStack(alignment: .leading, spacing: 18) {
+        AIMediaAttachmentGrid(attachments: [
+            .init(id: "1", name: "Sunset.png", kind: .image, url: URL(string: "https://picsum.photos/seed/a/600/400")),
+            .init(id: "2", name: "Diagram.png", kind: .image, url: URL(string: "https://picsum.photos/seed/b/600/400")),
+            .init(id: "3", name: "Report Q4.pdf", kind: .file, byteCount: 1_250_000)
+        ])
+        AITokenSpeedBadge(
+            metrics: .init(tokenCount: 180, startedAt: start, firstTokenAt: start.addingTimeInterval(0.4),
+                           endedAt: start.addingTimeInterval(3)),
+            cost: 0.0031
+        )
+    }
+    .padding(24)
+    .frame(width: 520)
+}
+#endif
