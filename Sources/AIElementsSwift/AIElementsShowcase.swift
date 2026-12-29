@@ -56,3 +56,49 @@ import SwiftUI
     }.frame(width: 520, height: 720)
 }
 #endif
+
+#if DEBUG
+#Preview("Plan and workflow steps") {
+    ScrollView {
+        VStack(alignment: .leading, spacing: 18) {
+            AIPlan(
+                title: "Launch checklist",
+                steps: [
+                    .init(id: "1", title: "Finalize release notes", status: .completed),
+                    .init(id: "2", title: "Verify test matrix", detail: "macOS 26", status: .completed),
+                    .init(id: "3", title: "Publish build", status: .running),
+                    .init(id: "4", title: "Update website", status: .pending),
+                    .init(id: "5", title: "Legacy migration", status: .skipped)
+                ],
+                initiallyExpanded: true
+            )
+            VStack(spacing: 0) {
+                AIWorkflowStep(
+                    title: "Fetch repository metadata",
+                    status: .completed,
+                    summary: "Read package manifest and branch",
+                    duration: 0.42,
+                    input: "owner: andrew-bierman\nrepo: swift-ai-elements",
+                    output: "branch: main\nswift: 6.2",
+                    initiallyExpanded: true
+                )
+                AIWorkflowStep(
+                    title: "Run test matrix",
+                    status: .running,
+                    summary: "Executing swift test on macOS 26",
+                    duration: 18.4
+                )
+                AIWorkflowStep(
+                    title: "Open pull request",
+                    status: .failed,
+                    summary: "Remote branch rejected",
+                    duration: 1.2,
+                    output: "error: non-fast-forward",
+                    initiallyExpanded: true,
+                    showsConnector: false
+                )
+            }
+        }.padding(24)
+    }.frame(width: 560, height: 820)
+}
+#endif
