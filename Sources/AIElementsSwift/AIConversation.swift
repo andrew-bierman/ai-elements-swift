@@ -31,11 +31,13 @@ public struct AIConversationScrollState: Equatable, Sendable {
     /// The geometry that upward movement is measured from.
     private var reference: Geometry?
 
+    /// - Parameter bottomThreshold: How far above the end of the content still
+    ///   counts as the bottom. Negative values are treated as zero.
     public init(bottomThreshold: CGFloat = 32) {
         isAtBottom = true
         isPausedByUser = false
         unreadCount = 0
-        self.bottomThreshold = bottomThreshold
+        self.bottomThreshold = max(bottomThreshold, 0)
     }
 
     /// The jump-to-bottom pill is shown only while the user is paused above the bottom.
@@ -164,16 +166,26 @@ private let aiConversationScrollSpace = "ai-conversation-scroll"
 /// `onScrollGeometryChange`; does nothing on newer ones.
 private struct AIConversationContentFrameReader: ViewModifier {
     func body(content: Content) -> some View {
+        // `onScrollGeometryChange` needs the iOS 18 / macOS 15 SDK (Swift 6.0
+        // toolchain); older toolchains always take the fallback.
+        #if compiler(>=6.0)
         if #available(iOS 18.0, macOS 15.0, *) {
             content
         } else {
-            content.background {
-                GeometryReader { proxy in
-                    Color.clear.preference(
-                        key: AIConversationContentFrameKey.self,
-                        value: proxy.frame(in: .named(aiConversationScrollSpace))
-                    )
-                }
+            publishingFrame(content)
+        }
+        #else
+        publishingFrame(content)
+        #endif
+    }
+
+    private func publishingFrame(_ content: Content) -> some View {
+        content.background {
+            GeometryReader { proxy in
+                Color.clear.preference(
+                    key: AIConversationContentFrameKey.self,
+                    value: proxy.frame(in: .named(aiConversationScrollSpace))
+                )
             }
         }
     }
@@ -184,39 +196,49 @@ private struct AIConversationScrollGeometryReader: ViewModifier {
     let action: (AIConversationScrollGeometry) -> Void
 
     func body(content: Content) -> some View {
+        #if compiler(>=6.0)
         if #available(iOS 18.0, macOS 15.0, *) {
             content.onScrollGeometryChange(for: AIConversationScrollGeometry.self) { geometry in
-                // The bottom inset (keyboard, home indicator) is scrollable too;
-                // without it the user would have to scroll past its height
-                // before counting as away from the bottom.
+                // The offset runs from `-contentInsets.top` to
+                // `contentSize.height + contentInsets.bottom - containerSize.height`,
+                // so the bottom inset (keyboard, home indicator) is part of the
+                // scrollable height. `visibleRect` is not used: whether it
+                // includes the insets is not documented.
                 AIConversationScrollGeometry(
-                    offsetY: geometry.visibleRect.minY,
+                    offsetY: geometry.contentOffset.y,
                     contentHeight: geometry.contentSize.height + geometry.contentInsets.bottom,
-                    viewportHeight: geometry.visibleRect.height
+                    viewportHeight: geometry.containerSize.height
                 )
             } action: { _, geometry in
                 action(geometry)
             }
         } else {
-            content
-                .coordinateSpace(.named(aiConversationScrollSpace))
-                .backgroundPreferenceValue(AIConversationContentFrameKey.self) { frame in
-                    GeometryReader { viewport in
-                        Color.clear.onChange(
-                            of: frame.map {
-                                AIConversationScrollGeometry(
-                                    offsetY: -$0.minY,
-                                    contentHeight: $0.height,
-                                    viewportHeight: viewport.size.height
-                                )
-                            },
-                            initial: true
-                        ) { _, geometry in
-                            if let geometry { action(geometry) }
-                        }
+            readingContentFrame(content)
+        }
+        #else
+        readingContentFrame(content)
+        #endif
+    }
+
+    private func readingContentFrame(_ content: Content) -> some View {
+        content
+            .coordinateSpace(.named(aiConversationScrollSpace))
+            .backgroundPreferenceValue(AIConversationContentFrameKey.self) { frame in
+                GeometryReader { viewport in
+                    Color.clear.onChange(
+                        of: frame.map {
+                            AIConversationScrollGeometry(
+                                offsetY: -$0.minY,
+                                contentHeight: $0.height,
+                                viewportHeight: viewport.size.height
+                            )
+                        },
+                        initial: true
+                    ) { _, geometry in
+                        if let geometry { action(geometry) }
                     }
                 }
-        }
+            }
     }
 }
 

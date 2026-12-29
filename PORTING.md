@@ -29,7 +29,7 @@ All planned PRs from the initial foundation, 5-lane expansion, flagship upgrades
 
 | Upstream component | SwiftUI implementation | Status | Notes & remaining differences |
 | --- | --- | --- | --- |
-| `conversation` | `AIConversation`, `AIConversationScrollButton`, `AIConversationScrollState` | Ported | Auto-scroll with bottom-sentinel pause detection, unread count badge, and Liquid Glass jump-to-bottom pill; host supplies `scrollTrigger` during token streaming |
+| `conversation` | `AIConversation`, `AIConversationScrollButton`, `AIConversationScrollState` | Ported | Auto-scroll with scroll-geometry pause detection, unread count badge, and Liquid Glass jump-to-bottom pill; host supplies `scrollTrigger` during token streaming |
 | `message` | `AIMessage`, `AIMessageActionBar`, `AIMessageMetadata`, `AIMessageFeedback` | Flagship | Role-aware layout, `.standard` / `.glass` / `.compact` Liquid Glass surface styles, metadata headers, and copy/regenerate/feedback actions |
 | `toolbar` | `AIMessageToolbar`, `AIFeedbackControl` | Ported | Hover/focus-aware floating Liquid Glass toolbar (copy, regenerate, edit, branch, share with confirmation flashes) and thumbs up/down feedback with reason chips |
 | `branch` | `AIBranch`, `AIBranchSummary` | Ported | Pure boundary-safe navigation pill (`< 2 / 3 >`) with optional branch metadata; host owns branch storage |
