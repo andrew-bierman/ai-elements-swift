@@ -121,6 +121,105 @@ public struct AIConversationScrollState: Equatable, Sendable {
     }
 }
 
+/// Holds the scroll state for the view and publishes only what it draws.
+///
+/// The geometry changes on every scrolled frame. Keeping it out of observation
+/// means the message list is re-evaluated only when the pill changes.
+@Observable
+final class AIConversationScrollTracker {
+    private(set) var showsScrollButton = false
+    private(set) var unreadCount = 0
+    @ObservationIgnored private var state = AIConversationScrollState()
+
+    @discardableResult
+    func update<Result>(_ change: (inout AIConversationScrollState) -> Result) -> Result {
+        let result = change(&state)
+        if showsScrollButton != state.shouldShowScrollButton {
+            showsScrollButton = state.shouldShowScrollButton
+        }
+        if unreadCount != state.unreadCount {
+            unreadCount = state.unreadCount
+        }
+        return result
+    }
+}
+
+private struct AIConversationScrollGeometry: Equatable {
+    var offsetY: CGFloat
+    var contentHeight: CGFloat
+    var viewportHeight: CGFloat
+}
+
+private struct AIConversationContentFrameKey: PreferenceKey {
+    static var defaultValue: CGRect? { nil }
+
+    static func reduce(value: inout CGRect?, nextValue: () -> CGRect?) {
+        value = value ?? nextValue()
+    }
+}
+
+private let aiConversationScrollSpace = "ai-conversation-scroll"
+
+/// Applied to the scroll content. Publishes its frame on systems without
+/// `onScrollGeometryChange`; does nothing on newer ones.
+private struct AIConversationContentFrameReader: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, macOS 15.0, *) {
+            content
+        } else {
+            content.background {
+                GeometryReader { proxy in
+                    Color.clear.preference(
+                        key: AIConversationContentFrameKey.self,
+                        value: proxy.frame(in: .named(aiConversationScrollSpace))
+                    )
+                }
+            }
+        }
+    }
+}
+
+/// Applied to the scroll view. Reports its geometry whenever it changes.
+private struct AIConversationScrollGeometryReader: ViewModifier {
+    let action: (AIConversationScrollGeometry) -> Void
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, macOS 15.0, *) {
+            content.onScrollGeometryChange(for: AIConversationScrollGeometry.self) { geometry in
+                // The bottom inset (keyboard, home indicator) is scrollable too;
+                // without it the user would have to scroll past its height
+                // before counting as away from the bottom.
+                AIConversationScrollGeometry(
+                    offsetY: geometry.visibleRect.minY,
+                    contentHeight: geometry.contentSize.height + geometry.contentInsets.bottom,
+                    viewportHeight: geometry.visibleRect.height
+                )
+            } action: { _, geometry in
+                action(geometry)
+            }
+        } else {
+            content
+                .coordinateSpace(.named(aiConversationScrollSpace))
+                .backgroundPreferenceValue(AIConversationContentFrameKey.self) { frame in
+                    GeometryReader { viewport in
+                        Color.clear.onChange(
+                            of: frame.map {
+                                AIConversationScrollGeometry(
+                                    offsetY: -$0.minY,
+                                    contentHeight: $0.height,
+                                    viewportHeight: viewport.size.height
+                                )
+                            },
+                            initial: true
+                        ) { _, geometry in
+                            if let geometry { action(geometry) }
+                        }
+                    }
+                }
+        }
+    }
+}
+
 private let aiConversationBottomID = "ai-conversation-bottom"
 
 /// An auto-scrolling message container.
@@ -134,7 +233,7 @@ public struct AIConversation<Item: Identifiable, Row: View>: View {
     private let showsScrollButton: Bool
     private let row: (Item) -> Row
 
-    @State private var scrollState = AIConversationScrollState()
+    @State private var scrollTracker = AIConversationScrollTracker()
     @Environment(\.aiElementsTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .body) private var rowSpacing: CGFloat = 12
@@ -169,15 +268,23 @@ public struct AIConversation<Item: Identifiable, Row: View>: View {
                         .frame(height: 1)
                         .id(aiConversationBottomID)
                         .accessibilityHidden(true)
-                        .onAppear { scrollState.bottomVisibilityChanged(true) }
-                        .onDisappear { scrollState.bottomVisibilityChanged(false) }
                 }
                 .padding(contentPadding)
+                .modifier(AIConversationContentFrameReader())
             }
+            .modifier(AIConversationScrollGeometryReader { geometry in
+                scrollTracker.update {
+                    $0.scrollGeometryChanged(
+                        offsetY: geometry.offsetY,
+                        contentHeight: geometry.contentHeight,
+                        viewportHeight: geometry.viewportHeight
+                    )
+                }
+            })
             .overlay(alignment: .bottom) {
-                if showsScrollButton && scrollState.shouldShowScrollButton {
-                    AIConversationScrollButton(unreadCount: scrollState.unreadCount) {
-                        scrollState.didJumpToBottom()
+                if showsScrollButton && scrollTracker.showsScrollButton {
+                    AIConversationScrollButton(unreadCount: scrollTracker.unreadCount) {
+                        scrollTracker.update { $0.didJumpToBottom() }
                         scrollToBottom(proxy, animated: true)
                     }
                     .padding(.bottom, contentPadding)
@@ -185,17 +292,17 @@ public struct AIConversation<Item: Identifiable, Row: View>: View {
                 }
             }
             .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.2) : nil,
-                       value: scrollState.shouldShowScrollButton)
+                       value: scrollTracker.showsScrollButton)
             .onAppear {
-                if scrollState.contentDidGrow() { scrollToBottom(proxy, animated: false) }
+                if scrollTracker.update({ $0.contentDidGrow() }) { scrollToBottom(proxy, animated: false) }
             }
             .onChange(of: items.count) { oldCount, newCount in
-                if scrollState.contentDidGrow(newItems: newCount - oldCount) {
+                if scrollTracker.update({ $0.contentDidGrow(newItems: newCount - oldCount) }) {
                     scrollToBottom(proxy, animated: true)
                 }
             }
             .onChange(of: scrollTrigger) { _, _ in
-                if scrollState.contentDidGrow() { scrollToBottom(proxy, animated: false) }
+                if scrollTracker.update({ $0.contentDidGrow() }) { scrollToBottom(proxy, animated: false) }
             }
         }
         .accessibilityElement(children: .contain)
