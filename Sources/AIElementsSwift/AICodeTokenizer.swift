@@ -12,6 +12,19 @@ public enum AICodeLanguage: String, CaseIterable, Sendable, Equatable, Identifia
     case json
     case bash
     case go
+    case rust
+    case java
+    case kotlin
+    case c
+    case cpp
+    case csharp
+    case ruby
+    case php
+    case sql
+    case yaml
+    case html
+    case xml
+    case css
     case plainText
 
     public var id: String { rawValue }
@@ -25,6 +38,19 @@ public enum AICodeLanguage: String, CaseIterable, Sendable, Equatable, Identifia
         case .json: "JSON"
         case .bash: "Shell"
         case .go: "Go"
+        case .rust: "Rust"
+        case .java: "Java"
+        case .kotlin: "Kotlin"
+        case .c: "C"
+        case .cpp: "C++"
+        case .csharp: "C#"
+        case .ruby: "Ruby"
+        case .php: "PHP"
+        case .sql: "SQL"
+        case .yaml: "YAML"
+        case .html: "HTML"
+        case .xml: "XML"
+        case .css: "CSS"
         case .plainText: "Plain Text"
         }
     }
@@ -94,9 +120,15 @@ public enum AICodeTokenizer {
                 index = number.nextIndex
                 continue
             }
+            if let tagName = matchTagName(characters, at: index, rules: rules) {
+                flushPlain()
+                tokens.append(tagName.token)
+                index = tagName.nextIndex
+                continue
+            }
             if isIdentifierStart(character), let word = matchIdentifier(characters, at: index) {
                 flushPlain()
-                let kind: AICodeTokenKind = rules.keywords.contains(word.token.text) ? .keyword : .plain
+                let kind: AICodeTokenKind = rules.isKeyword(word.token.text) ? .keyword : .plain
                 tokens.append(AICodeToken(kind: kind, text: word.token.text))
                 index = word.nextIndex
                 continue
@@ -146,7 +178,8 @@ public enum AICodeTokenizer {
 
     private static func matchComment(_ characters: [Character], at index: Int,
                                      rules: AICodeLanguageRules) -> (token: AICodeToken, nextIndex: Int)? {
-        for prefix in rules.lineCommentPrefixes where matches(characters, at: index, prefix) {
+        let isGluedToText = rules.containsProse && index > 0 && !characters[index - 1].isWhitespace
+        for prefix in rules.lineCommentPrefixes where !isGluedToText && matches(characters, at: index, prefix) {
             var end = index
             while end < characters.count, characters[end] != "\n" { end += 1 }
             return (AICodeToken(kind: .comment, text: String(characters[index..<end])), end)
@@ -169,6 +202,7 @@ public enum AICodeTokenizer {
                                     rules: AICodeLanguageRules) -> (token: AICodeToken, nextIndex: Int)? {
         let delimiter = characters[index]
         guard rules.stringDelimiters.contains(delimiter) else { return nil }
+        if rules.containsProse, index > 0, isIdentifierPart(characters[index - 1]) { return nil }
 
         for triple in rules.tripleQuoteDelimiters where matches(characters, at: index, triple) {
             var end = index + triple.count
@@ -231,6 +265,19 @@ public enum AICodeTokenizer {
         return (AICodeToken(kind: .plain, text: String(characters[index..<end])), end)
     }
 
+    /// Matches an element name directly after `<`, `</`, `<!` or `<?`.
+    private static func matchTagName(_ characters: [Character], at index: Int,
+                                     rules: AICodeLanguageRules) -> (token: AICodeToken, nextIndex: Int)? {
+        guard rules.highlightsTagNames, index > 0, isIdentifierStart(characters[index]) else { return nil }
+        var opener = index - 1
+        if opener > 0, ["/", "!", "?"].contains(characters[opener]) { opener -= 1 }
+        guard characters[opener] == "<" else { return nil }
+        var end = index
+        while end < characters.count,
+              isIdentifierPart(characters[end]) || ["-", ":", "."].contains(characters[end]) { end += 1 }
+        return (AICodeToken(kind: .keyword, text: String(characters[index..<end])), end)
+    }
+
     private static func matches(_ characters: [Character], at index: Int, _ text: String) -> Bool {
         let candidate = Array(text)
         guard index + candidate.count <= characters.count else { return false }
@@ -252,14 +299,36 @@ public enum AICodeTokenizer {
 
     private struct AICodeLanguageRules {
         var keywords: Set<String> = []
+        /// Matches keywords in any letter case. `keywords` must then be lowercase.
+        var caseInsensitiveKeywords = false
         var lineCommentPrefixes: [String] = []
         var blockComments: [(open: String, close: String)] = []
         var stringDelimiters: Set<Character> = ["\""]
         /// Multi-line string delimiters. Each must start with a member of `stringDelimiters`.
         var tripleQuoteDelimiters: [String] = []
+        /// Colours markup element names as keywords, whatever the name is.
+        var highlightsTagNames = false
+        /// The source holds unquoted prose, so a quote inside a word (`don't`) and
+        /// a line comment marker with no whitespace before it (`/docs#setup`) are text.
+        var containsProse = false
+
+        func isKeyword(_ word: String) -> Bool {
+            keywords.contains(caseInsensitiveKeywords ? word.lowercased() : word)
+        }
     }
 
     private static let cStyleBlockComments: [(open: String, close: String)] = [(open: "/*", close: "*/")]
+
+    private static let markupBlockComments: [(open: String, close: String)] = [(open: "<!--", close: "-->")]
+
+    /// Keywords and preprocessor directives shared by C and C++.
+    private static let cFamilyKeywords: Set<String> = [
+        "auto", "bool", "break", "case", "char", "const", "continue", "default", "define", "do",
+        "double", "elif", "else", "endif", "enum", "extern", "false", "float", "for", "goto", "if",
+        "ifdef", "ifndef", "include", "inline", "int", "long", "pragma", "return", "short", "signed",
+        "sizeof", "static", "struct", "switch", "true", "typedef", "undef", "union", "unsigned",
+        "void", "volatile", "while"
+    ]
 
     private static func rules(for language: AICodeLanguage) -> AICodeLanguageRules {
         switch language {
@@ -333,6 +402,167 @@ public enum AICodeTokenizer {
                 lineCommentPrefixes: ["//"],
                 blockComments: cStyleBlockComments,
                 stringDelimiters: ["\"", "`"]
+            )
+        case .rust:
+            // `'` is not a delimiter: it would open a string at every lifetime (`&'a str`).
+            return AICodeLanguageRules(
+                keywords: [
+                    "as", "async", "await", "break", "const", "continue", "crate", "dyn", "else", "enum",
+                    "extern", "false", "fn", "for", "if", "impl", "in", "let", "loop", "match", "mod",
+                    "move", "mut", "pub", "ref", "return", "self", "Self", "static", "struct", "super",
+                    "trait", "true", "type", "union", "unsafe", "use", "where", "while"
+                ],
+                lineCommentPrefixes: ["//"],
+                blockComments: cStyleBlockComments,
+                stringDelimiters: ["\""]
+            )
+        case .java:
+            return AICodeLanguageRules(
+                keywords: [
+                    "abstract", "assert", "boolean", "break", "byte", "case", "catch", "char", "class",
+                    "continue", "default", "do", "double", "else", "enum", "extends", "false", "final",
+                    "finally", "float", "for", "if", "implements", "import", "instanceof", "int",
+                    "interface", "long", "native", "new", "null", "package", "permits", "private",
+                    "protected", "public", "record", "return", "sealed", "short", "static", "super",
+                    "switch", "synchronized", "this", "throw", "throws", "transient", "true", "try", "var",
+                    "void", "volatile", "while", "yield"
+                ],
+                lineCommentPrefixes: ["//"],
+                blockComments: cStyleBlockComments,
+                stringDelimiters: ["\"", "'"],
+                tripleQuoteDelimiters: ["\"\"\""]
+            )
+        case .kotlin:
+            return AICodeLanguageRules(
+                keywords: [
+                    "abstract", "as", "break", "by", "catch", "class", "companion", "const", "constructor",
+                    "continue", "data", "do", "else", "enum", "false", "final", "finally", "for", "fun",
+                    "if", "import", "in", "init", "inline", "interface", "internal", "is", "lateinit",
+                    "null", "object", "open", "operator", "out", "override", "package", "private",
+                    "protected", "public", "return", "sealed", "super", "suspend", "this", "throw", "true",
+                    "try", "typealias", "val", "var", "vararg", "when", "where", "while"
+                ],
+                lineCommentPrefixes: ["//"],
+                blockComments: cStyleBlockComments,
+                stringDelimiters: ["\"", "'"],
+                tripleQuoteDelimiters: ["\"\"\""]
+            )
+        case .c:
+            return AICodeLanguageRules(
+                keywords: cFamilyKeywords.union([
+                    "NULL", "register", "restrict"
+                ]),
+                lineCommentPrefixes: ["//"],
+                blockComments: cStyleBlockComments,
+                stringDelimiters: ["\"", "'"]
+            )
+        case .cpp:
+            return AICodeLanguageRules(
+                keywords: cFamilyKeywords.union([
+                    "catch", "class", "co_await", "co_return", "co_yield", "concept", "consteval",
+                    "constexpr", "constinit", "const_cast", "decltype", "delete", "dynamic_cast",
+                    "explicit", "final", "friend", "mutable", "namespace", "new", "noexcept", "nullptr",
+                    "operator", "override", "private", "protected", "public", "reinterpret_cast",
+                    "requires", "static_assert", "static_cast", "template", "this", "throw", "try",
+                    "typeid", "typename", "using", "virtual"
+                ]),
+                lineCommentPrefixes: ["//"],
+                blockComments: cStyleBlockComments,
+                stringDelimiters: ["\"", "'"]
+            )
+        case .csharp:
+            return AICodeLanguageRules(
+                keywords: [
+                    "abstract", "as", "async", "await", "base", "bool", "break", "byte", "case", "catch",
+                    "char", "checked", "class", "const", "continue", "decimal", "default", "delegate", "do",
+                    "double", "else", "enum", "event", "explicit", "extern", "false", "finally", "fixed",
+                    "float", "for", "foreach", "get", "if", "implicit", "in", "init", "int", "interface",
+                    "internal", "is", "lock", "long", "namespace", "new", "null", "object", "operator",
+                    "out", "override", "params", "private", "protected", "public", "readonly", "record",
+                    "ref", "return", "sealed", "set", "short", "sizeof", "static", "string", "struct",
+                    "switch", "this", "throw", "true", "try", "typeof", "uint", "ulong", "unsafe", "using",
+                    "var", "virtual", "void", "volatile", "when", "where", "while", "yield"
+                ],
+                lineCommentPrefixes: ["//"],
+                blockComments: cStyleBlockComments,
+                stringDelimiters: ["\"", "'"],
+                tripleQuoteDelimiters: ["\"\"\""]
+            )
+        case .ruby:
+            return AICodeLanguageRules(
+                keywords: [
+                    "alias", "and", "begin", "break", "case", "class", "def", "defined", "do", "else",
+                    "elsif", "end", "ensure", "extend", "false", "for", "if", "in", "include", "module",
+                    "next", "nil", "not", "or", "private", "protected", "public", "raise", "redo",
+                    "require", "require_relative", "rescue", "retry", "return", "self", "super", "then",
+                    "true", "undef", "unless", "until", "when", "while", "yield"
+                ],
+                lineCommentPrefixes: ["#"],
+                stringDelimiters: ["\"", "'", "`"]
+            )
+        case .php:
+            // `#` alone would also match attributes such as `#[Route]`.
+            return AICodeLanguageRules(
+                keywords: [
+                    "abstract", "array", "as", "break", "callable", "case", "catch", "class", "clone",
+                    "const", "continue", "declare", "default", "do", "echo", "else", "elseif", "enum",
+                    "extends", "false", "FALSE", "final", "finally", "fn", "for", "foreach", "function",
+                    "global", "if", "implements", "include", "include_once", "instanceof", "insteadof",
+                    "interface", "isset", "match", "namespace", "new", "null", "NULL", "print", "private",
+                    "protected", "public", "readonly", "require", "require_once", "return", "static",
+                    "switch", "throw", "trait", "true", "TRUE", "try", "unset", "use", "var", "while",
+                    "yield"
+                ],
+                lineCommentPrefixes: ["//", "# ", "#!"],
+                blockComments: cStyleBlockComments,
+                stringDelimiters: ["\"", "'", "`"]
+            )
+        case .sql:
+            return AICodeLanguageRules(
+                keywords: [
+                    "add", "all", "alter", "and", "as", "asc", "begin", "between", "by", "cascade", "case",
+                    "check", "commit", "constraint", "create", "cross", "database", "default", "delete",
+                    "desc", "distinct", "drop", "else", "end", "except", "exists", "false", "foreign",
+                    "from", "full", "function", "grant", "group", "having", "if", "in", "index", "inner",
+                    "insert", "intersect", "into", "is", "join", "key", "left", "like", "limit", "not",
+                    "null", "offset", "on", "or", "order", "outer", "over", "partition", "primary",
+                    "procedure", "recursive", "references", "replace", "returning", "revoke", "right",
+                    "rollback", "select", "set", "table", "then", "transaction", "trigger", "true",
+                    "truncate", "union", "unique", "update", "using", "values", "view", "when", "where",
+                    "with"
+                ],
+                caseInsensitiveKeywords: true,
+                lineCommentPrefixes: ["--"],
+                blockComments: cStyleBlockComments,
+                stringDelimiters: ["\"", "'", "`"]
+            )
+        case .yaml:
+            return AICodeLanguageRules(
+                keywords: ["true", "false", "null"],
+                caseInsensitiveKeywords: true,
+                lineCommentPrefixes: ["#"],
+                stringDelimiters: ["\"", "'"],
+                containsProse: true
+            )
+        case .html, .xml:
+            return AICodeLanguageRules(
+                blockComments: markupBlockComments,
+                stringDelimiters: ["\"", "'"],
+                highlightsTagNames: true,
+                containsProse: true
+            )
+        case .css:
+            // No `//` comments: SCSS and Less allow them, but they would match `url(https://...)`.
+            return AICodeLanguageRules(
+                keywords: [
+                    "and", "auto", "calc", "charset", "each", "else", "extend", "for", "forward", "from",
+                    "function", "if", "import", "important", "include", "inherit", "initial", "keyframes",
+                    "media", "mixin", "none", "not", "only", "or", "return", "revert", "supports", "to",
+                    "unset", "use", "var", "while"
+                ],
+                blockComments: cStyleBlockComments,
+                stringDelimiters: ["\"", "'"],
+                containsProse: true
             )
         case .plainText:
             return AICodeLanguageRules(
