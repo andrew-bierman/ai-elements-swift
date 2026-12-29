@@ -97,7 +97,7 @@ public enum AICodeTokenizer {
             if isIdentifierStart(character), let word = matchIdentifier(characters, at: index) {
                 flushPlain()
                 let kind: AICodeTokenKind = rules.keywords.contains(word.token.text) ? .keyword : .plain
-                tokens.append(word.token)
+                tokens.append(AICodeToken(kind: kind, text: word.token.text))
                 index = word.nextIndex
                 continue
             }
