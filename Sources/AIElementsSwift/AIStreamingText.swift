@@ -198,21 +198,18 @@ private struct AIStreamingBlockRow: View, Equatable {
             .accessibilityAddTraits(.isHeader)
 
         case .listItem(let marker, let indent, let raw):
-            let attr = attributed(raw, stabilize: stabilize)
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(marker)
-                    .foregroundStyle(theme.muted)
-                    .frame(minWidth: 14, alignment: .trailing)
-                AIStreamingInlineText(
-                    attributed: attr,
-                    plainText: String(attr.characters),
-                    showsCursor: isTrailingActive,
-                    cursorStyle: cursorStyle,
-                    accentColor: theme.accent
-                )
-                .frame(maxWidth: .infinity, alignment: .leading)
+            if AIMarkdownLineRules.isThematicBreak(marker: marker, text: raw) {
+                AIMarkdownDivider()
+            } else if let task = AIMarkdownLineRules.taskState(forMarker: marker) {
+                listItem(raw, indent: indent, stabilize: stabilize) {
+                    AIMarkdownTaskMarker(state: task)
+                }
+                .accessibilityElement(children: .combine)
+            } else {
+                listItem(raw, indent: indent, stabilize: stabilize) {
+                    Text(marker).foregroundStyle(theme.muted)
+                }
             }
-            .padding(.leading, CGFloat(indent) * 16)
 
         case .quote(let raw):
             let attr = attributed(raw, stabilize: stabilize)
@@ -234,15 +231,19 @@ private struct AIStreamingBlockRow: View, Equatable {
             .padding(.vertical, 4)
 
         case .paragraph(let raw):
-            let attr = attributed(raw, stabilize: stabilize)
-            AIStreamingInlineText(
-                attributed: attr,
-                plainText: String(attr.characters),
-                showsCursor: isTrailingActive,
-                cursorStyle: cursorStyle,
-                accentColor: theme.accent
-            )
-            .frame(maxWidth: .infinity, alignment: .leading)
+            if AIMarkdownLineRules.isThematicBreak(raw) {
+                AIMarkdownDivider()
+            } else {
+                let attr = attributed(raw, stabilize: stabilize)
+                AIStreamingInlineText(
+                    attributed: attr,
+                    plainText: String(attr.characters),
+                    showsCursor: isTrailingActive,
+                    cursorStyle: cursorStyle,
+                    accentColor: theme.accent
+                )
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
 
         case .code(let language, let infoString, let code, let isClosed):
             if showsCodeBlocks {
@@ -288,6 +289,28 @@ private struct AIStreamingBlockRow: View, Equatable {
         }
     }
 
+    private func listItem<Marker: View>(
+        _ raw: String,
+        indent: Int,
+        stabilize: Bool,
+        @ViewBuilder marker: () -> Marker
+    ) -> some View {
+        let attr = attributed(raw, stabilize: stabilize)
+        return HStack(alignment: .firstTextBaseline, spacing: 8) {
+            marker()
+                .frame(minWidth: 14, alignment: .trailing)
+            AIStreamingInlineText(
+                attributed: attr,
+                plainText: String(attr.characters),
+                showsCursor: isTrailingActive,
+                cursorStyle: cursorStyle,
+                accentColor: theme.accent
+            )
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.leading, CGFloat(indent) * 16)
+    }
+
     private var streamingCodeBadge: some View {
         HStack(spacing: 5) {
             AIIcon(.loaderCircle, size: 11)
@@ -312,6 +335,33 @@ private struct AIStreamingBlockRow: View, Equatable {
             return inlineContent(stabilize ? AIStreamingMarkdown.stabilizeInline(raw) : raw)
         }
         return AIStreamingMarkdown.attributedInline(raw, stabilize: stabilize)
+    }
+}
+
+/// Thin rule for a Markdown thematic break. Decorative, so VoiceOver skips it.
+struct AIMarkdownDivider: View {
+    @Environment(\.aiElementsTheme) private var theme
+
+    var body: some View {
+        Rectangle()
+            .fill(theme.border)
+            .frame(maxWidth: .infinity)
+            .frame(height: 1)
+            .padding(.vertical, 6)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Checkbox symbol for a Markdown task-list item.
+struct AIMarkdownTaskMarker: View {
+    let state: AIMarkdownTaskState
+
+    @Environment(\.aiElementsTheme) private var theme
+
+    var body: some View {
+        Image(systemName: state.symbolName)
+            .foregroundStyle(state == .checked ? theme.accent : theme.muted)
+            .accessibilityLabel(state.accessibilityLabel)
     }
 }
 
@@ -378,6 +428,11 @@ private struct AIStreamingInlineText: View {
                 state: .completed,
                 metrics: AIStreamingMetrics(tokenCount: 1_240, tokensPerSecond: 74.0, elapsedSeconds: 16.8),
                 showsMetrics: true
+            )
+            Divider()
+            AIStreamingText(
+                "Release checklist\n\n- [x] Update the changelog\n- [ ] Tag the build\n  - [ ] Notify the **beta** group\n\n---\n\nEverything below the rule is optional.",
+                state: .completed
             )
             Divider()
             AIStreamingText("", state: .streaming)
