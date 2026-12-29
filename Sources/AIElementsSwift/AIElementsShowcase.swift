@@ -239,3 +239,16 @@ private struct BranchSuggestionsShowcase: View {
     }.frame(width: 520, height: 420)
 }
 #endif
+
+#if DEBUG
+#Preview("Terminal and web preview") {
+    ScrollView {
+        VStack(alignment: .leading, spacing: 20) {
+            AITerminalOutput("\u{1B}[32m✔\u{1B}[0m Build complete", command: "swift build", exitCode: 0)
+            AITerminalOutput("\u{1B}[1;31merror:\u{1B}[0m missing symbol", command: "swift test", exitCode: 1)
+            AIWebPreview(url: URL(string: "https://example.com/preview"))
+                .frame(height: 320)
+        }.padding(24)
+    }.frame(width: 560, height: 720)
+}
+#endif
