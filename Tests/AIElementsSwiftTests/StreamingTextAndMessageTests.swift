@@ -130,7 +130,7 @@ struct AIStreamingMarkdownTests {
         ))
 
         let completed = AIStreamingMarkdown.parse(streaming, isStreaming: false)
-        #expect(completed.allSatisfy(\.isFinalized))
+        #expect(completed.allSatisfy { $0.isFinalized })
         if case .code(_, _, _, let isClosed) = completed[5].kind {
             #expect(isClosed)
         } else {
