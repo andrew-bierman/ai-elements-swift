@@ -186,3 +186,37 @@ private struct BranchSuggestionsShowcase: View {
     BranchSuggestionsShowcase()
 }
 #endif
+
+#if DEBUG
+#Preview("Approval and queue") {
+    ScrollView {
+        VStack(alignment: .leading, spacing: 20) {
+            AIConfirmation(
+                toolName: "delete_file",
+                parameters: [
+                    AIConfirmationParameter(name: "path", value: "/Users/me/Notes/roadmap.md"),
+                    AIConfirmationParameter(name: "token", value: "sk-live-9f3", isSensitive: true)
+                ],
+                risk: .high,
+                riskSummary: "Deletes a document from disk. This cannot be undone.",
+                proposedInput: "/Users/me/Notes/roadmap.md",
+                isEditable: true
+            )
+            AIConfirmation(
+                toolName: "send_email",
+                parameters: [AIConfirmationParameter(name: "to", value: "team@example.com")],
+                risk: .medium,
+                initialState: .approved
+            )
+            AIQueue(
+                items: [
+                    AIQueueItem(id: "1", title: "Summarize the launch plan", detail: "Meeting notes"),
+                    AIQueueItem(id: "2", title: "Draft the announcement email", detail: "To the launch group"),
+                    AIQueueItem(id: "3", title: "Publish the release notes", status: .running)
+                ],
+                initiallyExpanded: true
+            )
+        }.padding(24)
+    }.frame(width: 560, height: 720)
+}
+#endif
