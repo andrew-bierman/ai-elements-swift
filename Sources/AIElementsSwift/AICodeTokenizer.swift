@@ -151,11 +151,11 @@ public enum AICodeTokenizer {
             while end < characters.count, characters[end] != "\n" { end += 1 }
             return (AICodeToken(kind: .comment, text: String(characters[index..<end])), end)
         }
-        if rules.supportsBlockComments, matches(characters, at: index, "/*") {
-            var end = index + 2
+        for block in rules.blockComments where matches(characters, at: index, block.open) {
+            var end = index + block.open.count
             while end < characters.count {
-                if characters[end] == "*", end + 1 < characters.count, characters[end + 1] == "/" {
-                    end += 2
+                if matches(characters, at: end, block.close) {
+                    end += block.close.count
                     return (AICodeToken(kind: .comment, text: String(characters[index..<end])), end)
                 }
                 end += 1
@@ -170,11 +170,11 @@ public enum AICodeTokenizer {
         let delimiter = characters[index]
         guard rules.stringDelimiters.contains(delimiter) else { return nil }
 
-        if rules.supportsTripleQuotedStrings, matches(characters, at: index, "\"\"\"") {
-            var end = index + 3
+        for triple in rules.tripleQuoteDelimiters where matches(characters, at: index, triple) {
+            var end = index + triple.count
             while end < characters.count {
-                if characters[end] == "\"", matches(characters, at: end, "\"\"\"") {
-                    end += 3
+                if matches(characters, at: end, triple) {
+                    end += triple.count
                     return (AICodeToken(kind: .string, text: String(characters[index..<end])), end)
                 }
                 end += 1
@@ -253,10 +253,13 @@ public enum AICodeTokenizer {
     private struct AICodeLanguageRules {
         var keywords: Set<String> = []
         var lineCommentPrefixes: [String] = []
-        var supportsBlockComments = false
+        var blockComments: [(open: String, close: String)] = []
         var stringDelimiters: Set<Character> = ["\""]
-        var supportsTripleQuotedStrings = false
+        /// Multi-line string delimiters. Each must start with a member of `stringDelimiters`.
+        var tripleQuoteDelimiters: [String] = []
     }
+
+    private static let cStyleBlockComments: [(open: String, close: String)] = [(open: "/*", close: "*/")]
 
     private static func rules(for language: AICodeLanguage) -> AICodeLanguageRules {
         switch language {
@@ -273,9 +276,9 @@ public enum AICodeTokenizer {
                     "true", "try", "typealias", "var", "weak", "where", "while", "willSet"
                 ],
                 lineCommentPrefixes: ["//"],
-                supportsBlockComments: true,
+                blockComments: cStyleBlockComments,
                 stringDelimiters: ["\"", "'", "`"],
-                supportsTripleQuotedStrings: true
+                tripleQuoteDelimiters: ["\"\"\""]
             )
         case .typescript:
             return AICodeLanguageRules(
@@ -289,7 +292,7 @@ public enum AICodeTokenizer {
                     "void", "while", "yield"
                 ],
                 lineCommentPrefixes: ["//"],
-                supportsBlockComments: true,
+                blockComments: cStyleBlockComments,
                 stringDelimiters: ["\"", "'", "`"]
             )
         case .python:
@@ -302,13 +305,12 @@ public enum AICodeTokenizer {
                 ],
                 lineCommentPrefixes: ["#"],
                 stringDelimiters: ["\"", "'"],
-                supportsTripleQuotedStrings: true
+                tripleQuoteDelimiters: ["\"\"\"", "'''"]
             )
         case .json:
             return AICodeLanguageRules(
                 keywords: ["true", "false", "null"],
                 lineCommentPrefixes: [],
-                supportsBlockComments: false,
                 stringDelimiters: ["\""]
             )
         case .bash:
@@ -329,16 +331,14 @@ public enum AICodeTokenizer {
                     "package", "range", "return", "select", "struct", "switch", "true", "type", "var"
                 ],
                 lineCommentPrefixes: ["//"],
-                supportsBlockComments: true,
+                blockComments: cStyleBlockComments,
                 stringDelimiters: ["\"", "`"]
             )
         case .plainText:
             return AICodeLanguageRules(
                 keywords: [],
                 lineCommentPrefixes: [],
-                supportsBlockComments: false,
-                stringDelimiters: [],
-                supportsTripleQuotedStrings: false
+                stringDelimiters: []
             )
         }
     }
