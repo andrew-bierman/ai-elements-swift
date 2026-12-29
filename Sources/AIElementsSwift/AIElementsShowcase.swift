@@ -272,3 +272,35 @@ private struct BranchSuggestionsShowcase: View {
     }.frame(width: 560, height: 720)
 }
 #endif
+
+#if DEBUG
+private struct ConversationShowcaseMessage: Identifiable {
+    let id: Int
+    let text: String
+}
+
+private struct ConversationShowcase: View {
+    @State private var messages = (1...20).map { ConversationShowcaseMessage(id: $0, text: "Showcase message \($0)") }
+
+    var body: some View {
+        VStack(spacing: 12) {
+            AIConversation(items: messages) { message in
+                Text(message.text)
+                    .padding(10)
+                    .background(.quaternary, in: RoundedRectangle(cornerRadius: 10))
+            }
+            .frame(height: 320)
+            Button("Add message") {
+                messages.append(.init(id: messages.count + 1, text: "Showcase message \(messages.count + 1)"))
+            }
+            AIConversationScrollButton(unreadCount: 3, action: {})
+        }
+        .padding(24)
+        .frame(width: 480)
+    }
+}
+
+#Preview("Conversation and scroll pill") {
+    ConversationShowcase()
+}
+#endif
