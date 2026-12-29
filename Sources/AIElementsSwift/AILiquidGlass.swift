@@ -62,6 +62,7 @@ private struct AILiquidGlassSurfaceModifier: ViewModifier {
     }
 
     #if compiler(>=6.2)
+    @available(iOS 26.0, macOS 26.0, *)
     private var glass: Glass {
         switch style {
         case .regular: .regular
