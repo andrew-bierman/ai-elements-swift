@@ -20,15 +20,16 @@ struct AINumberFormatTests {
         #expect(AINumberFormat.hexColor(red: -10, green: 300, blue: 16) == "#00FF10")
     }
 
-    @Test("Fixed decimal formatting uses ASCII dot and half-to-even rounding across 1 to 4 decimals")
+    @Test("Fixed decimal formatting uses ASCII dot and half-away-from-zero rounding across 1 to 4 decimals")
     func fixedDecimals() {
         #expect(AINumberFormat.fixed(0.0, decimals: 1) == "0.0")
+        #expect(AINumberFormat.fixed(1.85, decimals: 1) == "1.9")
         #expect(AINumberFormat.fixed(12.34, decimals: 1) == "12.3")
         #expect(AINumberFormat.fixed(1.999, decimals: 2) == "2.00")
         #expect(AINumberFormat.fixed(0.005, decimals: 3) == "0.005")
         #expect(AINumberFormat.fixed(0.0005, decimals: 4) == "0.0005")
         #expect(AINumberFormat.fixed(0.0504, decimals: 4) == "0.0504")
         #expect(AINumberFormat.fixed(-0.001, decimals: 2) == "0.00")
-        #expect(AINumberFormat.fixed(-1.25, decimals: 1) == "-1.2")
+        #expect(AINumberFormat.fixed(-1.25, decimals: 1) == "-1.3")
     }
 }

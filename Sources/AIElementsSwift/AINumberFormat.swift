@@ -30,7 +30,7 @@ enum AINumberFormat {
     }
 
     /// Formats `value` with a fixed number of decimal places (`1...4`) using an ASCII
-    /// `.` decimal separator and IEEE-754 half-to-even rounding (matching POSIX `%.Nf`).
+    /// `.` decimal separator and half-away-from-zero rounding.
     static func fixed(_ value: Double, decimals: Int) -> String {
         guard value.isFinite else { return "\(value)" }
         let clampedDecimals = min(max(decimals, 0), 4)
@@ -45,7 +45,7 @@ enum AINumberFormat {
 
         let magnitude = abs(value)
         guard magnitude < 1e14 else { return "\(value)" }
-        let scaled = Int64((magnitude * Double(scale)).rounded(.toNearestOrEven))
+        let scaled = Int64((magnitude * Double(scale)).rounded())
         let sign = (value < 0 && scaled > 0) ? "-" : ""
 
         if clampedDecimals == 0 {
