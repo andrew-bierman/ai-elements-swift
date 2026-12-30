@@ -447,3 +447,39 @@ private struct ConversationExportShowcase: View {
     .frame(width: 420)
 }
 #endif
+
+#if DEBUG
+#Preview("Conversation search and model capabilities") {
+    VStack(spacing: 24) {
+        AIConversationSearchBarShowcase()
+        AIModelCapabilitySheetShowcase()
+    }
+    .padding(24)
+    .frame(width: 560)
+}
+
+private struct AIConversationSearchBarShowcase: View {
+    @State private var query = "friday"
+    @State private var filter = AIConversationSearchFilter.assistant
+    var body: some View {
+        AIConversationSearchBar(query: $query, filter: $filter, matchCount: 3, currentIndex: 1,
+                                onPrevious: {}, onNext: {}, onClose: {})
+    }
+}
+
+private struct AIModelCapabilitySheetShowcase: View {
+    var body: some View {
+        AIModelCapabilitySheet(
+            models: [
+                AIModelCapabilityProfile(id: "a", name: "Fast", provider: "Acme", contextWindow: 128_000,
+                                         inputPricePerMillion: 0.5, outputPricePerMillion: 1.5),
+                AIModelCapabilityProfile(id: "b", name: "Deep", provider: "Acme", contextWindow: 2_000_000,
+                                         inputPricePerMillion: 5, outputPricePerMillion: 20,
+                                         inputModalities: [.text, .image, .audio], supportsReasoning: true),
+            ],
+            selectedID: "b", onSelect: { _ in }
+        )
+        .frame(height: 260)
+    }
+}
+#endif
