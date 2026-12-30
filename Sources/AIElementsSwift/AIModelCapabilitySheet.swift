@@ -107,6 +107,7 @@ public struct AIModelComparison: Equatable, Sendable {
 /// Interactive comparison cards for choosing a model by capability.
 public struct AIModelCapabilitySheet: View {
     private let models: [AIModelCapabilityProfile]
+    private let comparison: AIModelComparison
     private let selectedID: String?
     private let onSelect: (AIModelCapabilityProfile) -> Void
     private let onDismiss: (() -> Void)?
@@ -115,32 +116,43 @@ public struct AIModelCapabilitySheet: View {
     public init(models: [AIModelCapabilityProfile], selectedID: String? = nil,
                 onSelect: @escaping (AIModelCapabilityProfile) -> Void, onDismiss: (() -> Void)? = nil) {
         self.models = models
+        self.comparison = AIModelComparison(models: models)
         self.selectedID = selectedID
         self.onSelect = onSelect
         self.onDismiss = onDismiss
     }
 
     public var body: some View {
-        let comparison = AIModelComparison(models: models)
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("Compare models").font(.headline)
-                Spacer()
-                if let onDismiss {
-                    Button(action: onDismiss) { AIIcon(.x, size: 14).frame(minWidth: 28, minHeight: 28) }
-                        .buttonStyle(.plain).accessibilityLabel("Close")
+        AILiquidGlassContainer(spacing: 0) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    Text("Compare models").font(.headline)
+                    Spacer()
+                    if let onDismiss {
+                        Button(action: onDismiss) {
+                            AIIcon(.x, size: 14)
+                                .frame(
+                                    minWidth: theme.minimumInteractiveSize,
+                                    minHeight: theme.minimumInteractiveSize
+                                )
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Close")
+                    }
                 }
-            }
-            ScrollView {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 12)], spacing: 12) {
-                    ForEach(models) { model in
-                        card(model, comparison: comparison)
+                ScrollView {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 12)], spacing: 12) {
+                        ForEach(models) { model in
+                            card(model, comparison: comparison)
+                        }
                     }
                 }
             }
+            .padding(16)
+            .liquidGlassSurface(style: .regular, cornerRadius: theme.glassCornerRadius)
         }
-        .padding(16)
-        .liquidGlassSurface(style: .regular, cornerRadius: theme.glassCornerRadius)
+        .sensoryFeedback(.selection, trigger: selectedID)
     }
 
     private func card(_ model: AIModelCapabilityProfile, comparison: AIModelComparison) -> some View {
