@@ -298,7 +298,7 @@ public struct AIAudioPlayer: View {
                 Circle().fill(theme.accent)
                 if isLoading {
                     ProgressView()
-                        .controlSize(.small)
+                        .aiSmallControlSize()
                         .tint(.white)
                 } else {
                     Image(systemName: isPlaying ? "pause.fill" : "play.fill")
@@ -416,9 +416,8 @@ public struct AIAudioPlayer: View {
                 .frame(minWidth: hitTarget, minHeight: hitTarget)
                 .contentShape(Rectangle())
         }
-        .menuStyle(.button)
+        .aiButtonMenuStyle(hidesIndicator: true)
         .buttonStyle(.plain)
-        .menuIndicator(.hidden)
         .fixedSize()
         .accessibilityLabel("Playback speed")
         .accessibilityValue(speed.accessibilityLabel)

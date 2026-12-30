@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// Recording lifecycle state rendered by `AIVoiceInputBar`.
 public enum AIVoiceInputState: String, CaseIterable, Sendable, Equatable {
     case idle
     case recording
@@ -8,6 +9,7 @@ public enum AIVoiceInputState: String, CaseIterable, Sendable, Equatable {
     public var isRecording: Bool { self == .recording }
 }
 
+/// Pure elapsed-time formatting helper for `AIVoiceInputBar`.
 public enum AIVoiceInputFormat {
     /// 0:07, 1:05, 12:30 — negative and non-finite values read as 0:00.
     public static func elapsed(_ seconds: TimeInterval) -> String {
@@ -110,7 +112,7 @@ private struct AIVoiceInputBarPreviewHost: View {
             AIPromptInput {
                 EmptyView()
             } editor: {
-                TextField("Ask anything…", text: .constant("")).textFieldStyle(.plain)
+                TextField("Ask anything…", text: .constant("")).aiPlainTextFieldStyle()
             } footer: {
                 HStack { Spacer(); AIVoiceInputBar(state: .idle, onStart: {}, onCancel: {}, onSend: {}) }
             }

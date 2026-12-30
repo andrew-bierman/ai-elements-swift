@@ -225,7 +225,7 @@ public struct AIMemoryCard: View {
                 .font(.footnote)
                 .foregroundStyle(.primary)
                 .fixedSize(horizontal: false, vertical: true)
-                .textSelection(.enabled)
+                .aiTextSelectionEnabled()
 
             if !item.tags.isEmpty || (item.source != nil && !(item.source?.isEmpty ?? true)) {
                 HStack(spacing: 6) {
@@ -399,7 +399,7 @@ public struct AIMemoryList: View {
                         .foregroundStyle(theme.muted)
                         .accessibilityHidden(true)
                     TextField("Search memories…", text: $searchQuery)
-                        .textFieldStyle(.plain)
+                        .aiPlainTextFieldStyle()
                         .font(.footnote)
                     if !searchQuery.isEmpty {
                         Button {

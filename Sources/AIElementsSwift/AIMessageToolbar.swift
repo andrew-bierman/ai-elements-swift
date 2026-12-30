@@ -167,7 +167,7 @@ public struct AIMessageToolbar: View {
         .opacity(isVisible ? 1 : 0)
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.15) : nil, value: isVisible)
         .contentShape(Rectangle())
-        .onHover { isHovering = $0 }
+        .aiOnHover { isHovering = $0 }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Message actions")
         .task(id: confirmation.token) {
@@ -195,7 +195,7 @@ public struct AIMessageToolbar: View {
         }
         .buttonStyle(.plain)
         .focused($focusedAction, equals: action)
-        .help(confirmed ? action.confirmedLabel : action.label)
+        .aiTooltip(confirmed ? action.confirmedLabel : action.label)
         .sensoryFeedback(.selection, trigger: confirmation.token)
         .accessibilityLabel(confirmed ? action.confirmedLabel : action.label)
         .accessibilityHint(action.hint)

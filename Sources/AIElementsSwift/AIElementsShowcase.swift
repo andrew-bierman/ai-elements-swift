@@ -27,7 +27,7 @@ import SwiftUI
                 AIAttachment(title: "Launch planning", onRemove: {})
             } editor: {
                 TextField("Ask a follow-up…", text: .constant(""))
-                    .textFieldStyle(.plain).padding(.vertical, 8)
+                    .aiPlainTextFieldStyle().padding(.vertical, 8)
             } footer: {
                 HStack {
                     Text("Model · Thinking level").font(.system(size: 11)).foregroundStyle(.secondary)

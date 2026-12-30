@@ -390,7 +390,7 @@ public struct AIQuestion: View {
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(theme.muted)
             TextField(freeformPlaceholder, text: $freeformText, axis: .vertical)
-                .textFieldStyle(.plain)
+                .aiPlainTextFieldStyle()
                 .font(.subheadline)
                 .padding(10)
                 .frame(minHeight: AIHIG.hitTargetSize(for: 0))

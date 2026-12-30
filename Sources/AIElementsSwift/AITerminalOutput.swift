@@ -370,7 +370,7 @@ public struct AITerminalOutput: View {
         return ScrollView(.horizontal) {
             Text(attributed(visible))
                 .font(.system(.footnote, design: .monospaced))
-                .textSelection(.enabled)
+                .aiTextSelectionEnabled()
                 .fixedSize(horizontal: true, vertical: true)
                 .padding(padding)
         }

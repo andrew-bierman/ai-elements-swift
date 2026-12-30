@@ -311,7 +311,7 @@ public struct AIComponentCatalog: View {
                 AIIcon(.search, size: 13)
                     .foregroundStyle(theme.muted)
                 TextField("Search \(components.count) components…", text: $query)
-                    .textFieldStyle(.plain)
+                    .aiPlainTextFieldStyle()
                     .font(.callout)
                     .accessibilityLabel("Search components")
                 if !query.isEmpty {

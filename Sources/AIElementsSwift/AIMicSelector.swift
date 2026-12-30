@@ -469,7 +469,7 @@ public struct AIMicSelector: View {
                 .foregroundStyle(theme.muted)
                 .accessibilityHidden(true)
             TextField("Filter microphones", text: $searchQuery)
-                .textFieldStyle(.plain)
+                .aiPlainTextFieldStyle()
                 .font(.footnote)
             if !searchQuery.isEmpty {
                 Button {

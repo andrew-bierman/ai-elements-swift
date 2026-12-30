@@ -308,7 +308,7 @@ public struct AISpeechInput: View {
                              hint: "Stops transcribing and discards the recording", prominent: false, action: onCancel)
             }
             ProgressView()
-                .controlSize(.small)
+                .aiSmallControlSize()
                 .accessibilityHidden(true)
             Text(state.title)
                 .font(.callout)

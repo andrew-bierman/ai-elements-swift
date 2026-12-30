@@ -278,7 +278,7 @@ public struct AIModelPicker: View {
         .accessibilityLabel("Model picker")
         .accessibilityValue(triggerTitle)
         .accessibilityHint("Choose an AI model")
-        .popover(isPresented: $isPresented) {
+        .aiPopover(isPresented: $isPresented) {
             AIModelPickerCatalog(
                 models: models,
                 selectedID: selectedID,
@@ -372,7 +372,7 @@ public struct AIModelPickerCatalog: View {
             AIIcon(.search, size: searchIconSize)
                 .foregroundStyle(theme.muted)
             TextField("Search models or providers…", text: $query)
-                .textFieldStyle(.plain)
+                .aiPlainTextFieldStyle()
                 .font(.callout)
                 .accessibilityLabel("Search models")
             if !query.isEmpty {
@@ -579,7 +579,7 @@ public struct AIModelPickerCatalog: View {
         }
         .buttonStyle(.plain)
         .disabled(!model.isAvailable)
-        .help(model.disabledReason ?? model.subtitle ?? model.name)
+        .aiTooltip(model.disabledReason ?? model.subtitle ?? model.name)
         .accessibilityLabel("\(model.name), \(model.provider)")
         .accessibilityHint(model.disabledReason ?? "Select \(model.name)")
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : [.isButton])

@@ -212,7 +212,7 @@ public struct AIBranch: View {
             .liquidGlassSurface(style: .interactive, cornerRadius: controlSize / 2)
             .contentShape(Rectangle())
         }
-        .menuStyle(.borderlessButton)
+        .aiBorderlessMenuStyle()
         .fixedSize()
         .accessibilityLabel("Choose branch")
         .accessibilityValue(currentSummary?.title ?? AIBranchNavigation.accessibilityValue(selection: selection, count: count))

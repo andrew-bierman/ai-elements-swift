@@ -55,18 +55,11 @@ public struct AICommandMenu: View {
         .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
         .onAppear { syncSelection() }
         .onChange(of: query) { _, _ in syncSelection() }
-        .onKeyPress(.downArrow) {
-            moveSelection(by: 1)
-            return .handled
-        }
-        .onKeyPress(.upArrow) {
-            moveSelection(by: -1)
-            return .handled
-        }
-        .onKeyPress(.escape) {
-            onDismiss?()
-            return .handled
-        }
+        .aiNavigationKeyHandlers(
+            onDown: { moveSelection(by: 1) },
+            onUp: { moveSelection(by: -1) },
+            onEscape: { onDismiss?() }
+        )
         .sensoryFeedback(.selection, trigger: selection.highlightedID)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(kind.label)
@@ -99,7 +92,7 @@ public struct AICommandMenu: View {
         HStack(spacing: 6) {
             AIIcon(.search, size: 13)
             TextField("Search \(kind.label.lowercased())", text: $query)
-                .textFieldStyle(.plain)
+                .aiPlainTextFieldStyle()
                 .font(.callout)
                 .autocorrectionDisabled()
                 .onSubmit { selectHighlighted() }
@@ -278,7 +271,7 @@ public struct AICommandMenuPopover<Label: View>: View {
         } label: {
             label()
         }
-        .popover(isPresented: $isPresented, arrowEdge: .top) {
+        .aiPopover(isPresented: $isPresented, arrowEdge: .top) {
             AICommandMenu(
                 kind: kind,
                 categories: categories,

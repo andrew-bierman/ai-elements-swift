@@ -28,6 +28,7 @@ public enum AIConversationSearchFilter: String, CaseIterable, Identifiable, Send
     }
 }
 
+/// Author role of a searchable conversation message entry.
 public enum AIConversationSearchAuthor: String, Sendable, Equatable {
     case user
     case assistant
@@ -47,6 +48,7 @@ public struct AISearchableMessage: Identifiable, Equatable, Sendable {
     }
 }
 
+/// A single case-insensitive match produced by `AIConversationSearch`.
 public struct AIConversationSearchMatch: Equatable, Sendable {
     public let messageID: String
     /// Number of occurrences of the query inside the message.
@@ -146,7 +148,7 @@ public struct AIConversationSearchBar: View {
             HStack(spacing: 8) {
                 AIIcon(.search, size: 14).foregroundStyle(theme.muted).accessibilityHidden(true)
                 TextField("Search conversation", text: $query)
-                    .textFieldStyle(.plain)
+                    .aiPlainTextFieldStyle()
                     .focused($fieldFocused)
                     .onSubmit(onNext)
                     .accessibilityLabel("Search conversation")

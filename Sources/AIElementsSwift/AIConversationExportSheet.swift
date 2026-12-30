@@ -152,7 +152,7 @@ public struct AIConversationExportSheet: View {
             ScrollView {
                 Text(previewText)
                     .font(.system(size: 12, design: .monospaced))
-                    .textSelection(.enabled)
+                    .aiTextSelectionEnabled()
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .frame(maxHeight: 220)
@@ -180,12 +180,14 @@ public struct AIConversationExportSheet: View {
             .sensoryFeedback(.success, trigger: didCopy)
             .accessibilityLabel(didCopy ? "Copied the export to the clipboard" : "Copy the export to the clipboard")
 
+            #if !os(tvOS)
             ShareLink(item: exportedText) {
                 Label("Share", systemImage: "square.and.arrow.up")
             }
             .buttonStyle(.bordered)
             .frame(minHeight: minimumButtonHeight)
             .accessibilityLabel("Share the export")
+            #endif
 
             Spacer(minLength: 8)
 

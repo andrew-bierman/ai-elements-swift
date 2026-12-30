@@ -119,7 +119,7 @@ public struct AIVoiceSelector: View {
                         AIIcon(.search, size: 12)
                             .foregroundStyle(theme.muted)
                         TextField("Search voices or styles…", text: $query)
-                            .textFieldStyle(.plain)
+                            .aiPlainTextFieldStyle()
                             .font(.footnote)
                             .accessibilityLabel("Search voices")
                     }
