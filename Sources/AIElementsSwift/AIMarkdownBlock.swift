@@ -7,7 +7,7 @@ public enum AIMarkdownBlock: Equatable, Sendable {
     case table([[String]])
 
     public static func parse(_ markdown: String) -> [Self] {
-        let lines = markdown.components(separatedBy: .newlines)
+        let lines = AIMarkdownLineRules.splitLines(markdown)
         var result: [Self] = []
         var index = 0
         while index < lines.count {
@@ -25,7 +25,7 @@ public enum AIMarkdownBlock: Equatable, Sendable {
             if index + 1 < lines.count, line.contains("|"),
                let header = tableCells(line), let separators = tableCells(lines[index + 1]),
                header.count == separators.count,
-               separators.allSatisfy({ $0.range(of: #"^:?-{3,}:?$"#, options: .regularExpression) != nil }) {
+               separators.allSatisfy(AIMarkdownLineRules.isTableSeparatorCell) {
                 var rows = [header]
                 index += 2
                 while index < lines.count, lines[index].contains("|"),

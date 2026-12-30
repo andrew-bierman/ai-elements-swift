@@ -165,19 +165,21 @@ public enum AIStreamingMarkdown {
         guard !text.isEmpty else { return text }
 
         // 1. Strip incomplete trailing markdown link `[label](partial` outside code spans.
-        let linkCleaned = stripIncompleteTrailingLink(text)
+        let hasLinkMarkers = text.utf8.contains(0x5B) && text.utf8.contains(0x28) // '[' and '('
+        let linkCleaned = hasLinkMarkers ? stripIncompleteTrailingLink(text) : text
 
         // 2. Balance unclosed inline code spans (`...`).
-        let codeBalanced = balanceInlineCode(linkCleaned)
+        let codeBalanced = linkCleaned.utf8.contains(0x60) ? balanceInlineCode(linkCleaned) : linkCleaned
 
         // 3. Balance unclosed emphasis/strong/strikethrough outside code spans.
-        return balanceEmphasisMarkers(codeBalanced)
+        let hasEmphasisMarkers = codeBalanced.utf8.contains(where: { $0 == 0x2A || $0 == 0x7E }) // '*' or '~'
+        return hasEmphasisMarkers ? balanceEmphasisMarkers(codeBalanced) : codeBalanced
     }
 
     /// Parses Markdown into streaming-aware blocks.
     public static func parse(_ markdown: String, isStreaming: Bool) -> [AIStreamingBlock] {
         guard !markdown.isEmpty else { return [] }
-        let lines = markdown.components(separatedBy: .newlines)
+        let lines = AIMarkdownLineRules.splitLines(markdown)
         var rawBlocks: [AIStreamingBlockKind] = []
         var index = 0
 
@@ -210,7 +212,7 @@ public enum AIStreamingMarkdown {
             if index + 1 < lines.count, line.contains("|"),
                let header = tableCells(line), let separators = tableCells(lines[index + 1]),
                header.count == separators.count,
-               separators.allSatisfy({ $0.range(of: #"^:?-{3,}:?$"#, options: .regularExpression) != nil }) {
+               separators.allSatisfy(AIMarkdownLineRules.isTableSeparatorCell) {
                 var rows = [header]
                 index += 2
                 while index < lines.count, lines[index].contains("|"),
@@ -260,16 +262,12 @@ public enum AIStreamingMarkdown {
         }
         let indent = min(raw.prefix { $0 == " " }.count / 2, 4)
 
-        if let heading = trimmed.range(of: #"^#{1,6}\s+"#, options: .regularExpression) {
-            let level = trimmed.prefix { $0 == "#" }.count
-            let content = String(trimmed[heading.upperBound...])
-            return .heading(level: level, text: content)
+        if let heading = AIMarkdownLineRules.parseHeading(trimmed) {
+            return .heading(level: heading.level, text: heading.content)
         }
 
-        if let list = trimmed.range(of: #"^(?:[-*+] \[[ xX]\] |[-*+] |\d+[.)]\s+)"#, options: .regularExpression) {
-            let marker = String(trimmed[..<list.upperBound]).trimmingCharacters(in: .whitespaces)
-            let normalizedMarker = marker.count == 1 ? "•" : marker
-            return .listItem(marker: normalizedMarker, indent: indent, text: String(trimmed[list.upperBound...]))
+        if let listItem = AIMarkdownLineRules.parseListItem(trimmed) {
+            return .listItem(marker: listItem.marker, indent: indent, text: listItem.text)
         }
 
         if trimmed.hasPrefix("> ") {
