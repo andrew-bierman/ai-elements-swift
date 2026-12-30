@@ -318,3 +318,67 @@ private struct ConversationShowcase: View {
     .frame(width: 520)
 }
 #endif
+
+#if DEBUG
+private struct CommandMenuShowcase: View {
+    @State private var lastSelection = "None"
+
+    private let categories: [AICommandMenuCategory] = [
+        AICommandMenuCategory(id: "writing", title: "Writing", symbol: .squarePen),
+        AICommandMenuCategory(id: "analysis", title: "Analysis", symbol: .slidersHorizontal)
+    ]
+
+    private let commands: [AICommandMenuItem] = [
+        AICommandMenuItem(id: "summarize", title: "Summarize", detail: "Condense the conversation",
+                           categoryID: "writing", shortcut: "⌘S", symbol: .fileText),
+        AICommandMenuItem(id: "rewrite", title: "Rewrite", detail: "Improve the last reply",
+                           categoryID: "writing", shortcut: "⌘R", symbol: .squarePen),
+        AICommandMenuItem(id: "translate", title: "Translate", detail: "Translate to another language",
+                           categoryID: "writing", symbol: .globe),
+        AICommandMenuItem(id: "analyze", title: "Analyze", detail: "Break the request into steps",
+                           categoryID: "analysis", shortcut: "⌘A", symbol: .slidersHorizontal),
+        AICommandMenuItem(id: "plan", title: "Plan", detail: "Draft a multi-step plan",
+                           categoryID: "analysis", symbol: .check),
+        AICommandMenuItem(id: "research", title: "Research", detail: "Search the sources",
+                           categoryID: "analysis", isEnabled: false)
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            AICommandMenu(
+                kind: .slash,
+                categories: categories,
+                items: commands
+            ) { item in
+                lastSelection = item.insertionText(for: .slash)
+            }
+
+            AICommandMenuPopover(
+                kind: .mention,
+                categories: [AICommandMenuCategory(id: "people", title: "People", symbol: .atSign)],
+                items: [
+                    AICommandMenuItem(id: "ada", title: "Ada Lovelace", detail: "Engineering",
+                                       categoryID: "people", symbol: .atSign),
+                    AICommandMenuItem(id: "grace", title: "Grace Hopper", detail: "Compilers",
+                                       categoryID: "people", symbol: .atSign)
+                ],
+                onSelect: { item in
+                    lastSelection = item.insertionText(for: .mention)
+                }
+            ) {
+                Label("Mention someone", systemImage: "at")
+            }
+
+            Text("Last selection: \(lastSelection)")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+        .padding(24)
+        .frame(width: 420)
+    }
+}
+
+#Preview("Command menu") {
+    CommandMenuShowcase()
+}
+#endif
