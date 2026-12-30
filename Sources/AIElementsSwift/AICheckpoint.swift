@@ -118,10 +118,7 @@ public enum AICheckpointFormatting {
         if days < 7 {
             return "\(days)d ago"
         }
-        let formatter = DateFormatter()
-        formatter.dateStyle = .medium
-        formatter.timeStyle = .none
-        return formatter.string(from: date)
+        return date.formatted(date: .abbreviated, time: .omitted)
     }
 
     /// Formats an optional message count as `"No messages"`, `"1 message"`, or `"N messages"`.

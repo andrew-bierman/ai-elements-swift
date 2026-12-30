@@ -11,6 +11,7 @@ public struct AIConversationExportSheet: View {
     private let title: String?
     private let maximumPreviewCharacters: Int
     private let onDismiss: (() -> Void)?
+    private let cachedStats: AIConversationExportStats
     @State private var format: AIConversationExportFormat
     @State private var didCopy = false
     @Environment(\.aiElementsTheme) private var theme
@@ -27,12 +28,13 @@ public struct AIConversationExportSheet: View {
         self.title = title
         self.maximumPreviewCharacters = maximumPreviewCharacters
         self.onDismiss = onDismiss
+        self.cachedStats = AIConversationExporter.stats(for: messages)
         _format = State(initialValue: format)
     }
 
     /// The statistics of the exported conversation.
     public var stats: AIConversationExportStats {
-        AIConversationExporter.stats(for: messages)
+        cachedStats
     }
 
     /// The full exported payload for the selected format.
@@ -40,16 +42,13 @@ public struct AIConversationExportSheet: View {
         AIConversationExporter.export(messages, format: format, title: title)
     }
 
-    private var previewText: String {
-        guard exportedText.count > maximumPreviewCharacters else { return exportedText }
-        return String(exportedText.prefix(maximumPreviewCharacters)) + "\n…"
-    }
-
-    private var isTruncated: Bool {
-        exportedText.count > maximumPreviewCharacters
+    private func previewPayload(for exported: String) -> (text: String, isTruncated: Bool) {
+        guard exported.count > maximumPreviewCharacters else { return (exported, false) }
+        return (String(exported.prefix(maximumPreviewCharacters)) + "\n…", true)
     }
 
     public var body: some View {
+        let exported = exportedText
         VStack(alignment: .leading, spacing: 0) {
             header
             Divider().opacity(0.35)
@@ -57,12 +56,12 @@ public struct AIConversationExportSheet: View {
                 VStack(alignment: .leading, spacing: 16) {
                     formatPicker
                     statsSection
-                    previewSection
+                    previewSection(exported: exported)
                 }
                 .padding(16)
             }
             Divider().opacity(0.35)
-            footer
+            footer(exported: exported)
         }
         .frame(width: 560, height: 540)
         .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
@@ -84,6 +83,8 @@ public struct AIConversationExportSheet: View {
                     onDismiss()
                 } label: {
                     AIIcon(.x, size: 13)
+                        .frame(minWidth: theme.minimumInteractiveSize, minHeight: theme.minimumInteractiveSize)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Close export sheet")
@@ -140,8 +141,9 @@ public struct AIConversationExportSheet: View {
         }
     }
 
-    private var previewSection: some View {
-        VStack(alignment: .leading, spacing: 6) {
+    private func previewSection(exported: String) -> some View {
+        let preview = previewPayload(for: exported)
+        return VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
                 Text("Preview").font(.caption.weight(.semibold)).foregroundStyle(theme.muted)
                 Spacer(minLength: 8)
@@ -150,7 +152,7 @@ public struct AIConversationExportSheet: View {
                     .foregroundStyle(theme.muted)
             }
             ScrollView {
-                Text(previewText)
+                Text(preview.text)
                     .font(.system(size: 12, design: .monospaced))
                     .aiTextSelectionEnabled()
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -159,7 +161,7 @@ public struct AIConversationExportSheet: View {
             .padding(10)
             .background(theme.surface, in: RoundedRectangle(cornerRadius: 10))
             .accessibilityLabel("Export preview")
-            if isTruncated {
+            if preview.isTruncated {
                 Text("Preview truncated to \(maximumPreviewCharacters) characters. The copied and shared export contains the full conversation.")
                     .font(.caption2)
                     .foregroundStyle(theme.muted)
@@ -167,10 +169,10 @@ public struct AIConversationExportSheet: View {
         }
     }
 
-    private var footer: some View {
+    private func footer(exported: String) -> some View {
         HStack(spacing: 10) {
             Button {
-                AIPasteboard.copy(exportedText)
+                AIPasteboard.copy(exported)
                 didCopy = true
             } label: {
                 Label(didCopy ? "Copied" : "Copy", systemImage: didCopy ? "checkmark" : "doc.on.doc")
@@ -181,7 +183,7 @@ public struct AIConversationExportSheet: View {
             .accessibilityLabel(didCopy ? "Copied the export to the clipboard" : "Copy the export to the clipboard")
 
             #if !os(tvOS)
-            ShareLink(item: exportedText) {
+            ShareLink(item: exported) {
                 Label("Share", systemImage: "square.and.arrow.up")
             }
             .buttonStyle(.bordered)

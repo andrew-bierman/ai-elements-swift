@@ -130,4 +130,65 @@ struct AIConversationExportTests {
         #expect(AIConversationExportRole.system.label == "System")
         #expect(AIConversationExportRole.tool.label == "Tool")
     }
+
+    @Test("UTC timestamps format leap days, epoch, pre-1970, and year boundaries deterministically")
+    func utcTimestampFormattingEdges() {
+        let cases: [(TimeInterval, String, String)] = [
+            (0, "1970-01-01T00:00:00Z", "00:00:00"),
+            (-1, "1969-12-31T23:59:59Z", "23:59:59"),
+            (951_782_400, "2000-02-29T00:00:00Z", "00:00:00"),
+            (1_709_251_199, "2024-02-29T23:59:59Z", "23:59:59"),
+            (1_798_761_599, "2026-12-31T23:59:59Z", "23:59:59"),
+            (1_798_761_600, "2027-01-01T00:00:00Z", "00:00:00")
+        ]
+        for (epoch, expectedISO, expectedClock) in cases {
+            let msg = [AIConversationExportMessage(
+                id: "edge",
+                role: .user,
+                text: "ping",
+                timestamp: Date(timeIntervalSince1970: epoch)
+            )]
+            #expect(AIConversationExporter.markdown(msg).contains("*\(expectedISO)*"))
+            #expect(AIConversationExporter.transcript(msg) == "[\(expectedClock)] You: ping")
+        }
+    }
+
+    @Test("Single-pass statistics handle irregular whitespace and unordered timestamps")
+    func statisticsEdgeCases() {
+        let messages = [
+            AIConversationExportMessage(
+                id: "late",
+                role: .assistant,
+                text: "   \t two \n  words  ",
+                timestamp: Date(timeIntervalSince1970: 1_767_225_720)
+            ),
+            AIConversationExportMessage(
+                id: "empty",
+                role: .user,
+                text: "   \n\t  ",
+                timestamp: Date(timeIntervalSince1970: 1_767_225_600)
+            )
+        ]
+        let stats = AIConversationExporter.stats(for: messages)
+        #expect(stats.messageCount == 2)
+        #expect(stats.userMessageCount == 1)
+        #expect(stats.assistantMessageCount == 1)
+        #expect(stats.wordCount == 2)
+        #expect(stats.duration == 120)
+    }
+
+    @MainActor
+    @Test("Export sheet exposes precomputed stats and builds its body cleanly")
+    func exportSheetConstruction() {
+        let sheet = AIConversationExportSheet(
+            messages: exportMessages(),
+            title: "Launch plan",
+            format: .markdown,
+            maximumPreviewCharacters: 40,
+            onDismiss: {}
+        )
+        #expect(sheet.stats.messageCount == 3)
+        #expect(sheet.exportedText.hasPrefix("# Launch plan"))
+        _ = sheet.body
+    }
 }

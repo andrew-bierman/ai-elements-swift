@@ -110,6 +110,24 @@ struct CodeBlockLineTests {
         #expect(lines[1].contains(AICodeToken(kind: .comment, text: "two */")))
         #expect(lines[2].contains(AICodeToken(kind: .keyword, text: "let")))
     }
+
+    @Test("Line count matches newline boundaries including CRLF and blank lines")
+    func lineCountEdges() {
+        #expect(AICodeTokenizer.lineCount(for: "single") == 1)
+        #expect(AICodeTokenizer.lineCount(for: "\n\n") == 3)
+        #expect(AICodeTokenizer.lineCount(for: "a\r\nb\r\n") == 3)
+    }
+
+    @Test("Repeated tokenization across all languages is deterministic and lossless")
+    func repeatedAllLanguages() {
+        let sample = "/* c */ <div class=\"a\">let x = 42 // end\n</div>"
+        for language in AICodeLanguage.allCases {
+            let first = AICodeTokenizer.tokenize(sample, language: language)
+            let second = AICodeTokenizer.tokenize(sample, language: language)
+            #expect(first == second)
+            #expect(first.map(\.text).joined() == sample)
+        }
+    }
 }
 
 @Suite("Artifact state")
