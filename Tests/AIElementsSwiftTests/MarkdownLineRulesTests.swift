@@ -138,3 +138,67 @@ struct StreamingBlockRowEqualityTests {
         #expect(!builtInThenCustom)
     }
 }
+
+@Suite("Zero-regex Markdown line parsers")
+struct MarkdownZeroRegexLineParserTests {
+    @Test("Splits lines cleanly across LF, CRLF, and empty inputs")
+    func lineSplitting() {
+        #expect(AIMarkdownLineRules.splitLines("") == [""])
+        #expect(AIMarkdownLineRules.splitLines("single") == ["single"])
+        #expect(AIMarkdownLineRules.splitLines("a\nb\nc") == ["a", "b", "c"])
+        #expect(AIMarkdownLineRules.splitLines("a\r\nb\r\n") == ["a", "b", ""])
+    }
+
+    @Test("Parses ATX headings levels 1 through 6 and rejects invalid prefixes")
+    func headings() {
+        let h1 = AIMarkdownLineRules.parseHeading("# Title")
+        #expect(h1?.level == 1 && h1?.content == "Title")
+        let h6 = AIMarkdownLineRules.parseHeading("######   Deep heading")
+        #expect(h6?.level == 6 && h6?.content == "Deep heading")
+        #expect(AIMarkdownLineRules.parseHeading("####### Too deep") == nil)
+        #expect(AIMarkdownLineRules.parseHeading("#NoSpace") == nil)
+        #expect(AIMarkdownLineRules.parseHeading("#") == nil)
+    }
+
+    @Test("Parses bullets, GFM task items, and ordered lists identically to the regex rules")
+    func listItems() {
+        let bullet = AIMarkdownLineRules.parseListItem("- First")
+        #expect(bullet?.marker == "•" && bullet?.text == "First")
+        let checked = AIMarkdownLineRules.parseListItem("* [X] Done")
+        #expect(checked?.marker == "* [X]" && checked?.text == "Done")
+        let unchecked = AIMarkdownLineRules.parseListItem("+ [ ] Pending")
+        #expect(unchecked?.marker == "+ [ ]" && unchecked?.text == "Pending")
+        let orderedDot = AIMarkdownLineRules.parseListItem("12.   Twelfth")
+        #expect(orderedDot?.marker == "12." && orderedDot?.text == "Twelfth")
+        let orderedParen = AIMarkdownLineRules.parseListItem("2) Second")
+        #expect(orderedParen?.marker == "2)" && orderedParen?.text == "Second")
+        #expect(AIMarkdownLineRules.parseListItem("--- ") == nil)
+        #expect(AIMarkdownLineRules.parseListItem("1.NoSpace") == nil)
+    }
+
+    @Test("Validates GFM table delimiter cells with optional alignment colons")
+    func tableSeparators() {
+        #expect(AIMarkdownLineRules.isTableSeparatorCell("---"))
+        #expect(AIMarkdownLineRules.isTableSeparatorCell(":---"))
+        #expect(AIMarkdownLineRules.isTableSeparatorCell("---:"))
+        #expect(AIMarkdownLineRules.isTableSeparatorCell(":----:"))
+        #expect(!AIMarkdownLineRules.isTableSeparatorCell("--"))
+        #expect(!AIMarkdownLineRules.isTableSeparatorCell(":--:"))
+        #expect(!AIMarkdownLineRules.isTableSeparatorCell(":::"))
+        #expect(!AIMarkdownLineRules.isTableSeparatorCell("---x"))
+        #expect(!AIMarkdownLineRules.isTableSeparatorCell(""))
+    }
+
+    @Test("Plain streaming text bypasses inline stabilization allocations cleanly")
+    func plainTextStabilizeFastPath() {
+        #expect(AIStreamingMarkdown.stabilizeInline("Plain sentence with 123 numbers.") == "Plain sentence with 123 numbers.")
+        #expect(AIStreamingMarkdown.stabilizeInline("Citation [1] without parens stays exact.") == "Citation [1] without parens stays exact.")
+    }
+
+    @MainActor
+    @Test("AIResponse precomputes Markdown blocks and builds body cleanly")
+    func responseBodyConstruction() {
+        let view = AIResponse("# Summary\n\n- [x] Shipped\n1. Next\n\n| A | B |\n| :--- | ---: |\n| 1 | 2 |\n\n---\n> Done")
+        _ = view.body
+    }
+}

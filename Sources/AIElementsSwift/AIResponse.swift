@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Native Markdown responses with headings, lists, quotes, code, and GFM-style tables.
 public struct AIResponse: View {
-    private let markdown: String
+    private let blocks: [AIMarkdownBlock]
     private let inlineContent: ((String) -> AttributedString)?
     @Environment(\.aiElementsTheme) private var theme
     @ScaledMetric(relativeTo: .body) private var cellPadding: CGFloat = 10
@@ -10,7 +10,7 @@ public struct AIResponse: View {
     /// Supply inlineContent to enforce host-specific link policies or render citations.
     /// Link activation follows SwiftUI's openURL environment. This view loads no remote media.
     public init(_ markdown: String, inlineContent: ((String) -> AttributedString)? = nil) {
-        self.markdown = markdown
+        self.blocks = AIMarkdownBlock.parse(markdown)
         self.inlineContent = inlineContent
     }
 
@@ -52,27 +52,24 @@ public struct AIResponse: View {
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var blocks: [AIMarkdownBlock] { AIMarkdownBlock.parse(markdown) }
-
     @ViewBuilder private func lineView(_ raw: String) -> some View {
         let line = raw.trimmingCharacters(in: .whitespaces)
         let indent = min(raw.prefix { $0 == " " }.count / 2, 4)
         if line.isEmpty {
             Color.clear.frame(height: 5)
-        } else if let heading = line.range(of: #"^#{1,6}\s+"#, options: .regularExpression) {
-            Text(attributed(String(line[heading.upperBound...])))
-                .font(line.hasPrefix("# ") ? .title3.weight(.semibold) : .headline).padding(.top, 8)
-        } else if let list = line.range(of: #"^(?:[-*+] \[[ xX]\] |[-*+] |\d+[.)]\s+)"#, options: .regularExpression) {
-            let rawMarker = String(line[..<list.upperBound]).trimmingCharacters(in: .whitespaces)
-            let marker = rawMarker.count == 1 ? "•" : rawMarker
-            let text = String(line[list.upperBound...])
+        } else if let heading = AIMarkdownLineRules.parseHeading(line) {
+            Text(attributed(heading.content))
+                .font(heading.level == 1 ? .title3.weight(.semibold) : .headline).padding(.top, 8)
+        } else if let listItem = AIMarkdownLineRules.parseListItem(line) {
+            let marker = listItem.marker
+            let text = listItem.text
             if AIMarkdownLineRules.isThematicBreak(marker: marker, text: text) {
                 AIMarkdownDivider()
             } else if let task = AIMarkdownLineRules.taskState(forMarker: marker) {
-                listItem(text, indent: indent) { AIMarkdownTaskMarker(state: task) }
+                listItemView(text, indent: indent) { AIMarkdownTaskMarker(state: task) }
                     .accessibilityElement(children: .combine)
             } else {
-                listItem(text, indent: indent) { Text(marker).foregroundStyle(.secondary) }
+                listItemView(text, indent: indent) { Text(marker).foregroundStyle(.secondary) }
             }
         } else if line.hasPrefix("> ") {
             HStack(spacing: 10) {
@@ -86,7 +83,7 @@ public struct AIResponse: View {
         }
     }
 
-    private func listItem<Marker: View>(
+    private func listItemView<Marker: View>(
         _ text: String,
         indent: Int,
         @ViewBuilder marker: () -> Marker
