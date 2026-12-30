@@ -31,7 +31,7 @@ public struct AIActivityRow: View, Equatable {
         self.state = state
     }
 
-    public static func == (lhs: Self, rhs: Self) -> Bool {
+    nonisolated public static func == (lhs: Self, rhs: Self) -> Bool {
         lhs.title == rhs.title && lhs.detail == rhs.detail && lhs.state == rhs.state
     }
 

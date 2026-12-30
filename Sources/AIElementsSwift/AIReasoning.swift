@@ -264,13 +264,15 @@ public struct AIReasoning: View {
     }
 
     // Reasoning is explanatory content, not a source of executable links/actions.
-    static func summaryInlineContent(_ markdown: String) -> AttributedString {
+    nonisolated static func summaryInlineContent(_ markdown: String) -> AttributedString {
         var result = (try? AttributedString(markdown: markdown, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(markdown)
-        for run in Array(result.runs) where run.link != nil { result[run.range].link = nil }
+        for run in Array(result.runs) where run[AttributeScopes.FoundationAttributes.LinkAttribute.self] != nil {
+            result[run.range][AttributeScopes.FoundationAttributes.LinkAttribute.self] = nil
+        }
         return result
     }
 
-    static func durationLabel(_ seconds: TimeInterval?) -> String? {
+    nonisolated static func durationLabel(_ seconds: TimeInterval?) -> String? {
         guard let seconds, seconds.isFinite, seconds >= 0 else { return nil }
         // Avoid overflow for erroneous host durations while preserving useful values.
         let total = Int(min(seconds.rounded(.down), 31_536_000))

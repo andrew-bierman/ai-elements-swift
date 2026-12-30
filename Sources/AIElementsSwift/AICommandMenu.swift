@@ -213,8 +213,8 @@ public struct AICommandMenu: View {
         for (offset, character) in title.enumerated() {
             var piece = AttributedString(String(character))
             if match.matchedIndices.contains(offset) {
-                piece.font = .callout.weight(.semibold)
-                piece.backgroundColor = theme.accent.opacity(0.18)
+                piece[AttributeScopes.SwiftUIAttributes.FontAttribute.self] = .callout.weight(.semibold)
+                piece[AttributeScopes.SwiftUIAttributes.BackgroundColorAttribute.self] = theme.accent.opacity(0.18)
             }
             attributed += piece
         }

@@ -48,7 +48,7 @@ public struct AIResponse: View {
                     }.padding(.vertical, 4)
                 }
             }
-        }.lineSpacing(4).textSelection(.enabled)
+        }.lineSpacing(4).aiTextSelectionEnabled()
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 

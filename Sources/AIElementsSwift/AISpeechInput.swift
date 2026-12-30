@@ -214,7 +214,7 @@ public struct AISpeechInput: View {
     }
 
     /// Trimmed live transcript, or `nil` when there is nothing to show.
-    public static func normalizedTranscript(_ transcript: String?) -> String? {
+    nonisolated public static func normalizedTranscript(_ transcript: String?) -> String? {
         guard let trimmed = transcript?.trimmingCharacters(in: .whitespacesAndNewlines),
               !trimmed.isEmpty else { return nil }
         return trimmed

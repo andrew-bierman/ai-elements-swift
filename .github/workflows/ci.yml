@@ -17,6 +17,8 @@ jobs:
         run: swift --version
       - name: Build and test (macOS)
         run: swift test
+      - name: Swift 6 strict concurrency check
+        run: swift build --build-tests -Xswiftc -strict-concurrency=complete -Xswiftc -warnings-as-errors
 
   ios-build:
     # Same-repository runs use the Mac mini; fork pull requests stay on GitHub's Macs.

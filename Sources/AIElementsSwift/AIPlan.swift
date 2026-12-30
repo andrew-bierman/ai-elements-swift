@@ -75,22 +75,22 @@ public struct AIPlan: View {
     }
 
     /// Number of steps the host marked as completed.
-    public static func completedCount(in steps: [AIPlanStep]) -> Int {
+    nonisolated public static func completedCount(in steps: [AIPlanStep]) -> Int {
         steps.filter { $0.status == .completed }.count
     }
 
     /// Human-readable progress summary, e.g. `"3/5 complete"`.
-    public static func progressSummary(steps: [AIPlanStep]) -> String {
+    nonisolated public static func progressSummary(steps: [AIPlanStep]) -> String {
         "\(completedCount(in: steps))/\(steps.count) complete"
     }
 
     /// Fraction in `0...1` for the progress bar. Empty plans report `0`.
-    public static func completionFraction(in steps: [AIPlanStep]) -> Double {
+    nonisolated public static func completionFraction(in steps: [AIPlanStep]) -> Double {
         guard !steps.isEmpty else { return 0 }
         return Double(completedCount(in: steps)) / Double(steps.count)
     }
 
-    static func stepAccessibilityLabel(title: String, detail: String?) -> String {
+    nonisolated static func stepAccessibilityLabel(title: String, detail: String?) -> String {
         guard let detail, !detail.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             return title
         }

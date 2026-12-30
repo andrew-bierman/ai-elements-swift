@@ -406,10 +406,18 @@ public struct AITerminalOutput: View {
         for (index, line) in visible.enumerated() {
             for segment in line {
                 var piece = AttributedString(segment.text)
-                if let color = segment.style.foreground { piece.foregroundColor = color.color }
-                if segment.style.isBold { piece.inlinePresentationIntent = .stronglyEmphasized }
-                if segment.style.isDim { piece.foregroundColor = theme.muted }
-                if segment.style.isUnderlined { piece.underlineStyle = .single }
+                if let color = segment.style.foreground {
+                    piece[AttributeScopes.SwiftUIAttributes.ForegroundColorAttribute.self] = color.color
+                }
+                if segment.style.isBold {
+                    piece[AttributeScopes.FoundationAttributes.InlinePresentationIntentAttribute.self] = .stronglyEmphasized
+                }
+                if segment.style.isDim {
+                    piece[AttributeScopes.SwiftUIAttributes.ForegroundColorAttribute.self] = theme.muted
+                }
+                if segment.style.isUnderlined {
+                    piece[AttributeScopes.SwiftUIAttributes.UnderlineStyleAttribute.self] = .single
+                }
                 result.append(piece)
             }
             if index < visible.count - 1 { result.append(AttributedString("\n")) }

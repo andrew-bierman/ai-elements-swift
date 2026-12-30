@@ -70,8 +70,8 @@ public struct AICitation: View {
                   onOpen: onOpen, initiallyPresented: initiallyPresented)
     }
 
-    public static func normalizedNumber(_ number: Int) -> Int { AICitationSource.normalizedNumber(number) }
-    public static func label(for number: Int) -> String { AICitationSource.label(for: number) }
+    nonisolated public static func normalizedNumber(_ number: Int) -> Int { AICitationSource.normalizedNumber(number) }
+    nonisolated public static func label(for number: Int) -> String { AICitationSource.label(for: number) }
 
     public var body: some View {
         Button {

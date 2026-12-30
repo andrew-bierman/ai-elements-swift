@@ -151,7 +151,7 @@ final class AIConversationScrollTracker {
     }
 }
 
-struct AIConversationScrollGeometry: Equatable {
+struct AIConversationScrollGeometry: Equatable, Sendable {
     var offsetY: CGFloat
     var contentHeight: CGFloat
     var viewportHeight: CGFloat
@@ -186,10 +186,10 @@ private let aiConversationScrollSpace = "ai-conversation-scroll"
 /// `onScrollGeometryChange`; does nothing on newer ones.
 private struct AIConversationContentFrameReader: ViewModifier {
     func body(content: Content) -> some View {
-        // `onScrollGeometryChange` needs the iOS 18 / macOS 15 SDK (Swift 6.0
-        // toolchain); older toolchains always take the fallback.
+        // `onScrollGeometryChange` requires iOS 18 / macOS 15 / tvOS 18 / watchOS 11 / visionOS 2
+        // (Swift 6.0+ SDK); earlier OSes and toolchains take the preference fallback.
         #if compiler(>=6.0)
-        if #available(iOS 18.0, macOS 15.0, *) {
+        if #available(iOS 18.0, macOS 15.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *) {
             content
         } else {
             publishingFrame(content)
@@ -217,7 +217,7 @@ private struct AIConversationScrollGeometryReader: ViewModifier {
 
     func body(content: Content) -> some View {
         #if compiler(>=6.0)
-        if #available(iOS 18.0, macOS 15.0, *) {
+        if #available(iOS 18.0, macOS 15.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *) {
             content.onScrollGeometryChange(for: AIConversationScrollGeometry.self) { geometry in
                 AIConversationScrollGeometry(
                     contentOffsetY: geometry.contentOffset.y,
@@ -375,13 +375,13 @@ public struct AIConversationScrollButton: View {
     }
 
     /// The badge text: hidden at zero, capped at "99+".
-    public static func badgeText(for unreadCount: Int) -> String? {
+    nonisolated public static func badgeText(for unreadCount: Int) -> String? {
         guard unreadCount > 0 else { return nil }
         return unreadCount > 99 ? "99+" : String(unreadCount)
     }
 
     /// The VoiceOver label, including the unread count when there is one.
-    public static func accessibilityLabel(for unreadCount: Int) -> String {
+    nonisolated public static func accessibilityLabel(for unreadCount: Int) -> String {
         switch unreadCount {
         case ..<1: "Jump to latest message"
         case 1: "Jump to latest message, 1 new message"

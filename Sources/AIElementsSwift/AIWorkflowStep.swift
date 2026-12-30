@@ -48,16 +48,16 @@ public struct AIWorkflowStep: View {
         _isExpanded = State(initialValue: initiallyExpanded)
     }
 
-    static func hasText(_ text: String?) -> Bool {
+    nonisolated static func hasText(_ text: String?) -> Bool {
         guard let text else { return false }
         return !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
-    static func hasDisclosureContent(input: String?, output: String?, detail: String?) -> Bool {
+    nonisolated static func hasDisclosureContent(input: String?, output: String?, detail: String?) -> Bool {
         hasText(input) || hasText(output) || hasText(detail)
     }
 
-    static func headerAccessibilityLabel(
+    nonisolated static func headerAccessibilityLabel(
         title: String,
         summary: String?,
         status: AIWorkflowStepStatus,
@@ -74,7 +74,7 @@ public struct AIWorkflowStep: View {
 
     /// Formats a host-supplied duration. Negative, non-finite, or missing
     /// durations are not displayed. Sub-second durations use milliseconds.
-    public static func durationLabel(_ seconds: TimeInterval?) -> String? {
+    nonisolated public static func durationLabel(_ seconds: TimeInterval?) -> String? {
         guard let seconds, seconds.isFinite, seconds >= 0 else { return nil }
         let clamped = min(seconds, 31_536_000)
         let tenths = Int((clamped * 10).rounded())
