@@ -197,13 +197,13 @@ public enum AITokenUsageAggregator {
     public static func formatTokens(_ count: Int) -> String {
         let safe = max(0, count)
         if safe >= 1_000_000 {
-            return String(format: "%.2fM", Double(safe) / 1_000_000.0)
+            return "\(AINumberFormat.fixed(Double(safe) / 1_000_000.0, decimals: 2))M"
         }
         if safe >= 10_000 {
-            return String(format: "%.1fK", Double(safe) / 1_000.0)
+            return "\(AINumberFormat.fixed(Double(safe) / 1_000.0, decimals: 1))K"
         }
         if safe >= 1_000 {
-            return String(format: "%.2fK", Double(safe) / 1_000.0)
+            return "\(AINumberFormat.fixed(Double(safe) / 1_000.0, decimals: 2))K"
         }
         return "\(safe)"
     }
@@ -213,9 +213,9 @@ public enum AITokenUsageAggregator {
         guard usd.isFinite, usd >= 0 else { return "$0.00" }
         if usd == 0 { return "$0.00" }
         if usd < 0.0001 { return "<$0.0001" }
-        if usd < 0.01 { return String(format: "$%.4f", usd) }
-        if usd < 1.0 { return String(format: "$%.3f", usd) }
-        return String(format: "$%.2f", usd)
+        if usd < 0.01 { return "$\(AINumberFormat.fixed(usd, decimals: 4))" }
+        if usd < 1.0 { return "$\(AINumberFormat.fixed(usd, decimals: 3))" }
+        return "$\(AINumberFormat.fixed(usd, decimals: 2))"
     }
 
     /// Formats a `0...1` ratio as an integer percentage (`"68%"`).
@@ -232,7 +232,7 @@ public enum AITokenUsageAggregator {
             return "\(Int((seconds * 1_000).rounded())) ms"
         }
         if seconds < 60.0 {
-            return String(format: "%.1f s", seconds)
+            return "\(AINumberFormat.fixed(seconds, decimals: 1)) s"
         }
         let whole = Int(seconds.rounded())
         let mins = whole / 60
@@ -246,7 +246,7 @@ public enum AITokenUsageAggregator {
         if tokensPerSecond >= 100 {
             return "\(Int(tokensPerSecond.rounded())) tok/s"
         }
-        return String(format: "%.1f tok/s", tokensPerSecond)
+        return "\(AINumberFormat.fixed(tokensPerSecond, decimals: 1)) tok/s"
     }
 
     /// Builds a clean plain-text telemetry snapshot for clipboard copy.

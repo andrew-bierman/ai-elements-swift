@@ -89,7 +89,7 @@ public struct AIModelCapabilityProfile: Identifiable, Equatable, Sendable {
 
     public static func priceString(_ price: Double) -> String {
         if price == price.rounded() { return "$\(Int(price))" }
-        return "$" + String(format: "%.2f", price)
+        return "$\(AINumberFormat.fixed(price, decimals: 2))"
     }
 }
 

@@ -138,10 +138,10 @@ public struct AIContextBreakdown: Sendable, Equatable {
     public static func formatTokens(_ tokens: Int) -> String {
         let value = max(0, tokens)
         if value >= 1_000_000 {
-            return String(format: "%.1fM", Double(value) / 1_000_000)
+            return "\(AINumberFormat.fixed(Double(value) / 1_000_000, decimals: 1))M"
         }
         if value >= 1_000 {
-            return String(format: "%.1fk", Double(value) / 1_000)
+            return "\(AINumberFormat.fixed(Double(value) / 1_000, decimals: 1))k"
         }
         return "\(value)"
     }

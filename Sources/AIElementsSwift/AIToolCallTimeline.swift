@@ -56,7 +56,7 @@ public enum AIToolCallTimelineFormat {
     /// tools do not all read "0s"; invalid input yields nil.
     public static func duration(_ seconds: TimeInterval?) -> String? {
         guard let seconds, seconds.isFinite, seconds >= 0 else { return nil }
-        if seconds < 1 { return String(format: "%.1fs", (seconds * 10).rounded(.down) / 10) }
+        if seconds < 1 { return "0.\(min(9, Int((seconds * 10).rounded(.down))))s" }
         let total = Int(min(seconds.rounded(.down), 31_536_000))
         return total < 60 ? "\(total)s" : "\(total / 60)m \(total % 60)s"
     }

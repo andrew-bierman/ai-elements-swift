@@ -106,7 +106,7 @@ public struct AIMicDevice: Identifiable, Equatable, Hashable, Sendable {
                 parts.append("\(sampleRateHz / 1_000) kHz")
             } else {
                 let khz = Double(sampleRateHz) / 1_000.0
-                parts.append(String(format: "%.1f kHz", khz))
+                parts.append("\(AINumberFormat.fixed(khz, decimals: 1)) kHz")
             }
         }
         if let channelCount, channelCount > 0 {
