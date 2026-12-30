@@ -213,6 +213,7 @@ public struct AIChainOfThought: View {
     private let title: String?
     private let steps: [AIChainOfThoughtStep]
     private let onOpenSource: ((URL) -> Void)?
+    private let summary: AIChainOfThoughtSummary
 
     @State private var isExpanded: Bool
     @State private var sourceOpenTrigger = 0
@@ -233,11 +234,8 @@ public struct AIChainOfThought: View {
         self.title = title
         self.steps = steps
         self.onOpenSource = onOpenSource
+        self.summary = AIChainOfThoughtFormatter.summarize(steps)
         _isExpanded = State(initialValue: initiallyExpanded)
-    }
-
-    private var summary: AIChainOfThoughtSummary {
-        AIChainOfThoughtFormatter.summarize(steps)
     }
 
     public var body: some View {

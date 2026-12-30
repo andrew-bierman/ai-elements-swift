@@ -102,6 +102,10 @@ public struct AISources: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .caption) private var iconSize: CGFloat = 13
+    private let uniqueSources: [AICitationSource]
+    private let domainGroups: [AISourceDomainGroup]
+    private let summaryText: String
+
     @ScaledMetric(relativeTo: .caption) private var chevronSize: CGFloat = 12
 
     public init(
@@ -114,20 +118,13 @@ public struct AISources: View {
         self.sources = sources
         self.maxDomainBadges = max(maxDomainBadges, 1)
         self.onOpen = onOpen
+        let unique = AISourcesGrouper.deduplicated(sources)
+        let groups = AISourcesGrouper.groupedByDomain(unique)
+        self.uniqueSources = unique
+        self.domainGroups = groups
+        self.summaryText = AISourcesGrouper.summaryLabel(sourceCount: unique.count, domainCount: groups.count)
         _isExpanded = State(initialValue: initiallyExpanded)
         _displayMode = State(initialValue: displayMode)
-    }
-
-    private var uniqueSources: [AICitationSource] {
-        AISourcesGrouper.deduplicated(sources)
-    }
-
-    private var domainGroups: [AISourceDomainGroup] {
-        AISourcesGrouper.groupedByDomain(sources)
-    }
-
-    private var summaryText: String {
-        AISourcesGrouper.summaryLabel(sourceCount: uniqueSources.count, domainCount: domainGroups.count)
     }
 
     public var body: some View {

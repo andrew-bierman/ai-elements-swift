@@ -202,6 +202,10 @@ public struct AISchemaDisplay: View {
 
     @Environment(\.aiElementsTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private let summary: AISchemaSummary
+    private let allRows: [AISchemaFlatField]
+    private let requiredRows: [AISchemaFlatField]
+
     @ScaledMetric(relativeTo: .caption) private var chevronSize: CGFloat = 12
 
     public init(
@@ -211,6 +215,9 @@ public struct AISchemaDisplay: View {
     ) {
         self.title = title
         self.properties = properties
+        self.summary = AISchemaParser.summarize(properties)
+        self.allRows = AISchemaParser.flattened(properties, requiredOnly: false)
+        self.requiredRows = AISchemaParser.flattened(properties, requiredOnly: true)
         _isExpanded = State(initialValue: initiallyExpanded)
     }
 
@@ -227,12 +234,8 @@ public struct AISchemaDisplay: View {
         )
     }
 
-    private var summary: AISchemaSummary {
-        AISchemaParser.summarize(properties)
-    }
-
     private var rows: [AISchemaFlatField] {
-        AISchemaParser.flattened(properties, requiredOnly: requiredOnly)
+        requiredOnly ? requiredRows : allRows
     }
 
     public var body: some View {
