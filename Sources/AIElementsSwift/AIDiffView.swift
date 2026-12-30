@@ -670,6 +670,7 @@ public struct AIDiffView: View {
     private let files: [AIDiffFile]
     private let rawDiff: String
     private let palette: AIDiffPalette
+    private let summary: AIDiffSummary
 
     @State private var showsLineNumbers: Bool
     @State private var isWrapped: Bool
@@ -719,13 +720,10 @@ public struct AIDiffView: View {
         self.files = files
         self.rawDiff = rawDiff ?? Self.reconstructDiff(files)
         self.palette = palette
+        self.summary = AIDiffParser.summarize(files)
         _showsLineNumbers = State(initialValue: showsLineNumbers)
         _isWrapped = State(initialValue: lineWrap)
         _collapsedFileIDs = State(initialValue: initiallyExpanded ? [] : Set(files.map { $0.id }))
-    }
-
-    private var summary: AIDiffSummary {
-        AIDiffParser.summarize(files)
     }
 
     public var body: some View {

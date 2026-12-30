@@ -567,6 +567,9 @@ public struct AIPackageInfo: View {
     private let changelogNotes: [String]
     private let onUpdate: (() -> Void)?
     private let onOpenRepository: ((URL) -> Void)?
+    private let versionDiff: AIPackageVersionDiff?
+    private let highestAdvisorySeverity: AIPackageAdvisorySeverity?
+    private let indexedNotes: [IndexedNote]
 
     // One-time seed from `initiallyExpanded`; user disclosure toggles mutate this state.
     @State private var isExpanded: Bool
@@ -615,6 +618,11 @@ public struct AIPackageInfo: View {
         self.changelogNotes = changelogNotes
         self.onUpdate = onUpdate
         self.onOpenRepository = onOpenRepository
+        self.versionDiff = AIPackageVersion.diff(from: currentVersion, to: targetVersion)
+        self.highestAdvisorySeverity = AIPackageInfoFormatter.highestSeverity(in: advisories)
+        self.indexedNotes = changelogNotes.enumerated().map { offset, text in
+            IndexedNote(id: "\(offset)-\(text)", text: text)
+        }
         _isExpanded = State(initialValue: initiallyExpanded)
     }
 
@@ -642,14 +650,6 @@ public struct AIPackageInfo: View {
         )
     }
 
-    private var versionDiff: AIPackageVersionDiff? {
-        AIPackageVersion.diff(from: currentVersion, to: targetVersion)
-    }
-
-    private var highestAdvisorySeverity: AIPackageAdvisorySeverity? {
-        AIPackageInfoFormatter.highestSeverity(in: advisories)
-    }
-
     private var hasDetails: Bool {
         !advisories.isEmpty || !dependencies.isEmpty || !changelogNotes.isEmpty
     }
@@ -671,12 +671,6 @@ public struct AIPackageInfo: View {
         case .critical: Color.red.opacity(0.40)
         case .high: Color.orange.opacity(0.38)
         default: theme.border
-        }
-    }
-
-    private var indexedNotes: [IndexedNote] {
-        changelogNotes.enumerated().map { offset, text in
-            IndexedNote(id: "\(offset)-\(text)", text: text)
         }
     }
 

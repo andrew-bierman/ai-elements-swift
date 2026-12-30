@@ -539,6 +539,8 @@ public struct AIEnvironmentVariables: View {
     private let allowsRevealAll: Bool
     private let visibleSecretSuffixCount: Int
     private let onCopy: ((String) -> Void)?
+    private let summary: AIEnvironmentSummary
+    private let secretIDs: Set<String>
 
     // One-time seed from `initiallyRevealedIDs`; user toggles mutate this state.
     @State private var revealedIDs: Set<String>
@@ -573,6 +575,8 @@ public struct AIEnvironmentVariables: View {
         self.allowsRevealAll = allowsRevealAll
         self.visibleSecretSuffixCount = max(0, visibleSecretSuffixCount)
         self.onCopy = onCopy
+        self.summary = AIEnvironmentFormatter.summarize(variables)
+        self.secretIDs = Set(variables.filter { $0.isSecret }.map { $0.id })
         _revealedIDs = State(initialValue: initiallyRevealedIDs)
     }
 
@@ -597,14 +601,6 @@ public struct AIEnvironmentVariables: View {
             visibleSecretSuffixCount: visibleSecretSuffixCount,
             onCopy: onCopy
         )
-    }
-
-    private var summary: AIEnvironmentSummary {
-        AIEnvironmentFormatter.summarize(variables)
-    }
-
-    private var secretIDs: Set<String> {
-        Set(variables.filter(\.isSecret).map(\.id))
     }
 
     private var areAllSecretsRevealed: Bool {
