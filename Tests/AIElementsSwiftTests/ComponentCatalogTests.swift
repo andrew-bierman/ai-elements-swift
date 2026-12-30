@@ -9,22 +9,33 @@ struct AIComponentCatalogTests {
         let labels = AIComponentCategory.allCases.map(\.label)
         #expect(labels.count == Set(labels).count)
 
-        let ids = AIComponentCatalogRegistry.allComponents.map(\.id)
+        let ids = AIComponentCatalogRegistry.allComponents.map { $0.id }
         #expect(ids.count == Set(ids).count)
-        #expect(AIComponentCatalogRegistry.allComponents.count >= 30)
+        #expect(AIComponentCatalogRegistry.allComponents.count >= 75)
 
-        let populatedCategories = Set(AIComponentCatalogRegistry.allComponents.map(\.category))
+        let populatedCategories = Set(AIComponentCatalogRegistry.allComponents.map { $0.category })
         #expect(populatedCategories == Set(AIComponentCategory.allCases))
     }
 
     @Test("Filters by multi-term query, category, and Liquid Glass flag")
     func catalogFiltering() {
         let streaming = AIComponentCatalogRegistry.filter(query: "streaming cursor")
-        #expect(streaming.map(\.name).contains("AIStreamingText"))
+        #expect(streaming.map { $0.name }.contains("AIStreamingText"))
 
         let models = AIComponentCatalogRegistry.filter(category: .models)
         #expect(models.allSatisfy { $0.category == .models })
-        #expect(models.map(\.name).contains("AIModelPicker"))
+        #expect(models.map { $0.name }.contains("AIModelPicker"))
+        #expect(models.map { $0.name }.contains("AITokenUsageCard"))
+
+        let voice = AIComponentCatalogRegistry.filter(category: .voice)
+        #expect(voice.map { $0.name }.contains("AIMicSelector"))
+        #expect(voice.map { $0.name }.contains("AITranscription"))
+
+        let json = AIComponentCatalogRegistry.filter(query: "jsonpath")
+        #expect(json.map { $0.name }.contains("AIJSONInspector"))
+
+        let mcp = AIComponentCatalogRegistry.filter(query: "mcp fleet")
+        #expect(mcp.map { $0.name }.contains("AIMCPServerList"))
 
         let glassOnly = AIComponentCatalogRegistry.filter(liquidGlassOnly: true)
         #expect(glassOnly.allSatisfy { $0.usesLiquidGlass })
