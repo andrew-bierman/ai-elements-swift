@@ -54,6 +54,25 @@ struct AIANSIParserTests {
         #expect(AIANSIParser.strip("ok\u{1B}") == "ok")
         #expect(AIANSIParser.strip("ok\u{1B}[3") == "ok")
     }
+
+    @Test("SGR color set before a carriage return persists into the overwritten tail")
+    func stylePersistsAcrossCarriageReturn() {
+        let lines = AIANSIParser.parseLines("\u{1B}[32m50%\r100%")
+        #expect(lines.count == 1)
+        #expect(lines[0] == [AIANSISegment(text: "100%", style: AIANSIStyle(foreground: .green))])
+    }
+
+    @Test("plainText(from:) matches strip() and handles plain multi-line fast paths")
+    func plainTextFromParsedLines() {
+        let sample = "plain line 1\n\u{1B}[31merr\u{1B}[0m line 2\nplain line 3\n"
+        let parsed = AIANSIParser.parseLines(sample)
+        #expect(AIANSIParser.plainText(from: parsed) == AIANSIParser.strip(sample))
+        #expect(AIANSIParser.plainText(from: parsed) == "plain line 1\nerr line 2\nplain line 3\n")
+
+        let fastPath = AIANSIParser.parseLines("alpha\nbeta\ngamma")
+        #expect(fastPath.count == 3)
+        #expect(AIANSIParser.plainText(from: fastPath) == "alpha\nbeta\ngamma")
+    }
 }
 
 @Suite("Terminal output helpers")
