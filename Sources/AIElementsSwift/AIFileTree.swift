@@ -582,7 +582,7 @@ public struct AIFileTree: View {
         .file("Package.swift", badge: "M"),
         .file("README.md")
     ]
-    return AIFileTree(nodes, title: "swift-ai-elements")
+    return AIFileTree(nodes, title: "ai-elements-swift")
         .padding(24)
         .frame(width: 420)
 }

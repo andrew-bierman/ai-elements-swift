@@ -263,7 +263,7 @@ public struct AICodeBlock: View {
                 title: "Greeting.swift"
             )
             AICodeBlock(
-                "{\"name\": \"swift-ai-elements\", \"stars\": 42, \"private\": true}",
+                "{\"name\": \"ai-elements-swift\", \"stars\": 42, \"private\": true}",
                 language: .json,
                 title: "package.json"
             )

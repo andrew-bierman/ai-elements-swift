@@ -61,7 +61,7 @@ import SwiftUI
                 title: "Greeting.swift"
             )
             AICodeBlock(
-                "{\"name\": \"swift-ai-elements\", \"stars\": 42, \"private\": true}",
+                "{\"name\": \"ai-elements-swift\", \"stars\": 42, \"private\": true}",
                 language: .json,
                 title: "package.json"
             )
@@ -140,7 +140,7 @@ import SwiftUI
                     status: .completed,
                     summary: "Read package manifest and branch",
                     duration: 0.42,
-                    input: "owner: andrew-bierman\nrepo: swift-ai-elements",
+                    input: "owner: andrew-bierman\nrepo: ai-elements-swift",
                     output: "branch: main\nswift: 6.2",
                     initiallyExpanded: true
                 )

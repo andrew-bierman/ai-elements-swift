@@ -17,7 +17,7 @@ Add the repository in Xcode under **File → Add Package Dependencies**, or use 
 
 ```swift
 .package(
-    url: "https://github.com/andrew-bierman/swift-ai-elements.git",
+    url: "https://github.com/andrew-bierman/ai-elements-swift.git",
     branch: "main"
 )
 ```
@@ -25,7 +25,7 @@ Add the repository in Xcode under **File → Add Package Dependencies**, or use 
 Add the product to your target:
 
 ```swift
-.product(name: "AIElementsSwift", package: "swift-ai-elements")
+.product(name: "AIElementsSwift", package: "ai-elements-swift")
 ```
 
 This README documents the current `main` branch, including the SF Symbols / Liquid Glass foundation, the 5-lane component expansion (Lanes A–E), and the flagship component upgrades.
@@ -106,7 +106,7 @@ All 44 public SwiftUI view types and their pure supporting state/formatting modu
 
 ## Streaming Markdown evaluation
 
-As part of the roadmap ([Issue #1](https://github.com/andrew-bierman/swift-ai-elements/issues/1)), we evaluated `microsoft/SwiftStreamingMarkdown` (MIT) and `gonzalezreal/textual` (MIT) against our built-in `AIStreamingMarkdown` engine.
+As part of the roadmap ([Issue #1](https://github.com/andrew-bierman/ai-elements-swift/issues/1)), we evaluated `microsoft/SwiftStreamingMarkdown` (MIT) and `gonzalezreal/textual` (MIT) against our built-in `AIStreamingMarkdown` engine.
 
 **Recommendation:** keep `AIElementsSwift` zero-dependency with `AIStreamingText` / `AIStreamingMarkdown` as the default renderer. Host apps that need LaTeX math, full CommonMark/GFM AST rendering, or cross-block rich text selection can compose `StreamedMarkdownView` or `Textual.StructuredText` directly inside `AIMessage` without adding external dependencies or raising the package's iOS 17 / macOS 14.2 platform floor. Read the full comparison in [docs/streaming-markdown-evaluation.md](docs/streaming-markdown-evaluation.md).
 
@@ -203,6 +203,6 @@ Swift adaptations are licensed under [Apache-2.0](LICENSE). See [NOTICE](NOTICE)
 
 - **Vercel AI Elements** supplies the original component patterns and interaction reference. Copyright 2023 Vercel, Inc.; [Apache-2.0 license](Licenses/AI-Elements-LICENSE).
 - **Lucide Icons and Contributors** supply the reference icon artwork under ISC, including Feather-derived artwork under MIT, copyright Cole Bemis. See the complete [Lucide/Feather notices](Licenses/Lucide-LICENSE). The rendered icons are SF Symbols; Lucide is retained for the coverage audit and attribution.
-- **Muesli-HQ** originated this library as `Muesli-HQ/ai-elements-swift`; this fork is maintained by [andrew-bierman](https://github.com/andrew-bierman) as `andrew-bierman/swift-ai-elements`.
+- **Muesli-HQ** originated this library as `Muesli-HQ/ai-elements-swift`; this fork is maintained by [andrew-bierman](https://github.com/andrew-bierman) as `andrew-bierman/ai-elements-swift`.
 
 Notices are also bundled in the package resources. This project is a SwiftUI adaptation with broad upstream behavior coverage, not an official Vercel release or an API-compatible replacement for the TypeScript library.
