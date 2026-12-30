@@ -139,6 +139,7 @@ public struct AIToolCall: View {
         .sensoryFeedback(.selection, trigger: isExpanded)
         .sensoryFeedback(.success, trigger: copyTrigger)
         .sensoryFeedback(.selection, trigger: actionTrigger)
+        .onDisappear { resetTask?.cancel() }
     }
 
     // MARK: - Header
