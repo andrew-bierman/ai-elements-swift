@@ -138,4 +138,26 @@ struct AICommandPaletteRankingTests {
         #expect(AICommandTriggerKind.slash.iconName != AICommandTriggerKind.mention.iconName)
         #expect(AICommandTriggerKind.allCases.allSatisfy { !$0.label.isEmpty })
     }
+
+    @Test("Detect trigger handles negative, clamped, and Unicode cursor offsets cleanly")
+    func cursorBoundaryEdges() {
+        #expect(AICommandTriggerParser.detectTrigger(in: "/sum", cursorOffset: 0) == nil)
+        #expect(AICommandTriggerParser.detectTrigger(in: "/sum", cursorOffset: -3) == nil)
+        let clamped = AICommandTriggerParser.detectTrigger(in: "Hi /sum", cursorOffset: 99)
+        #expect(clamped?.query == "sum")
+        #expect(clamped?.characterRange == 3..<7)
+
+        let emoji = AICommandTriggerParser.detectTrigger(in: "🚀 @plan")
+        #expect(emoji?.kind == .mention)
+        #expect(emoji?.query == "plan")
+        #expect(emoji?.characterRange == 2..<7)
+    }
+
+    @MainActor
+    @Test("Command palette precomputes scored items and builds body cleanly")
+    func commandPaletteViewConstruction() throws {
+        let match = try #require(AICommandTriggerParser.detectTrigger(in: "/sum"))
+        let view = AICommandPalette(match: match, items: items, onSelect: { _ in }, onDismiss: {})
+        _ = view.body
+    }
 }

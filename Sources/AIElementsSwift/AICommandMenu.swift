@@ -39,17 +39,14 @@ public struct AICommandMenu: View {
         AICommandMenuMatcher.filter(items: items, query: query)
     }
 
-    /// The ranked results grouped into the categories the menu renders.
-    private var sections: [AICommandMenuSection] {
-        AICommandMenuMatcher.sections(matches: matches, categories: categories)
-    }
-
     public var body: some View {
+        let currentMatches = matches
+        let currentSections = AICommandMenuMatcher.sections(matches: currentMatches, categories: categories)
         VStack(alignment: .leading, spacing: 0) {
-            header
+            header(matchCount: currentMatches.count)
             searchField
             Divider().opacity(0.35)
-            content
+            content(sections: currentSections)
         }
         .frame(width: 320)
         .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
@@ -74,15 +71,15 @@ public struct AICommandMenu: View {
 
     // MARK: - Sections
 
-    private var header: some View {
+    private func header(matchCount: Int) -> some View {
         HStack(spacing: 8) {
             AIIcon(kind.symbol, size: 14)
             Text(kind.label).font(.headline)
             Spacer(minLength: 8)
-            Text("\(matches.count)")
+            Text("\(matchCount)")
                 .font(.caption.monospacedDigit())
                 .foregroundStyle(theme.muted)
-                .accessibilityLabel("\(matches.count) results")
+                .accessibilityLabel("\(matchCount) results")
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
@@ -114,7 +111,7 @@ public struct AICommandMenu: View {
     }
 
     @ViewBuilder
-    private var content: some View {
+    private func content(sections: [AICommandMenuSection]) -> some View {
         if sections.isEmpty {
             VStack(spacing: 6) {
                 AIIcon(.search, size: 20)
@@ -208,15 +205,46 @@ public struct AICommandMenu: View {
     /// Renders the item title with the matched characters emphasised.
     private func highlightedTitle(_ match: AICommandMenuMatch) -> Text {
         let title = match.item.title
-        guard !match.matchedIndices.isEmpty else { return Text(title) }
+        let matched = match.matchedIndices
+        guard !matched.isEmpty else { return Text(title) }
+
         var attributed = AttributedString()
-        for (offset, character) in title.enumerated() {
-            var piece = AttributedString(String(character))
-            if match.matchedIndices.contains(offset) {
+        var matchCursor = 0
+        var runStart = title.startIndex
+        var runHighlighted = false
+        var hasRun = false
+        var offset = 0
+        var index = title.startIndex
+
+        while index < title.endIndex {
+            while matchCursor < matched.count && matched[matchCursor] < offset {
+                matchCursor += 1
+            }
+            let isMatched = matchCursor < matched.count && matched[matchCursor] == offset
+            if !hasRun {
+                runStart = index
+                runHighlighted = isMatched
+                hasRun = true
+            } else if isMatched != runHighlighted {
+                var piece = AttributedString(title[runStart..<index])
+                if runHighlighted {
+                    piece[AttributeScopes.SwiftUIAttributes.FontAttribute.self] = .callout.weight(.semibold)
+                    piece[AttributeScopes.SwiftUIAttributes.BackgroundColorAttribute.self] = theme.accent.opacity(0.18)
+                }
+                attributed.append(piece)
+                runStart = index
+                runHighlighted = isMatched
+            }
+            index = title.index(after: index)
+            offset += 1
+        }
+        if hasRun, runStart < title.endIndex {
+            var piece = AttributedString(title[runStart..<title.endIndex])
+            if runHighlighted {
                 piece[AttributeScopes.SwiftUIAttributes.FontAttribute.self] = .callout.weight(.semibold)
                 piece[AttributeScopes.SwiftUIAttributes.BackgroundColorAttribute.self] = theme.accent.opacity(0.18)
             }
-            attributed += piece
+            attributed.append(piece)
         }
         return Text(attributed)
     }
