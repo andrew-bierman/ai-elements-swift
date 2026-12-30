@@ -166,13 +166,10 @@ public enum AIFileTreeHelper {
         }
 
         func materialize(_ builder: Builder, prefix: String) -> [AIFileNode] {
-            builder.children.keys.sorted { lhs, rhs in
-                let leftIsDir = builder.children[lhs]?.isDirectory ?? false
-                let rightIsDir = builder.children[rhs]?.isDirectory ?? false
-                if leftIsDir != rightIsDir { return leftIsDir }
-                return lhs.localizedCaseInsensitiveCompare(rhs) == .orderedAscending
-            }.map { name in
-                let child = builder.children[name]!
+            builder.children.sorted { lhs, rhs in
+                if lhs.value.isDirectory != rhs.value.isDirectory { return lhs.value.isDirectory }
+                return lhs.key.localizedCaseInsensitiveCompare(rhs.key) == .orderedAscending
+            }.map { name, child in
                 let path = prefix.isEmpty ? name : "\(prefix)/\(name)"
                 if child.isDirectory {
                     return AIFileNode(
@@ -197,13 +194,16 @@ public enum AIFileTreeHelper {
     public static func filter(_ nodes: [AIFileNode], query: String) -> [AIFileNode] {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nodes }
+        return filterTrimmed(nodes, query: trimmed)
+    }
 
-        return nodes.compactMap { node in
-            let selfMatches = node.name.localizedCaseInsensitiveContains(trimmed)
-                || node.path.localizedCaseInsensitiveContains(trimmed)
+    private static func filterTrimmed(_ nodes: [AIFileNode], query: String) -> [AIFileNode] {
+        nodes.compactMap { node in
+            let selfMatches = node.name.localizedCaseInsensitiveContains(query)
+                || node.path.localizedCaseInsensitiveContains(query)
 
             if node.isDirectory {
-                let filteredChildren = filter(node.children, query: trimmed)
+                let filteredChildren = filterTrimmed(node.children, query: query)
                 if !filteredChildren.isEmpty {
                     var copy = node
                     copy.children = filteredChildren
@@ -276,6 +276,8 @@ public struct AIFileTree: View {
     private let showsSearch: Bool
     private let externalSelection: Binding<String?>?
     private let onSelect: ((AIFileNode) -> Void)?
+    private let nodeCounts: (files: Int, directories: Int)
+    private let allDirectoryIDs: Set<String>
 
     @State private var expandedIDs: Set<String>
     @State private var internalSelection: String?
@@ -300,6 +302,8 @@ public struct AIFileTree: View {
         self.showsSearch = showsSearch
         self.externalSelection = selectedPath
         self.onSelect = onSelect
+        self.nodeCounts = AIFileTreeHelper.countNodes(nodes)
+        self.allDirectoryIDs = AIFileTreeHelper.allDirectoryIDs(in: nodes)
         let defaultExpanded = initiallyExpandedIDs ?? Set(nodes.filter(\.isDirectory).map(\.id))
         _expandedIDs = State(initialValue: defaultExpanded)
     }
@@ -337,33 +341,34 @@ public struct AIFileTree: View {
         AIFileTreeHelper.flatten(filteredNodes, expandedIDs: expandedIDs, forceExpandAll: isFiltering)
     }
 
-    private var allDirectoryIDs: Set<String> {
-        AIFileTreeHelper.allDirectoryIDs(in: nodes)
-    }
-
     private var areAllExpanded: Bool {
         !allDirectoryIDs.isEmpty && allDirectoryIDs.isSubset(of: expandedIDs)
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            header
-            if showsSearch {
+        AILiquidGlassContainer(spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                header
+                if showsSearch {
+                    Rectangle().fill(theme.border).frame(height: 1)
+                    searchBar
+                }
                 Rectangle().fill(theme.border).frame(height: 1)
-                searchBar
+                treeContent
             }
-            Rectangle().fill(theme.border).frame(height: 1)
-            treeContent
+            .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
+            .overlay(
+                RoundedRectangle(cornerRadius: theme.glassCornerRadius)
+                    .stroke(theme.border, lineWidth: 1)
+            )
         }
-        .background(theme.surface, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.border, lineWidth: 1))
         .sensoryFeedback(.selection, trigger: interactionTrigger)
     }
 
     // MARK: - Subviews
 
     private var header: some View {
-        let counts = AIFileTreeHelper.countNodes(nodes)
+        let counts = nodeCounts
         return HStack(spacing: 8) {
             Image(systemName: "folder")
                 .font(.system(size: iconSize, weight: .medium))
@@ -403,7 +408,6 @@ public struct AIFileTree: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
-        .liquidGlassSurface(cornerRadius: 12)
     }
 
     private var searchBar: some View {
@@ -582,7 +586,7 @@ public struct AIFileTree: View {
         .file("Package.swift", badge: "M"),
         .file("README.md")
     ]
-    return AIFileTree(nodes, title: "swift-ai-elements")
+    return AIFileTree(nodes, title: "ai-elements-swift")
         .padding(24)
         .frame(width: 420)
 }

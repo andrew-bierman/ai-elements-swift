@@ -189,6 +189,7 @@ public struct AIMessageActionBar: View {
             .sensoryFeedback(.success, trigger: copyTrigger)
             .sensoryFeedback(.selection, trigger: selectionTrigger)
             .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.18) : nil, value: isCopied)
+            .onDisappear { resetTask?.cancel() }
         }
     }
 
@@ -277,3 +278,19 @@ public struct AIMessageActionBar: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("Message action bar") {
+    AIMessageActionBar(
+        copyText: "Here is the SwiftUI Liquid Glass implementation.",
+        onRegenerate: {},
+        onEdit: {},
+        feedback: .constant(.positive),
+        customActions: [
+            AIMessageAction(title: "Bookmark", icon: .bookmark, isProminent: true)
+        ],
+        onCustomAction: { _ in }
+    )
+    .padding(24)
+}
+#endif

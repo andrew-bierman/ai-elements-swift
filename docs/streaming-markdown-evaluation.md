@@ -1,6 +1,6 @@
 # Streaming Markdown & Rich Text Evaluation
 
-**Context:** [Issue #1](https://github.com/andrew-bierman/swift-ai-elements/issues/1) ("Reference / Optional Integration Evaluation") and [Issue #17](https://github.com/andrew-bierman/swift-ai-elements/issues/17).
+**Context:** [Issue #1](https://github.com/andrew-bierman/ai-elements-swift/issues/1) ("Reference / Optional Integration Evaluation") and [Issue #17](https://github.com/andrew-bierman/ai-elements-swift/issues/17).
 
 This document evaluates our built-in, zero-dependency **`AIStreamingMarkdown` + `AIStreamingText`** renderer against two open-source MIT SwiftUI Markdown / rich-text libraries:
 
@@ -182,4 +182,4 @@ Rather than absorbing third-party dependencies into the core library, we should 
 1. **Incremental prefix caching:** Retain finalized leading `AIStreamingBlock` values and re-parse only from the active tail block boundary on each appended token delta, keeping frame times flat even on multi-thousand-word responses.
 2. **Partial-table & block coverage:** Add thematic breaks (`---`), nested blockquote/list continuations, and partial-table stabilization (inspired by `SwiftStreamingMarkdown`'s `PartialTableRewriter`) so streaming tables don't jump between raw pipes and `Grid` layout.
 3. **Broader pure-Swift `AICodeTokenizer` language support:** Add lightweight keyword/comment/string rules for high-frequency LLM languages (Rust, SQL, HTML/CSS, YAML, Markdown, Diff) without introducing JavaScriptCore.
-4. **Optional companion adapter package (only if demand warrants):** If math or full CommonMark becomes a recurring requirement across multiple host apps on iOS 18+ / macOS 15+, ship a separate opt-in companion package (e.g., `swift-ai-elements-textual`) that maps `AIElementsTheme` and `AILiquidGlass` into `StructuredText.Style` while keeping `AIElementsSwift` permanently zero-dependency.
+4. **Optional companion adapter package (only if demand warrants):** If math or full CommonMark becomes a recurring requirement across multiple host apps on iOS 18+ / macOS 15+, ship a separate opt-in companion package (e.g., `ai-elements-swift-textual`) that maps `AIElementsTheme` and `AILiquidGlass` into `StructuredText.Style` while keeping `AIElementsSwift` permanently zero-dependency.

@@ -17,7 +17,7 @@ public enum AIActivityState: Equatable, Sendable {
 }
 
 /// Displays an explicit state supplied by the execution layer.
-public struct AIActivityRow: View {
+public struct AIActivityRow: View, Equatable {
     private let title: String
     private let detail: String?
     private let state: AIActivityState
@@ -28,6 +28,10 @@ public struct AIActivityRow: View {
         self.title = title
         self.detail = detail
         self.state = state
+    }
+
+    public static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.title == rhs.title && lhs.detail == rhs.detail && lhs.state == rhs.state
     }
 
     public var body: some View {
@@ -56,3 +60,16 @@ public struct AIActivityRow: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("Activity rows") {
+    VStack(alignment: .leading, spacing: 12) {
+        AIActivityRow(title: "Queued search", state: .pending)
+        AIActivityRow(title: "Indexing workspace", detail: "Scanning 142 Swift files", state: .running)
+        AIActivityRow(title: "Tests passed", detail: "48 suites in 1.9 s", state: .completed)
+        AIActivityRow(title: "Upload failed", detail: "Connection timed out", state: .failed)
+    }
+    .padding(24)
+    .frame(width: 360)
+}
+#endif

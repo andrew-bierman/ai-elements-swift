@@ -1,6 +1,6 @@
 # Port coverage
 
-Tracks SwiftUI adaptation coverage against [Vercel AI Elements](https://github.com/vercel/ai-elements) (pinned audit revision `6a9d5b1822ffb10bba4bd97175f01edd7d8651cd`) across the foundation work, 5-lane expansion, and flagship component upgrades tracked in [Issue #1](https://github.com/andrew-bierman/swift-ai-elements/issues/1).
+Tracks SwiftUI adaptation coverage against [Vercel AI Elements](https://github.com/vercel/ai-elements) (pinned audit revision `6a9d5b1822ffb10bba4bd97175f01edd7d8651cd`) across the foundation work, 5-lane expansion, and flagship component upgrades tracked in [Issue #1](https://github.com/andrew-bierman/ai-elements-swift/issues/1).
 
 This package is a native SwiftUI adaptation for macOS 14.2+ and iOS 17+ (with iOS 26 / macOS 26 Liquid Glass support), not a 1:1 API port of the React/TypeScript library.
 
@@ -115,9 +115,9 @@ Summary of the decision:
 
 ### Tracked for upcoming expansion
 
-- **Developer views ([Issue #23](https://github.com/andrew-bierman/swift-ai-elements/issues/23)):** `AIStackTrace` (upstream `stack-trace`) and `AIDiffView` (unified/split code diff viewer).
-- **Audio & voice ([Issue #24](https://github.com/andrew-bierman/swift-ai-elements/issues/24)):** `AIAudioPlayer` (upstream `audio-player`) and `AISpeechInput` (upstream `speech-input`).
-- **Media & snippets ([Issue #25](https://github.com/andrew-bierman/swift-ai-elements/issues/25)):** `AIImagePreview` (upstream `image`) and `AISnippet` (upstream `snippet`).
+- **Developer views ([Issue #23](https://github.com/andrew-bierman/ai-elements-swift/issues/23)):** `AIStackTrace` (upstream `stack-trace`) and `AIDiffView` (unified/split code diff viewer).
+- **Audio & voice ([Issue #24](https://github.com/andrew-bierman/ai-elements-swift/issues/24)):** `AIAudioPlayer` (upstream `audio-player`) and `AISpeechInput` (upstream `speech-input`).
+- **Media & snippets ([Issue #25](https://github.com/andrew-bierman/ai-elements-swift/issues/25)):** `AIImagePreview` (upstream `image`) and `AISnippet` (upstream `snippet`).
 
 ### Remaining upstream catalog (not currently scheduled)
 

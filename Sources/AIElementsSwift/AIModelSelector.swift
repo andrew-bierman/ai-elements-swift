@@ -62,9 +62,30 @@ public struct AIModelSelector: View {
         HStack {
             Text(title).font(.callout)
             Spacer()
-            if selected { AIIcon(.check, size: 12).accessibilityHidden(true) }
+            if selected { AIIcon(.check, size: 12).foregroundStyle(theme.accent).accessibilityHidden(true) }
         }
-        .padding(.horizontal, 16).padding(.vertical, rowVerticalPadding).contentShape(Rectangle())
-        .background(selected ? theme.surface : Color.clear)
+        .padding(.horizontal, 16)
+        .padding(.vertical, rowVerticalPadding)
+        .frame(minHeight: theme.minimumInteractiveSize)
+        .contentShape(Rectangle())
+        .background(selected ? theme.accent.opacity(0.12) : Color.clear, in: RoundedRectangle(cornerRadius: 8))
     }
 }
+
+#if DEBUG
+#Preview("Model selector") {
+    AIModelSelector(
+        choices: [
+            AIModelChoice(id: "sonnet", title: "Claude Sonnet 4.6"),
+            AIModelChoice(id: "gemini", title: "Gemini 2.5 Pro"),
+            AIModelChoice(id: "local", title: "Local Model", disabledReason: "Requires Apple Silicon")
+        ],
+        selectedID: "sonnet",
+        onSelect: { _ in }
+    )
+    .padding(16)
+    .liquidGlassSurface()
+    .padding(24)
+    .frame(width: 320)
+}
+#endif

@@ -27,6 +27,11 @@ public enum AIStreamingPhase: String, Sendable, Equatable, CaseIterable {
 
 /// Pure elapsed-time helpers.
 public enum AIStreamingElapsed {
+    /// Whether a live 1 Hz timer should run (active phase with no fixed `finishedAt`).
+    public static func requiresLiveTimer(phase: AIStreamingPhase, finishedAt: Date?) -> Bool {
+        phase.isActive && finishedAt == nil
+    }
+
     /// Seconds between start and `end` (or `now` while active), never negative.
     public static func seconds(startedAt: Date, finishedAt: Date?, now: Date) -> TimeInterval {
         max(0, (finishedAt ?? now).timeIntervalSince(startedAt))
@@ -61,6 +66,7 @@ public struct AIStreamingIndicator: View {
     private let startedAt: Date
     private let finishedAt: Date?
     private let detail: String?
+    private let settledDate: Date
     @Environment(\.aiElementsTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .footnote) private var iconSize: CGFloat = 14
@@ -72,35 +78,50 @@ public struct AIStreamingIndicator: View {
         self.startedAt = startedAt
         self.finishedAt = finishedAt
         self.detail = detail
+        self.settledDate = finishedAt ?? Date()
+    }
+
+    private var needsLiveTimer: Bool {
+        AIStreamingElapsed.requiresLiveTimer(phase: phase, finishedAt: finishedAt)
     }
 
     public var body: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { context in
-            let end = phase.isActive ? finishedAt : (finishedAt ?? context.date)
-            let elapsed = AIStreamingElapsed.seconds(startedAt: startedAt, finishedAt: end, now: context.date)
-            HStack(spacing: 8) {
-                AIIcon(phase.icon, size: iconSize)
-                    .foregroundStyle(phase.isActive ? theme.accent : theme.muted)
-                    .opacity(phase.isActive && !reduceMotion ? 0.9 : 1)
-                    .accessibilityHidden(true)
-                Group {
-                    if phase.isActive && !reduceMotion { AIShimmer(title) } else { Text(title) }
-                }.font(.footnote.weight(.medium))
-                Text(AIStreamingElapsed.clock(elapsed))
-                    .font(.caption.monospacedDigit())
-                    .foregroundStyle(theme.muted)
-                    .accessibilityHidden(true)
+        Group {
+            if needsLiveTimer {
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    pill(now: context.date)
+                }
+            } else {
+                pill(now: settledDate)
             }
-            .padding(.horizontal, hPadding)
-            .padding(.vertical, vPadding)
-            .liquidGlassSurface(cornerRadius: 999)
-            .overlay(Capsule().stroke(theme.border, lineWidth: 1))
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(title)
-            .accessibilityValue(AIStreamingElapsed.spoken(elapsed))
         }
         .sensoryFeedback(.success, trigger: phase == .completed)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: phase)
+    }
+
+    private func pill(now: Date) -> some View {
+        let end = phase.isActive ? finishedAt : (finishedAt ?? now)
+        let elapsed = AIStreamingElapsed.seconds(startedAt: startedAt, finishedAt: end, now: now)
+        return HStack(spacing: 8) {
+            AIIcon(phase.icon, size: iconSize)
+                .foregroundStyle(phase.isActive ? theme.accent : theme.muted)
+                .opacity(phase.isActive && !reduceMotion ? 0.9 : 1)
+                .accessibilityHidden(true)
+            Group {
+                if phase.isActive && !reduceMotion { AIShimmer(title) } else { Text(title) }
+            }.font(.footnote.weight(.medium))
+            Text(AIStreamingElapsed.clock(elapsed))
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(theme.muted)
+                .accessibilityHidden(true)
+        }
+        .padding(.horizontal, hPadding)
+        .padding(.vertical, vPadding)
+        .liquidGlassSurface(cornerRadius: 999)
+        .overlay(Capsule().stroke(theme.border, lineWidth: 1))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .accessibilityValue(AIStreamingElapsed.spoken(elapsed))
     }
 
     private var title: String {

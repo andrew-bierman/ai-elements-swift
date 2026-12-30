@@ -147,15 +147,21 @@ public struct AIFeedbackControl: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 4) {
-                ratingButton(.up)
-                ratingButton(.down)
-            }
-            if !reasons.isEmpty {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 6) {
-                        ForEach(reasons) { reason in chip(reason) }
+        AILiquidGlassContainer(spacing: 8) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 2) {
+                    ratingButton(.up)
+                    ratingButton(.down)
+                }
+                .padding(.horizontal, 4)
+                .liquidGlassSurface(style: .interactive, cornerRadius: 999)
+                .overlay(Capsule().stroke(theme.border, lineWidth: 0.75))
+
+                if !reasons.isEmpty {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 6) {
+                            ForEach(reasons) { reason in chip(reason) }
+                        }
                     }
                 }
             }
@@ -177,8 +183,8 @@ public struct AIFeedbackControl: View {
                 .font(.system(size: 14, weight: .medium))
                 .foregroundStyle(isSelected ? theme.accent : theme.muted)
                 .frame(
-                    minWidth: AIHIG.hitTargetSize(for: 0, minimum: theme.minimumInteractiveSize - 8),
-                    minHeight: AIHIG.hitTargetSize(for: 0, minimum: theme.minimumInteractiveSize - 8)
+                    minWidth: theme.minimumInteractiveSize,
+                    minHeight: theme.minimumInteractiveSize
                 )
                 .contentShape(Rectangle())
         }
@@ -200,10 +206,16 @@ public struct AIFeedbackControl: View {
         } label: {
             Text(reason.label)
                 .font(.caption.weight(.medium))
-                .padding(.horizontal, 10).padding(.vertical, 5)
+                .padding(.horizontal, 12)
+                .frame(minHeight: theme.minimumInteractiveSize)
                 .foregroundStyle(isSelected ? theme.accent : theme.muted)
-                .background(isSelected ? theme.accent.opacity(0.15) : theme.surface, in: Capsule())
+                .liquidGlassSurface(style: .interactive, cornerRadius: 999)
+                .overlay(
+                    Capsule()
+                        .fill(isSelected ? theme.accent.opacity(0.14) : Color.clear)
+                )
                 .overlay(Capsule().stroke(isSelected ? theme.accent : theme.border, lineWidth: 1))
+                .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .sensoryFeedback(.selection, trigger: reasonCount)
