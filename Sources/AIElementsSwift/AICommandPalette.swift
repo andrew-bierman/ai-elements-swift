@@ -8,6 +8,8 @@ import SwiftUI
 public struct AICommandPalette: View {
     private let match: AICommandTriggerMatch
     private let items: [AICommandItem]
+    private let scoredItems: [AICommandScoredItem]
+    private let scoredItemIDs: [String]
     private let maxVisibleRows: Int
     private let externalSelection: Binding<AICommandSelectionState>?
     private let onSelect: (AICommandItem) -> Void
@@ -31,6 +33,9 @@ public struct AICommandPalette: View {
     ) {
         self.match = match
         self.items = items
+        let precomputed = AICommandTriggerParser.filter(items, match: match)
+        self.scoredItems = precomputed
+        self.scoredItemIDs = precomputed.map(\.id)
         self.maxVisibleRows = max(maxVisibleRows, 1)
         self.externalSelection = nil
         self.onSelect = onSelect
@@ -48,14 +53,13 @@ public struct AICommandPalette: View {
     ) {
         self.match = match
         self.items = items
+        let precomputed = AICommandTriggerParser.filter(items, match: match)
+        self.scoredItems = precomputed
+        self.scoredItemIDs = precomputed.map(\.id)
         self.maxVisibleRows = max(maxVisibleRows, 1)
         self.externalSelection = selection
         self.onSelect = onSelect
         self.onDismiss = onDismiss
-    }
-
-    private var scoredItems: [AICommandScoredItem] {
-        AICommandTriggerParser.filter(items, match: match)
     }
 
     private var activeSelection: AICommandSelectionState {
@@ -81,7 +85,7 @@ public struct AICommandPalette: View {
                     .stroke(theme.border, lineWidth: 1)
             )
         }
-        .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.16) : nil, value: scoredItems.map(\.id))
+        .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.16) : nil, value: scoredItemIDs)
         .sensoryFeedback(.selection, trigger: selectTrigger)
         .onChange(of: match.query) { _, _ in
             resetSelection()

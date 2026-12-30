@@ -129,15 +129,200 @@ public struct AICommandMenuSection: Identifiable, Equatable, Sendable {
 /// and so the behaviour is unit-testable without a view hierarchy.
 public enum AICommandMenuMatcher {
 
+    private struct PreparedQuery {
+        let trimmed: String
+        let lowered: String
+        let asciiBytes: [UInt8]?
+        let foldedChars: [String]
+
+        init?(_ query: String) {
+            let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty else { return nil }
+            self.trimmed = trimmed
+            self.lowered = trimmed.lowercased()
+            if AICommandMenuMatcher.isPureASCIIWithoutCR(trimmed) {
+                self.asciiBytes = trimmed.utf8.map(AICommandMenuMatcher.asciiLowercased)
+            } else {
+                self.asciiBytes = nil
+            }
+            self.foldedChars = AICommandMenuMatcher.foldedCharacters(trimmed)
+        }
+    }
+
     /// Scores `query` against `candidate` and returns the matched offsets.
     ///
     /// Returns `nil` when the query is not a subsequence of the candidate.
     public static func score(candidate: String, query: String) -> (score: Int, indices: [Int])? {
-        let foldedCandidate = foldedCharacters(candidate)
-        let foldedQuery = foldedCharacters(query)
-        guard !foldedQuery.isEmpty else { return nil }
+        guard !query.isEmpty else { return nil }
+        if isPureASCIIWithoutCR(candidate), isPureASCIIWithoutCR(query) {
+            let queryBytes = query.utf8.map(asciiLowercased)
+            return scoreASCII(candidate: candidate, queryBytes: queryBytes)
+        }
+        return scoreUnicode(
+            candidate: candidate,
+            loweredQuery: query.lowercased(),
+            foldedQuery: foldedCharacters(query)
+        )
+    }
+
+    /// Matches `query` against a single item, preferring title hits over
+    /// keyword and detail hits.
+    public static func match(query: String, item: AICommandMenuItem) -> AICommandMenuMatch? {
+        guard let prepared = PreparedQuery(query) else { return nil }
+        return match(prepared: prepared, item: item)
+    }
+
+    /// Filters and ranks items for `query`.
+    ///
+    /// An empty query keeps every item in the original order with a zero
+    /// score; otherwise the results are ordered by descending score, then by
+    /// title, then by identifier so the ranking is fully deterministic.
+    public static func filter(items: [AICommandMenuItem], query: String) -> [AICommandMenuMatch] {
+        guard let prepared = PreparedQuery(query) else {
+            return items.map { AICommandMenuMatch(item: $0, score: 0) }
+        }
+        var ranked: [(match: AICommandMenuMatch, loweredTitle: String)] = []
+        ranked.reserveCapacity(items.count)
+        for item in items {
+            if let hit = match(prepared: prepared, item: item) {
+                ranked.append((hit, item.title.lowercased()))
+            }
+        }
+        ranked.sort { lhs, rhs in
+            if lhs.match.score != rhs.match.score { return lhs.match.score > rhs.match.score }
+            if lhs.loweredTitle != rhs.loweredTitle { return lhs.loweredTitle < rhs.loweredTitle }
+            return lhs.match.item.id < rhs.match.item.id
+        }
+        return ranked.map(\.match)
+    }
+
+    /// Groups ranked matches into the ordered sections the menu renders.
+    ///
+    /// Items whose category is not listed are collected into a trailing
+    /// "Other" section so no command silently disappears.
+    public static func sections(matches: [AICommandMenuMatch], categories: [AICommandMenuCategory]) -> [AICommandMenuSection] {
+        var known: Set<String> = []
+        known.reserveCapacity(categories.count)
+        for category in categories {
+            known.insert(category.id)
+        }
+
+        var grouped: [String: [AICommandMenuMatch]] = [:]
+        var orphans: [AICommandMenuMatch] = []
+        for match in matches {
+            let categoryID = match.item.categoryID
+            if known.contains(categoryID) {
+                grouped[categoryID, default: []].append(match)
+            } else {
+                orphans.append(match)
+            }
+        }
+
+        var result: [AICommandMenuSection] = []
+        result.reserveCapacity(categories.count + (orphans.isEmpty ? 0 : 1))
+        for category in categories {
+            if let section = grouped[category.id], !section.isEmpty {
+                result.append(AICommandMenuSection(category: category, matches: section))
+            }
+        }
+        if !orphans.isEmpty {
+            let fallback = AICommandMenuCategory(id: "other", title: "Other")
+            result.append(AICommandMenuSection(category: fallback, matches: orphans))
+        }
+        return result
+    }
+
+    private static func match(prepared: PreparedQuery, item: AICommandMenuItem) -> AICommandMenuMatch? {
+        if let title = score(candidate: item.title, prepared: prepared) {
+            return AICommandMenuMatch(item: item, score: title.score + 40,
+                                      matchedIndices: title.indices, field: .title)
+        }
+        for keyword in item.keywords {
+            if let hit = score(candidate: keyword, prepared: prepared) {
+                return AICommandMenuMatch(item: item, score: hit.score / 2, field: .keyword)
+            }
+        }
+        if let detail = item.detail, let hit = score(candidate: detail, prepared: prepared) {
+            return AICommandMenuMatch(item: item, score: hit.score / 3, field: .detail)
+        }
+        return nil
+    }
+
+    private static func score(candidate: String, prepared: PreparedQuery) -> (score: Int, indices: [Int])? {
+        if let queryBytes = prepared.asciiBytes, isPureASCIIWithoutCR(candidate) {
+            return scoreASCII(candidate: candidate, queryBytes: queryBytes)
+        }
+        return scoreUnicode(
+            candidate: candidate,
+            loweredQuery: prepared.lowered,
+            foldedQuery: prepared.foldedChars
+        )
+    }
+
+    private static func scoreASCII(candidate: String, queryBytes: [UInt8]) -> (score: Int, indices: [Int])? {
+        let utf8 = candidate.utf8
+        let candidateCount = utf8.count
+        guard !queryBytes.isEmpty, queryBytes.count <= candidateCount else { return nil }
 
         var indices: [Int] = []
+        indices.reserveCapacity(queryBytes.count)
+        var queryPos = 0
+        var offset = 0
+        var prevBeforeFirst: UInt8 = 0
+        var lastByte: UInt8 = 0
+
+        for byte in utf8 {
+            if asciiLowercased(byte) == queryBytes[queryPos] {
+                if queryPos == 0 { prevBeforeFirst = lastByte }
+                indices.append(offset)
+                queryPos += 1
+                if queryPos == queryBytes.count { break }
+            }
+            lastByte = byte
+            offset += 1
+        }
+        guard queryPos == queryBytes.count else { return nil }
+
+        var score = 100
+        var run = 0
+        for (i, index) in indices.enumerated() {
+            if i > 0 && index == indices[i - 1] + 1 {
+                run += 1
+            } else {
+                run = 0
+            }
+            score += run * 12
+        }
+
+        let start = indices[0]
+        if start == 0 {
+            score += 60
+        } else if !isASCIIAlphanumeric(prevBeforeFirst) {
+            score += 35
+        }
+        score -= min(start, 20)
+        score += max(0, 24 - candidateCount)
+
+        if start == 0 && indices[indices.count - 1] == queryBytes.count - 1 {
+            if candidateCount == queryBytes.count {
+                score += 200
+            } else {
+                score += 80
+            }
+        }
+        return (score, indices)
+    }
+
+    private static func scoreUnicode(
+        candidate: String,
+        loweredQuery: String,
+        foldedQuery: [String]
+    ) -> (score: Int, indices: [Int])? {
+        guard !foldedQuery.isEmpty else { return nil }
+        let foldedCandidate = foldedCharacters(candidate)
+
+        var indices: [Int] = []
+        indices.reserveCapacity(foldedQuery.count)
         var cursor = 0
         for needle in foldedQuery {
             var found = false
@@ -174,7 +359,6 @@ public enum AICommandMenuMatcher {
         score += max(0, 24 - candidate.count)
 
         let loweredCandidate = candidate.lowercased()
-        let loweredQuery = query.lowercased()
         if loweredCandidate == loweredQuery {
             score += 200
         } else if loweredCandidate.hasPrefix(loweredQuery) {
@@ -183,67 +367,18 @@ public enum AICommandMenuMatcher {
         return (score, indices)
     }
 
-    /// Matches `query` against a single item, preferring title hits over
-    /// keyword and detail hits.
-    public static func match(query: String, item: AICommandMenuItem) -> AICommandMenuMatch? {
-        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return nil }
-
-        if let title = score(candidate: item.title, query: trimmed) {
-            return AICommandMenuMatch(item: item, score: title.score + 40,
-                                      matchedIndices: title.indices, field: .title)
-        }
-        for keyword in item.keywords {
-            if let hit = score(candidate: keyword, query: trimmed) {
-                return AICommandMenuMatch(item: item, score: hit.score / 2, field: .keyword)
-            }
-        }
-        if let detail = item.detail, let hit = score(candidate: detail, query: trimmed) {
-            return AICommandMenuMatch(item: item, score: hit.score / 3, field: .detail)
-        }
-        return nil
+    private static func isPureASCIIWithoutCR(_ string: String) -> Bool {
+        string.utf8.allSatisfy { $0 < 0x80 && $0 != 0x0D }
     }
 
-    /// Filters and ranks items for `query`.
-    ///
-    /// An empty query keeps every item in the original order with a zero
-    /// score; otherwise the results are ordered by descending score, then by
-    /// title, then by identifier so the ranking is fully deterministic.
-    public static func filter(items: [AICommandMenuItem], query: String) -> [AICommandMenuMatch] {
-        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else {
-            return items.map { AICommandMenuMatch(item: $0, score: 0) }
-        }
-        return items.compactMap { match(query: trimmed, item: $0) }
-            .sorted { lhs, rhs in
-                if lhs.score != rhs.score { return lhs.score > rhs.score }
-                let left = lhs.item.title.lowercased()
-                let right = rhs.item.title.lowercased()
-                if left != right { return left < right }
-                return lhs.item.id < rhs.item.id
-            }
+    private static func asciiLowercased(_ byte: UInt8) -> UInt8 {
+        (byte >= 0x41 && byte <= 0x5A) ? (byte &+ 32) : byte
     }
 
-    /// Groups ranked matches into the ordered sections the menu renders.
-    ///
-    /// Items whose category is not listed are collected into a trailing
-    /// "Other" section so no command silently disappears.
-    public static func sections(matches: [AICommandMenuMatch], categories: [AICommandMenuCategory]) -> [AICommandMenuSection] {
-        var result: [AICommandMenuSection] = []
-        var known: Set<String> = []
-        for category in categories {
-            known.insert(category.id)
-            let section = matches.filter { $0.item.categoryID == category.id }
-            if !section.isEmpty {
-                result.append(AICommandMenuSection(category: category, matches: section))
-            }
-        }
-        let orphans = matches.filter { !known.contains($0.item.categoryID) }
-        if !orphans.isEmpty {
-            let fallback = AICommandMenuCategory(id: "other", title: "Other")
-            result.append(AICommandMenuSection(category: fallback, matches: orphans))
-        }
-        return result
+    private static func isASCIIAlphanumeric(_ byte: UInt8) -> Bool {
+        (byte >= 0x41 && byte <= 0x5A)
+            || (byte >= 0x61 && byte <= 0x7A)
+            || (byte >= 0x30 && byte <= 0x39)
     }
 
     private static func foldedCharacters(_ string: String) -> [String] {

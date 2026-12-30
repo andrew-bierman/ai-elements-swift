@@ -184,18 +184,25 @@ public enum AICommandTriggerParser {
         enabledKinds: Set<AICommandTriggerKind> = [.slash, .mention]
     ) -> AICommandTriggerMatch? {
         guard !text.isEmpty, !enabledKinds.isEmpty else { return nil }
-        let chars = Array(text)
-        let clampedCursor = min(max(cursorOffset ?? chars.count, 0), chars.count)
-        guard clampedCursor > 0 else { return nil }
-
-        // Walk backward to the start of the current whitespace-delimited token.
-        var tokenStart = clampedCursor
-        while tokenStart > 0 && !chars[tokenStart - 1].isWhitespace {
-            tokenStart -= 1
+        let endIndex: String.Index
+        if let cursorOffset {
+            guard cursorOffset > 0 else { return nil }
+            endIndex = text.index(text.startIndex, offsetBy: cursorOffset, limitedBy: text.endIndex) ?? text.endIndex
+        } else {
+            endIndex = text.endIndex
         }
-        guard tokenStart < clampedCursor else { return nil }
+        guard endIndex > text.startIndex else { return nil }
 
-        let leading = chars[tokenStart]
+        // Walk backward only through the active non-whitespace token before the cursor.
+        var startIndex = endIndex
+        while startIndex > text.startIndex {
+            let previous = text.index(before: startIndex)
+            if text[previous].isWhitespace { break }
+            startIndex = previous
+        }
+        guard startIndex < endIndex else { return nil }
+
+        let leading = text[startIndex]
         let matchedKind: AICommandTriggerKind
         if leading == "/" && enabledKinds.contains(.slash) {
             matchedKind = .slash
@@ -205,20 +212,19 @@ public enum AICommandTriggerParser {
             return nil
         }
 
-        // Reject standalone trigger inside another word (already ensured by whitespace scan)
-        // and reject double-slash comments like `//note`.
-        let querySlice = chars[(tokenStart + 1)..<clampedCursor]
-        if matchedKind == .slash, querySlice.first == "/" {
+        // Reject double-slash comments like `//note`.
+        let queryStart = text.index(after: startIndex)
+        if matchedKind == .slash, queryStart < endIndex, text[queryStart] == "/" {
             return nil
         }
 
-        let startIndex = text.index(text.startIndex, offsetBy: tokenStart)
-        let endIndex = text.index(text.startIndex, offsetBy: clampedCursor)
+        let tokenStartOffset = text.distance(from: text.startIndex, to: startIndex)
+        let tokenLength = text.distance(from: startIndex, to: endIndex)
         return AICommandTriggerMatch(
             kind: matchedKind,
-            query: String(querySlice),
+            query: String(text[queryStart..<endIndex]),
             range: startIndex..<endIndex,
-            characterRange: tokenStart..<clampedCursor
+            characterRange: tokenStartOffset..<(tokenStartOffset + tokenLength)
         )
     }
 
@@ -227,8 +233,16 @@ public enum AICommandTriggerParser {
     /// not match `candidate`.
     public static func fuzzyScore(query: String, candidate: String) -> Int? {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        let c = candidate.lowercased()
         guard !q.isEmpty else { return 100 }
+        return scoreNormalizedQuery(q, queryChars: Array(q), candidate: candidate)
+    }
+
+    private static func scoreNormalizedQuery(
+        _ q: String,
+        queryChars: [Character],
+        candidate: String
+    ) -> Int? {
+        let c = candidate.lowercased()
         guard !c.isEmpty else { return nil }
 
         if c == q {
@@ -251,16 +265,14 @@ public enum AICommandTriggerParser {
         }
 
         // Ordered fuzzy subsequence match with consecutive-character bonus.
-        let qChars = Array(q)
-        let cChars = Array(c)
         var qIndex = 0
         var lastMatchIndex: Int?
         var consecutiveBonus = 0
         var totalGap = 0
+        var cIndex = 0
 
-        for (cIndex, ch) in cChars.enumerated() {
-            guard qIndex < qChars.count else { break }
-            if ch == qChars[qIndex] {
+        for ch in c {
+            if ch == queryChars[qIndex] {
                 if let last = lastMatchIndex {
                     if cIndex == last + 1 {
                         consecutiveBonus += 1
@@ -270,10 +282,12 @@ public enum AICommandTriggerParser {
                 }
                 lastMatchIndex = cIndex
                 qIndex += 1
+                if qIndex == queryChars.count { break }
             }
+            cIndex += 1
         }
 
-        guard qIndex == qChars.count else { return nil }
+        guard qIndex == queryChars.count else { return nil }
         return max(50, 220 + consecutiveBonus * 25 - totalGap * 4)
     }
 
@@ -284,26 +298,37 @@ public enum AICommandTriggerParser {
         match: AICommandTriggerMatch,
         includeDisabled: Bool = true
     ) -> [AICommandScoredItem] {
+        let normalizedQuery = match.query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let queryChars = Array(normalizedQuery)
+        let isEmptyQuery = normalizedQuery.isEmpty
+
         var ranked: [(offset: Int, scored: AICommandScoredItem)] = []
+        ranked.reserveCapacity(items.count)
 
         for (offset, item) in items.enumerated() {
             guard item.kind == match.kind else { continue }
             if !includeDisabled && item.isDisabled { continue }
 
-            var bestScore: Int?
-            if let s = fuzzyScore(query: match.query, candidate: item.trigger) {
-                bestScore = max(bestScore ?? 0, s + 80)
-            }
-            if let s = fuzzyScore(query: match.query, candidate: item.title) {
-                bestScore = max(bestScore ?? 0, s + 30)
-            }
-            if let subtitle = item.subtitle,
-               let s = fuzzyScore(query: match.query, candidate: subtitle) {
-                bestScore = max(bestScore ?? 0, s)
-            }
-            if let category = item.category,
-               let s = fuzzyScore(query: match.query, candidate: category) {
-                bestScore = max(bestScore ?? 0, s)
+            let bestScore: Int?
+            if isEmptyQuery {
+                bestScore = 180
+            } else {
+                var candidateBest: Int?
+                if let s = scoreNormalizedQuery(normalizedQuery, queryChars: queryChars, candidate: item.trigger) {
+                    candidateBest = max(candidateBest ?? 0, s + 80)
+                }
+                if let s = scoreNormalizedQuery(normalizedQuery, queryChars: queryChars, candidate: item.title) {
+                    candidateBest = max(candidateBest ?? 0, s + 30)
+                }
+                if let subtitle = item.subtitle,
+                   let s = scoreNormalizedQuery(normalizedQuery, queryChars: queryChars, candidate: subtitle) {
+                    candidateBest = max(candidateBest ?? 0, s)
+                }
+                if let category = item.category,
+                   let s = scoreNormalizedQuery(normalizedQuery, queryChars: queryChars, candidate: category) {
+                    candidateBest = max(candidateBest ?? 0, s)
+                }
+                bestScore = candidateBest
             }
 
             if let score = bestScore {

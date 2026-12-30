@@ -119,6 +119,30 @@ struct AICommandMenuMatcherTests {
         let custom = makeItem("b", "Summarize", insertionText: "/summarize --thread")
         #expect(custom.insertionText(for: .slash) == "/summarize --thread")
     }
+
+    @Test("ASCII word boundaries and Unicode fallback produce exact match offsets")
+    func asciiAndUnicodeMatching() throws {
+        let boundary = try #require(AICommandMenuMatcher.score(candidate: "auto-deploy", query: "dep"))
+        let midWord = try #require(AICommandMenuMatcher.score(candidate: "autodeploy", query: "dep"))
+        #expect(boundary.indices == [5, 6, 7])
+        #expect(boundary.score > midWord.score)
+
+        let unicode = try #require(AICommandMenuMatcher.score(candidate: "Café résumé", query: "fé"))
+        #expect(unicode.indices == [2, 3])
+    }
+
+    @MainActor
+    @Test("Command menu view renders with coalesced highlight runs")
+    func commandMenuViewConstruction() {
+        let view = AICommandMenu(
+            kind: .slash,
+            categories: [AICommandMenuCategory(id: "writing", title: "Writing")],
+            items: [makeItem("a", "Summarize thread", category: "writing", detail: "Condense")],
+            query: "sum",
+            onSelect: { _ in }
+        )
+        _ = view.body
+    }
 }
 
 @Suite("Command menu selection state")
