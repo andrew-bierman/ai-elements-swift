@@ -151,7 +151,7 @@ final class AIConversationScrollTracker {
     }
 }
 
-struct AIConversationScrollGeometry: Equatable {
+struct AIConversationScrollGeometry: Equatable, Sendable {
     var offsetY: CGFloat
     var contentHeight: CGFloat
     var viewportHeight: CGFloat
@@ -375,13 +375,13 @@ public struct AIConversationScrollButton: View {
     }
 
     /// The badge text: hidden at zero, capped at "99+".
-    public static func badgeText(for unreadCount: Int) -> String? {
+    nonisolated public static func badgeText(for unreadCount: Int) -> String? {
         guard unreadCount > 0 else { return nil }
         return unreadCount > 99 ? "99+" : String(unreadCount)
     }
 
     /// The VoiceOver label, including the unread count when there is one.
-    public static func accessibilityLabel(for unreadCount: Int) -> String {
+    nonisolated public static func accessibilityLabel(for unreadCount: Int) -> String {
         switch unreadCount {
         case ..<1: "Jump to latest message"
         case 1: "Jump to latest message, 1 new message"

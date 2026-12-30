@@ -11,7 +11,7 @@ public struct AIShimmer: View, Equatable {
         self.text = text
     }
 
-    public static func == (lhs: Self, rhs: Self) -> Bool {
+    nonisolated public static func == (lhs: Self, rhs: Self) -> Bool {
         lhs.text == rhs.text
     }
 

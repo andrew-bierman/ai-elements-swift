@@ -229,7 +229,7 @@ public struct AIAudioPlayer: View {
     }
 
     /// Trimmed player title, or `nil` when empty or whitespace-only.
-    public static func normalizedTitle(_ title: String?) -> String? {
+    nonisolated public static func normalizedTitle(_ title: String?) -> String? {
         guard let trimmed = title?.trimmingCharacters(in: .whitespacesAndNewlines),
               !trimmed.isEmpty else { return nil }
         return trimmed
