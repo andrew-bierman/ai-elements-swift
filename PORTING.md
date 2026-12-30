@@ -86,7 +86,7 @@ All planned PRs from the initial foundation, 5-lane expansion, flagship upgrades
 
 | Upstream component | SwiftUI implementation | Status | Notes & remaining differences |
 | --- | --- | --- | --- |
-| `code-block` | `AICodeBlock`, `AICodeTokenizer`, `AICodeLanguage`, `AICodePalette` | Ported | Native zero-dependency syntax highlighting (Swift, TypeScript/JS, Python, JSON, Bash/Shell, Go, plain text), language header, copy confirmation, line-wrap toggle, and optional line numbers |
+| `code-block` | `AICodeBlock`, `AICodeTokenizer`, `AICodeLanguage`, `AICodePalette` | Ported | Native zero-dependency syntax highlighting (Swift, TypeScript/JS, Python, JSON, Bash/Shell, Go, Rust, Java, Kotlin, C, C++, C#, Ruby, PHP, SQL, YAML, HTML, XML, CSS, plain text), language header, copy confirmation, line-wrap toggle, and optional line numbers |
 | `artifact` | `AIArtifact`, `AIArtifactTab`, `AIArtifactMetadata`, `AIArtifactState` | Ported | Collapsible Liquid Glass artifact cards with code, Markdown, and preview tabs plus metadata chips |
 | `file-tree` | `AIFileTree`, `AIFileNode`, `AIFileIcon`, `AIFileTreeHelper` | Ported | Expandable workspace file hierarchy with SF Symbol file-type icons, selection, and flattened keyboard/test rows |
 | `terminal` | `AITerminalOutput`, `AIANSIParser`, `AIANSIColor`, `AITerminalExitStatus`, `AITerminalCollapse` | Ported | 16-color ANSI SGR parser, command/exit-status header, copy affordance, and collapsible long output |
