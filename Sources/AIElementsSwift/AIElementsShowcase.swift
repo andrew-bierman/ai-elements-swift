@@ -382,3 +382,55 @@ private struct CommandMenuShowcase: View {
     CommandMenuShowcase()
 }
 #endif
+
+#if DEBUG
+private struct ConversationExportShowcase: View {
+    @State private var isPresented = false
+
+    private let messages: [AIConversationExportMessage] = [
+        AIConversationExportMessage(
+            id: "1",
+            role: .user,
+            text: "Summarise the launch plan for the team.",
+            timestamp: Date(timeIntervalSince1970: 1_767_225_600)
+        ),
+        AIConversationExportMessage(
+            id: "2",
+            role: .assistant,
+            text: "The team agreed to launch on Friday after the final review.",
+            timestamp: Date(timeIntervalSince1970: 1_767_225_660),
+            title: "Summary"
+        ),
+        AIConversationExportMessage(
+            id: "3",
+            role: .system,
+            text: "Sources: 2 passages, 1 document."
+        )
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Button {
+                isPresented = true
+            } label: {
+                Label("Export conversation", systemImage: "square.and.arrow.up")
+            }
+            .buttonStyle(.bordered)
+
+            AIConversationExportSheet(messages: messages, title: "Launch plan")
+                .frame(height: 420)
+        }
+        .padding(24)
+        .frame(width: 620)
+        .sheet(isPresented: $isPresented) {
+            AIConversationExportSheet(messages: messages, title: "Launch plan") {
+                isPresented = false
+            }
+        }
+    }
+}
+
+#Preview("Conversation export sheet") {
+    ConversationExportShowcase()
+}
+#endif
