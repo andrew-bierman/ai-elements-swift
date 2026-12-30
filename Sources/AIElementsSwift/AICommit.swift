@@ -197,6 +197,7 @@ public struct AICommit: View {
         .sensoryFeedback(.success, trigger: copyTrigger)
         .sensoryFeedback(.selection, trigger: isFilesExpanded)
         .sensoryFeedback(.selection, trigger: selectTrigger)
+        .onDisappear { resetTask?.cancel() }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Commit \(shortHash): \(subject)")
     }
