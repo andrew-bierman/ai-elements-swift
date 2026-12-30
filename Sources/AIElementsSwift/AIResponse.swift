@@ -63,19 +63,37 @@ public struct AIResponse: View {
             Text(attributed(String(line[heading.upperBound...])))
                 .font(line.hasPrefix("# ") ? .title3.weight(.semibold) : .headline).padding(.top, 8)
         } else if let list = line.range(of: #"^(?:[-*+] \[[ xX]\] |[-*+] |\d+[.)]\s+)"#, options: .regularExpression) {
-            let marker = String(line[..<list.upperBound]).trimmingCharacters(in: .whitespaces)
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(marker.count == 1 ? "•" : marker).foregroundStyle(.secondary).frame(minWidth: 14, alignment: .trailing)
-                Text(attributed(String(line[list.upperBound...])))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }.padding(.leading, CGFloat(indent) * 16)
+            let rawMarker = String(line[..<list.upperBound]).trimmingCharacters(in: .whitespaces)
+            let marker = rawMarker.count == 1 ? "•" : rawMarker
+            let text = String(line[list.upperBound...])
+            if AIMarkdownLineRules.isThematicBreak(marker: marker, text: text) {
+                AIMarkdownDivider()
+            } else if let task = AIMarkdownLineRules.taskState(forMarker: marker) {
+                listItem(text, indent: indent) { AIMarkdownTaskMarker(state: task) }
+                    .accessibilityElement(children: .combine)
+            } else {
+                listItem(text, indent: indent) { Text(marker).foregroundStyle(.secondary) }
+            }
         } else if line.hasPrefix("> ") {
             HStack(spacing: 10) {
                 RoundedRectangle(cornerRadius: 2).fill(theme.border).frame(width: 3)
                 Text(attributed(String(line.dropFirst(2)))).foregroundStyle(.secondary)
             }.fixedSize(horizontal: false, vertical: true).padding(.vertical, 4)
+        } else if AIMarkdownLineRules.isThematicBreak(raw) {
+            AIMarkdownDivider()
         } else {
             Text(attributed(raw)).frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+
+    private func listItem<Marker: View>(
+        _ text: String,
+        indent: Int,
+        @ViewBuilder marker: () -> Marker
+    ) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            marker().frame(minWidth: 14, alignment: .trailing)
+            Text(attributed(text)).frame(maxWidth: .infinity, alignment: .leading)
+        }.padding(.leading, CGFloat(indent) * 16)
     }
 }
