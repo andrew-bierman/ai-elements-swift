@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// Input modality supported by a model in `AIModelCapabilitySheet`.
 public enum AIModelModality: String, CaseIterable, Identifiable, Sendable, Comparable {
     case text
     case image
