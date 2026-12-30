@@ -171,6 +171,13 @@ struct AITestResultsTests {
         let suiteMatch = AITestResultsHelper.filter(sampleSuites, by: .passed, query: "Theme")
         #expect(suiteMatch.count == 1)
         #expect(suiteMatch[0].cases.map(\.name) == ["resolves colors"])
+
+        let allWithWhitespace = AITestResultsHelper.filter(sampleSuites, by: .all, query: "   ")
+        #expect(allWithWhitespace == sampleSuites)
+
+        let withEmptySuite = sampleSuites + [AITestSuiteResult(name: "EmptySuite", cases: [])]
+        let filteredEmpty = AITestResultsHelper.filter(withEmptySuite, by: .all, query: "")
+        #expect(filteredEmpty == sampleSuites)
     }
 
     @Test("Formats valid durations and rejects invalid values")

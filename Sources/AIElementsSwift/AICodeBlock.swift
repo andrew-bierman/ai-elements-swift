@@ -35,6 +35,7 @@ public struct AICodeBlock: View {
     private let language: AICodeLanguage
     private let title: String?
     private let palette: AICodePalette
+    private let tokenizedLines: [[AICodeToken]]
 
     @State private var isWrapped: Bool
     @State private var showsLineNumbers: Bool
@@ -60,19 +61,26 @@ public struct AICodeBlock: View {
         self.language = language
         self.title = title
         self.palette = palette
+        self.tokenizedLines = code.isEmpty ? [] : AICodeTokenizer.lines(code, language: language)
         _isWrapped = State(initialValue: lineWrap)
         _showsLineNumbers = State(initialValue: showsLineNumbers)
         _isCopied = State(initialValue: false)
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            header
-            Rectangle().fill(theme.border).frame(height: 1)
-            content
+        AILiquidGlassContainer(spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                header
+                Rectangle().fill(theme.border).frame(height: 1)
+                content
+            }
+            .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
+            .overlay(
+                RoundedRectangle(cornerRadius: theme.glassCornerRadius)
+                    .stroke(theme.border, lineWidth: 1)
+            )
         }
-        .background(theme.surface, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.border, lineWidth: 1))
+        .onDisappear { resetTask?.cancel() }
     }
 
     // MARK: - Header
@@ -104,7 +112,6 @@ public struct AICodeBlock: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
-        .liquidGlassSurface(cornerRadius: 12)
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.2) : nil, value: isCopied)
     }
 
@@ -169,8 +176,8 @@ public struct AICodeBlock: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
         } else {
             if isWrapped {
-                VStack(alignment: .leading, spacing: 2) {
-                    ForEach(Array(codeLines.enumerated()), id: \.offset) { index, tokens in
+                LazyVStack(alignment: .leading, spacing: 2) {
+                    ForEach(Array(tokenizedLines.enumerated()), id: \.offset) { index, tokens in
                         lineRow(index: index, tokens: tokens)
                     }
                 }
@@ -178,8 +185,8 @@ public struct AICodeBlock: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        ForEach(Array(codeLines.enumerated()), id: \.offset) { index, tokens in
+                    LazyVStack(alignment: .leading, spacing: 2) {
+                        ForEach(Array(tokenizedLines.enumerated()), id: \.offset) { index, tokens in
                             lineRow(index: index, tokens: tokens)
                         }
                     }
@@ -200,6 +207,7 @@ public struct AICodeBlock: View {
             }
             highlighted(tokens)
                 .font(.footnote.monospaced())
+                .textSelection(.enabled)
                 .fixedSize(horizontal: !isWrapped, vertical: true)
                 .frame(maxWidth: isWrapped ? CGFloat.infinity : nil, alignment: .leading)
         }
@@ -222,10 +230,6 @@ public struct AICodeBlock: View {
         case .number: palette.number
         case .plain: palette.plain
         }
-    }
-
-    private var codeLines: [[AICodeToken]] {
-        AICodeTokenizer.lines(code, language: language)
     }
 
     // MARK: - Actions
