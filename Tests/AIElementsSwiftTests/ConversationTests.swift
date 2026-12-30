@@ -310,3 +310,31 @@ struct AIConversationScrollButtonTests {
         #expect(AIConversationScrollButton.accessibilityLabel(for: 5) == "Jump to latest message, 5 new messages")
     }
 }
+
+@Suite("Conversation scroll initial layout")
+struct ConversationScrollInitialLayoutTests {
+    /// Readings recorded on the iOS Simulator before the view had settled.
+    @Test func offsetResetDuringFirstLayoutDoesNotPause() {
+        var state = AIConversationScrollState()
+        for offset in [0.0, 997, 0, 997] {
+            state.scrollGeometryChanged(offsetY: offset, contentHeight: 1742, viewportHeight: 700)
+        }
+        #expect(state.isPausedByUser == false)
+        #expect(state.contentDidGrow() == true)
+    }
+}
+
+@Suite("Conversation scroll geometry mapping")
+struct ConversationScrollGeometryMappingTests {
+    /// A 700pt scroll view resting at the end of 1742pt of content.
+    @Test(arguments: [(0.0, 0.0), (47.0, 0.0), (47.0, 34.0), (103.0, 336.0)])
+    func restingAtTheEndIsTheBottomWhateverTheInsets(top: Double, bottom: Double) {
+        let geometry = AIConversationScrollGeometry(
+            contentOffsetY: 1742 + bottom - 700,
+            contentHeight: 1742,
+            containerHeight: 700 - top - bottom,
+            topInset: top
+        )
+        #expect(geometry.contentHeight - geometry.offsetY - geometry.viewportHeight == 0)
+    }
+}

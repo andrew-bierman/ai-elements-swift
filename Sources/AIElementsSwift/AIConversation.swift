@@ -30,6 +30,10 @@ public struct AIConversationScrollState: Equatable, Sendable {
 
     /// The geometry that upward movement is measured from.
     private var reference: Geometry?
+    /// Set once the geometry has been at the bottom. Until then the view is still
+    /// settling, and SwiftUI can report the top of the content between two
+    /// readings near the end, which must not read as the user scrolling up.
+    private var hasReachedBottom = false
 
     /// - Parameter bottomThreshold: How far above the end of the content still
     ///   counts as the bottom. Negative values are treated as zero.
@@ -63,12 +67,13 @@ public struct AIConversationScrollState: Equatable, Sendable {
 
         guard distanceFromBottom > bottomThreshold else {
             reachedBottom()
+            hasReachedBottom = true
             reference = current
             return
         }
 
         isAtBottom = false
-        guard let last = reference else {
+        guard hasReachedBottom, let last = reference else {
             reference = current
             return
         }
@@ -146,10 +151,25 @@ final class AIConversationScrollTracker {
     }
 }
 
-private struct AIConversationScrollGeometry: Equatable {
+struct AIConversationScrollGeometry: Equatable {
     var offsetY: CGFloat
     var contentHeight: CGFloat
     var viewportHeight: CGFloat
+}
+
+extension AIConversationScrollGeometry {
+    /// Maps the fields of `ScrollGeometry`.
+    ///
+    /// The container height excludes the content insets, and the offset starts
+    /// at `-topInset`. Shifting the offset by the top inset therefore makes the
+    /// distance from the bottom zero at rest, whatever the insets are (status
+    /// bar, navigation bar, keyboard, home indicator). `visibleRect` is not
+    /// used: whether it includes the insets is not documented.
+    init(contentOffsetY: CGFloat, contentHeight: CGFloat, containerHeight: CGFloat, topInset: CGFloat) {
+        self.init(offsetY: contentOffsetY + topInset,
+                  contentHeight: contentHeight,
+                  viewportHeight: containerHeight)
+    }
 }
 
 private struct AIConversationContentFrameKey: PreferenceKey {
@@ -199,15 +219,11 @@ private struct AIConversationScrollGeometryReader: ViewModifier {
         #if compiler(>=6.0)
         if #available(iOS 18.0, macOS 15.0, *) {
             content.onScrollGeometryChange(for: AIConversationScrollGeometry.self) { geometry in
-                // The offset runs from `-contentInsets.top` to
-                // `contentSize.height + contentInsets.bottom - containerSize.height`,
-                // so the bottom inset (keyboard, home indicator) is part of the
-                // scrollable height. `visibleRect` is not used: whether it
-                // includes the insets is not documented.
                 AIConversationScrollGeometry(
-                    offsetY: geometry.contentOffset.y,
-                    contentHeight: geometry.contentSize.height + geometry.contentInsets.bottom,
-                    viewportHeight: geometry.containerSize.height
+                    contentOffsetY: geometry.contentOffset.y,
+                    contentHeight: geometry.contentSize.height,
+                    containerHeight: geometry.containerSize.height,
+                    topInset: geometry.contentInsets.top
                 )
             } action: { _, geometry in
                 action(geometry)
