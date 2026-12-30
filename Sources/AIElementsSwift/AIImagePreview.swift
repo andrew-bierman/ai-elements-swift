@@ -1015,6 +1015,9 @@ public extension AIImagePreview where Content == AIImagePreviewContent {
         } else {
             resolvedState = state
         }
+        let previewContent = decodedImage.map {
+            AIImagePreviewContent(source: .image($0, contentMode))
+        } ?? AIImagePreviewContent(source: .placeholder)
         self.init(
             state: resolvedState,
             metadata: resolvedMetadata,
@@ -1024,11 +1027,7 @@ public extension AIImagePreview where Content == AIImagePreviewContent {
             onExpand: onExpand,
             onRetry: onRetry
         ) {
-            if let decodedImage {
-                AIImagePreviewContent(source: .image(decodedImage, contentMode))
-            } else {
-                AIImagePreviewContent(source: .placeholder)
-            }
+            previewContent
         }
     }
 
