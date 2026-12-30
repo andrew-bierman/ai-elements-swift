@@ -34,9 +34,12 @@ struct AIMessageToolbarTests {
     @Test("Confirmation ignores non-confirming actions")
     func confirmIgnores() {
         var state = AIMessageToolbarConfirmation()
-        #expect(!state.confirm(.regenerate))
+        // `#expect` captures its operands immutably, so call the mutating method first.
+        let regenerate = state.confirm(.regenerate)
+        #expect(!regenerate)
         #expect(state.action == nil)
-        #expect(state.confirm(.copy))
+        let copy = state.confirm(.copy)
+        #expect(copy)
         #expect(state.isConfirmed(.copy))
     }
 
