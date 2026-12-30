@@ -436,6 +436,19 @@ private struct ConversationExportShowcase: View {
 #endif
 
 #if DEBUG
+#Preview("Voice input") {
+    VStack(spacing: 16) {
+        AIVoiceInputBar(state: .recording, levels: (0..<40).map { Float(abs(sin(Double($0) / 5))) },
+                        elapsed: 65, onStart: {}, onCancel: {}, onSend: {})
+        AIVoiceInputBar(state: .idle, onStart: {}, onCancel: {}, onSend: {})
+        AIAudioWaveform(levels: [0.1, 0.4, 0.8, 0.3])
+    }
+    .padding(24)
+    .frame(width: 420)
+}
+#endif
+
+#if DEBUG
 #Preview("Conversation search and model capabilities") {
     VStack(spacing: 24) {
         AIConversationSearchBarShowcase()
