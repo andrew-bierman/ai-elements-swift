@@ -174,6 +174,7 @@ public struct AIOpenInChat: View {
             .popover(isPresented: $isPresented) {
                 popoverContent
             }
+            .onDisappear { resetTask?.cancel() }
         }
     }
 

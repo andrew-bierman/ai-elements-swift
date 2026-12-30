@@ -247,6 +247,7 @@ public struct AITranscription: View {
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.16) : nil, value: isCopied)
         .sensoryFeedback(.success, trigger: copyTrigger)
         .sensoryFeedback(.selection, trigger: selectTrigger)
+        .onDisappear { resetTask?.cancel() }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("\(title), \(segments.count) segments")
     }

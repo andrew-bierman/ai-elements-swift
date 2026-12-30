@@ -166,7 +166,7 @@ public enum AIIconName: String, CaseIterable, Sendable {
 /// An SF Symbol rendered at a fixed point size. Decorative by default; the
 /// enclosing control supplies its accessible label. Use
 /// `accessibilityLabel` on the icon itself only when it stands alone.
-public struct AIIcon: View {
+public struct AIIcon: View, Equatable {
     public let name: AIIconName
     public let size: CGFloat
 
@@ -186,3 +186,27 @@ public struct AIIcon: View {
             .accessibilityHidden(true)
     }
 }
+
+#if DEBUG
+#Preview("SF Symbol icon grid") {
+    let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: 4)
+    return ScrollView {
+        LazyVGrid(columns: columns, spacing: 10) {
+            ForEach(AIIconName.allCases, id: \.self) { icon in
+                VStack(spacing: 6) {
+                    AIIcon(icon, size: 18)
+                    Text(icon.rawValue)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                .padding(8)
+                .frame(maxWidth: .infinity)
+                .liquidGlassSurface(cornerRadius: 10)
+            }
+        }
+        .padding(16)
+    }
+    .frame(width: 440, height: 520)
+}
+#endif

@@ -319,6 +319,7 @@ public struct AISandboxOutput: View {
         .sensoryFeedback(.selection, trigger: selectedTab)
         .sensoryFeedback(.success, trigger: copyTrigger)
         .sensoryFeedback(.selection, trigger: actionTrigger)
+        .onDisappear { resetTask?.cancel() }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("\(title), \(runtime), \(status.label)")
     }
