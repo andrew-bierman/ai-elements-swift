@@ -33,6 +33,9 @@ public struct AICommandPalette: View {
     ) {
         self.match = match
         self.items = items
+        let precomputed = AICommandTriggerParser.filter(items, match: match)
+        self.scoredItems = precomputed
+        self.scoredItemIDs = precomputed.map(\.id)
         self.maxVisibleRows = max(maxVisibleRows, 1)
         self.externalSelection = nil
         self.onSelect = onSelect
