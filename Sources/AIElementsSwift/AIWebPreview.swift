@@ -79,6 +79,9 @@ public struct AIWebPreview<Content: View>: View {
     @State private var viewport: AIWebPreviewViewport
     @State private var reloadToken = 0
     @State private var viewportTrigger = 0
+    @State private var isAddressCopied = false
+    @State private var copyTrigger = 0
+    @State private var copyResetTask: Task<Void, Never>?
     @Environment(\.aiElementsTheme) private var theme
     @Environment(\.openURL) private var openURL
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -98,22 +101,30 @@ public struct AIWebPreview<Content: View>: View {
     }
 
     public var body: some View {
-        VStack(spacing: 0) {
-            toolbar
-            Rectangle().fill(theme.border).frame(height: 1)
-            GeometryReader { proxy in
-                content()
-                    .id(reloadToken)
-                    .frame(width: viewport.resolvedWidth(available: proxy.size.width), height: proxy.size.height)
-                    .frame(maxWidth: .infinity)
-                    .clipped()
+        AILiquidGlassContainer(spacing: 0) {
+            VStack(spacing: 0) {
+                toolbar
+                Rectangle().fill(theme.border).frame(height: 1)
+                GeometryReader { proxy in
+                    content()
+                        .id(reloadToken)
+                        .frame(width: viewport.resolvedWidth(available: proxy.size.width), height: proxy.size.height)
+                        .frame(maxWidth: .infinity)
+                        .clipped()
+                }
+                .background(theme.surface.opacity(0.45))
             }
-            .background(theme.surface.opacity(0.5))
+            .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
+            .clipShape(RoundedRectangle(cornerRadius: theme.glassCornerRadius))
+            .overlay(
+                RoundedRectangle(cornerRadius: theme.glassCornerRadius)
+                    .stroke(theme.border, lineWidth: 1)
+            )
         }
-        .background(theme.surface, in: RoundedRectangle(cornerRadius: 12))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.border, lineWidth: 1))
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.2) : nil, value: viewport)
+        .sensoryFeedback(.impact(flexibility: .soft), trigger: reloadToken)
+        .sensoryFeedback(.success, trigger: copyTrigger)
+        .onDisappear { copyResetTask?.cancel() }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Web preview")
     }
@@ -126,13 +137,30 @@ public struct AIWebPreview<Content: View>: View {
             }
             addressBar
             viewportPicker
+            if let url {
+                iconButton(
+                    isAddressCopied ? "checkmark" : "doc.on.doc",
+                    label: isAddressCopied ? "URL copied" : "Copy URL",
+                    hint: "Copies the preview address",
+                    tint: isAddressCopied ? .green : theme.muted
+                ) {
+                    AIPasteboard.copy(url.absoluteString)
+                    copyTrigger += 1
+                    isAddressCopied = true
+                    copyResetTask?.cancel()
+                    copyResetTask = Task { @MainActor in
+                        try? await Task.sleep(for: .seconds(1.5))
+                        if !Task.isCancelled { isAddressCopied = false }
+                    }
+                }
+            }
             iconButton("arrow.up.right.square", label: "Open in browser", hint: "Opens the page in your browser") {
                 if let url { openURL(url) }
             }
             .disabled(!AIWebPreviewAddress.canOpen(url))
         }
         .padding(.horizontal, padding)
-        .frame(minHeight: AIHIG.hitTargetSize(for: 0))
+        .frame(minHeight: theme.minimumInteractiveSize)
     }
 
     private var addressBar: some View {
@@ -155,35 +183,43 @@ public struct AIWebPreview<Content: View>: View {
     }
 
     private var viewportPicker: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: 2) {
             ForEach(AIWebPreviewViewport.allCases, id: \.self) { option in
+                let isSelected = viewport == option
                 Button {
                     viewport = option
                     viewportTrigger += 1
                 } label: {
                     Image(systemName: option.symbolName)
                         .font(.system(size: iconSize, weight: .medium))
-                        .frame(width: AIHIG.hitTargetSize(for: 0), height: AIHIG.hitTargetSize(for: 0))
+                        .frame(width: theme.minimumInteractiveSize, height: theme.minimumInteractiveSize)
+                        .background(isSelected ? theme.accent.opacity(0.14) : Color.clear, in: Capsule())
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(viewport == option ? theme.accent : theme.muted)
+                .foregroundStyle(isSelected ? theme.accent : theme.muted)
                 .accessibilityLabel(option.label)
-                .accessibilityAddTraits(viewport == option ? [.isButton, .isSelected] : .isButton)
+                .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
             }
         }
         .sensoryFeedback(.selection, trigger: viewportTrigger)
     }
 
-    private func iconButton(_ symbol: String, label: String, hint: String, action: @escaping () -> Void) -> some View {
+    private func iconButton(
+        _ symbol: String,
+        label: String,
+        hint: String,
+        tint: Color? = nil,
+        action: @escaping () -> Void
+    ) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: iconSize, weight: .medium))
-                .frame(width: AIHIG.hitTargetSize(for: 0), height: AIHIG.hitTargetSize(for: 0))
+                .frame(width: theme.minimumInteractiveSize, height: theme.minimumInteractiveSize)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .foregroundStyle(theme.accent)
+        .foregroundStyle(tint ?? theme.accent)
         .accessibilityLabel(label)
         .accessibilityHint(hint)
     }

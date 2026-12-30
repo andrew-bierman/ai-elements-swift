@@ -100,3 +100,24 @@ struct AIExecutionIndicator: View {
         }.frame(width: 16, height: 16)
     }
 }
+
+#if DEBUG
+#Preview("Tool disclosures") {
+    VStack(spacing: 12) {
+        AITool(
+            title: "Read Package.swift",
+            state: .completed,
+            input: "{\"path\": \"Package.swift\"}",
+            output: "swift-tools-version: 5.9",
+            initiallyExpanded: true
+        )
+        AITool(
+            title: "Run Swift tests",
+            state: .running,
+            input: "swift test"
+        )
+    }
+    .padding(24)
+    .frame(width: 400)
+}
+#endif

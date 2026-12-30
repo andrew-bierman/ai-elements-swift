@@ -132,6 +132,7 @@ public struct AIReasoning: View {
                 }
             }
             .sensoryFeedback(.success, trigger: copyTrigger)
+            .onDisappear { resetTask?.cancel() }
     }
 
     private var disclosureContent: some View {
