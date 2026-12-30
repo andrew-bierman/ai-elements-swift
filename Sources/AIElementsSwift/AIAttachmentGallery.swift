@@ -46,7 +46,8 @@ public enum AIAttachmentUploadState: Equatable, Sendable {
 
     public var label: String {
         switch self {
-        case .ready: "Ready"
+        case .ready:
+            return "Ready"
         case .uploading:
             if let p = clampedProgress {
                 return "Uploading \(Int((p * 100).rounded()))%"
