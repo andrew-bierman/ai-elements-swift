@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// Execution state supplied by the host for an `AIActivityRow`.
 public enum AIActivityState: Equatable, Sendable {
     case pending
     case running

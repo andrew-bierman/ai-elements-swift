@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// Author role for an `AIMessage` container (`.user` or `.assistant`).
 public enum AIMessageRole: Equatable, Sendable {
     case user
     case assistant
