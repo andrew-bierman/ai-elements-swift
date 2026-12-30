@@ -151,21 +151,7 @@ public enum AIStreamingMarkdown {
     /// Resolves a Markdown fence info string (such as `swift`, `tsx`, or
     /// `python title="app.py"`) to a supported `AICodeLanguage`.
     public static func resolveLanguage(_ infoString: String?) -> AICodeLanguage {
-        guard let infoString else { return .plainText }
-        let token = infoString
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-            .split(whereSeparator: { $0.isWhitespace })
-            .first
-            .map { $0.lowercased() } ?? ""
-        switch token {
-        case "swift": return .swift
-        case "ts", "tsx", "typescript", "js", "jsx", "javascript": return .typescript
-        case "py", "python", "python3": return .python
-        case "json", "jsonc", "jsonl": return .json
-        case "sh", "bash", "zsh", "shell": return .bash
-        case "go", "golang": return .go
-        default: return .plainText
-        }
+        AICodeLanguage.resolve(fenceInfo: infoString)
     }
 
     /// Stabilizes partial inline Markdown at the end of a streaming buffer.
