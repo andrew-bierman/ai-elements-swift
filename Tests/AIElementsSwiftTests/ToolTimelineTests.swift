@@ -68,6 +68,10 @@ struct AIToolCallTimelineFormatTests {
         let live = steps + [AIToolCallStep(id: "3", title: "c", state: .running, startedAt: t0.addingTimeInterval(7))]
         #expect(AIToolCallTimelineFormat.totalDuration(live, at: t0.addingTimeInterval(10)) == 10)
         #expect(AIToolCallTimelineFormat.totalDuration([], at: t0) == nil)
+
+        #expect(!AIToolCallTimelineFormat.requiresLiveTimer(steps))
+        #expect(AIToolCallTimelineFormat.requiresLiveTimer(live))
+        #expect(!AIToolCallTimelineFormat.requiresLiveTimer([]))
     }
 }
 
@@ -101,5 +105,8 @@ struct AIStreamingIndicatorTests {
     func phases() {
         #expect(AIStreamingPhase.allCases.filter { !$0.isActive } == [.completed])
         #expect(AIStreamingPhase.thinking.label == "Thinking")
+        #expect(AIStreamingElapsed.requiresLiveTimer(phase: .thinking, finishedAt: nil))
+        #expect(!AIStreamingElapsed.requiresLiveTimer(phase: .thinking, finishedAt: Date()))
+        #expect(!AIStreamingElapsed.requiresLiveTimer(phase: .completed, finishedAt: nil))
     }
 }
