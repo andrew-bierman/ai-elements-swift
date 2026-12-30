@@ -224,11 +224,12 @@ public enum AIMCPFleetHelper {
         }
     }
 
-    /// Formats latency in milliseconds or seconds.
+    /// Formats latency in milliseconds or seconds using exact integer tenths (half-up).
     public static func formatLatency(_ latencyMs: Int?) -> String? {
         guard let latencyMs, latencyMs >= 0 else { return nil }
         if latencyMs >= 1_000 {
-            return String(format: "%.1fs", Double(latencyMs) / 1_000.0)
+            let tenths = (latencyMs + 50) / 100
+            return "\(tenths / 10).\(tenths % 10)s"
         }
         return "\(latencyMs)ms"
     }

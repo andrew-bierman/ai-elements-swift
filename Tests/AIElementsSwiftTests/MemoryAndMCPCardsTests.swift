@@ -127,6 +127,7 @@ struct AIMCPServerCardTests {
         #expect(byTool.map { $0.id } == ["db"])
 
         #expect(AIMCPFleetHelper.formatLatency(92) == "92ms")
+        #expect(AIMCPFleetHelper.formatLatency(1_449) == "1.4s")
         #expect(AIMCPFleetHelper.formatLatency(1_450) == "1.5s")
         #expect(AIMCPFleetHelper.formatLatency(-1) == nil)
         #expect(AIMCPFleetHelper.formatLatency(nil) == nil)
