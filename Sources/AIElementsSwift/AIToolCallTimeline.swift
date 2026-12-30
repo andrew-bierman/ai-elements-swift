@@ -71,21 +71,31 @@ public enum AIToolCallTimelineFormat {
         return failed > 0 ? "\(base) · \(failed) failed" : base
     }
 
+    /// Whether the timeline requires a live 1 Hz timer (true only while at least one step is `.running`).
+    public static func requiresLiveTimer(_ steps: [AIToolCallStep]) -> Bool {
+        steps.contains { $0.state == .running }
+    }
+
     /// Whole-run elapsed time: earliest start to latest finish (or `now`
     /// while anything is still running).
     public static func totalDuration(_ steps: [AIToolCallStep], at now: Date) -> TimeInterval? {
         guard let start = steps.compactMap(\.startedAt).min() else { return nil }
-        let active = steps.contains { $0.state == .running }
+        let active = requiresLiveTimer(steps)
         let end = active ? now : (steps.compactMap(\.finishedAt).max() ?? now)
         return max(0, end.timeIntervalSince(start))
     }
 }
 
 /// A vertical timeline of tool invocations with live status, per-step
-/// duration and expandable arguments/results. The only timer is a 1 Hz
-/// `TimelineView` that exists while a step is running.
+/// duration and expandable arguments/results. The 1 Hz `TimelineView` is
+/// mounted only while at least one step is `.running`.
 public struct AIToolCallTimeline: View {
     private let steps: [AIToolCallStep]
+    private let isLive: Bool
+    private let finishedCount: Int
+    private let summaryText: String
+    private let settledDate: Date
+
     @State private var expanded: Set<String>
     @Environment(\.aiElementsTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -94,32 +104,48 @@ public struct AIToolCallTimeline: View {
 
     public init(steps: [AIToolCallStep], initiallyExpanded: Set<String> = []) {
         self.steps = steps
+        self.isLive = AIToolCallTimelineFormat.requiresLiveTimer(steps)
+        self.finishedCount = steps.filter { $0.state == .completed || $0.state == .failed }.count
+        self.summaryText = AIToolCallTimelineFormat.summary(steps)
+        self.settledDate = steps.compactMap(\.finishedAt).max() ?? Date()
         _expanded = State(initialValue: initiallyExpanded)
     }
 
-    private var isLive: Bool { steps.contains { $0.state == .running } }
-    private var finishedCount: Int { steps.filter { $0.state == .completed || $0.state == .failed }.count }
-
     public var body: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { context in
-            VStack(alignment: .leading, spacing: 0) {
-                header(now: context.date)
-                ForEach(Array(steps.enumerated()), id: \.element.id) { index, step in
-                    row(step, isLast: index == steps.count - 1, now: context.date)
+        AILiquidGlassContainer(spacing: 0) {
+            Group {
+                if isLive {
+                    TimelineView(.periodic(from: .now, by: 1)) { context in
+                        timelineContent(now: context.date)
+                    }
+                } else {
+                    timelineContent(now: settledDate)
                 }
             }
+            .padding(12)
+            .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
+            .overlay(
+                RoundedRectangle(cornerRadius: theme.glassCornerRadius)
+                    .stroke(theme.border, lineWidth: 1)
+            )
         }
-        .padding(12)
-        .liquidGlassSurface(cornerRadius: 12)
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.border, lineWidth: 1))
         .sensoryFeedback(.success, trigger: finishedCount)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Tool timeline")
     }
 
+    private func timelineContent(now: Date) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            header(now: now)
+            ForEach(Array(steps.enumerated()), id: \.element.id) { index, step in
+                row(step, isLast: index == steps.count - 1, now: now)
+            }
+        }
+    }
+
     private func header(now: Date) -> some View {
         HStack(spacing: 6) {
-            Text(AIToolCallTimelineFormat.summary(steps)).font(.footnote.weight(.semibold))
+            Text(summaryText).font(.footnote.weight(.semibold))
             Spacer(minLength: 8)
             if let total = AIToolCallTimelineFormat.totalDuration(steps, at: now),
                let label = AIToolCallTimelineFormat.duration(total) {
@@ -158,6 +184,7 @@ public struct AIToolCallTimeline: View {
                                 .foregroundStyle(theme.muted).accessibilityHidden(true)
                         }
                     }
+                    .frame(minHeight: step.hasDetails ? theme.minimumInteractiveSize : nil)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

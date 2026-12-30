@@ -36,6 +36,7 @@ public struct AISourcePassage: View {
                 AIIcon(.arrowUpRight, size: iconSize).foregroundStyle(theme.muted).accessibilityHidden(true)
             }
             .padding(.vertical, 8)
+            .frame(minHeight: theme.minimumInteractiveSize)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -46,3 +47,22 @@ public struct AISourcePassage: View {
         .accessibilityAddTraits(.isButton)
     }
 }
+
+#if DEBUG
+#Preview("Source passages") {
+    VStack(spacing: 8) {
+        AISourcePassage(
+            number: 1,
+            metadata: "Apple HIG · Materials",
+            preview: "Liquid Glass adapts dynamically to surrounding content while honoring Reduce Transparency."
+        ) {}
+        AISourcePassage(
+            number: 2,
+            metadata: "Design Review · 14:20",
+            preview: "Keep interactive touch targets at least 44 by 44 points across iOS and macOS."
+        ) {}
+    }
+    .padding(24)
+    .frame(width: 400)
+}
+#endif

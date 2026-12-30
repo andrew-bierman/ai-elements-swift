@@ -94,6 +94,7 @@ public struct AIArtifact: View {
     private let content: String
     private let language: AICodeLanguage
     private let metadata: [AIArtifactMetadata]
+    private let metadataSubtitle: String?
     private let tabs: [AIArtifactTab]
     private let onCopy: (() -> Void)?
     private let onExport: ((URL) -> Void)?
@@ -125,6 +126,9 @@ public struct AIArtifact: View {
         self.content = content
         self.language = language
         self.metadata = metadata
+        self.metadataSubtitle = metadata.isEmpty
+            ? nil
+            : metadata.map { "\($0.label): \($0.value)" }.joined(separator: " · ")
         let resolvedTabs = tabs ?? AIArtifactTab.defaultTabs(for: kind)
         self.tabs = resolvedTabs
         self.onCopy = onCopy
@@ -136,17 +140,23 @@ public struct AIArtifact: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            header
-            if state.isExpanded {
-                Rectangle().fill(theme.border).frame(height: 1)
-                artifactBody
+        AILiquidGlassContainer(spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                header
+                if state.isExpanded {
+                    Rectangle().fill(theme.border).frame(height: 1)
+                    artifactBody
+                }
             }
+            .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
+            .overlay(
+                RoundedRectangle(cornerRadius: theme.glassCornerRadius)
+                    .stroke(theme.border, lineWidth: 1)
+            )
         }
-        .background(theme.surface, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.border, lineWidth: 1))
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.2) : nil,
                    value: state.isExpanded)
+        .onDisappear { resetTask?.cancel() }
     }
 
     // MARK: - Header
@@ -161,8 +171,8 @@ public struct AIArtifact: View {
                 Text(title)
                     .font(.footnote.weight(.semibold))
                     .lineLimit(1)
-                if !metadata.isEmpty {
-                    Text(metadata.map { "\($0.label): \($0.value)" }.joined(separator: " · "))
+                if let metadataSubtitle {
+                    Text(metadataSubtitle)
                         .font(.caption2)
                         .foregroundStyle(theme.muted)
                         .lineLimit(1)
@@ -196,7 +206,6 @@ public struct AIArtifact: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
-        .liquidGlassSurface(cornerRadius: 12)
     }
 
     // MARK: - Body

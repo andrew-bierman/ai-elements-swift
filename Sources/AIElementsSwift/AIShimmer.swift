@@ -3,12 +3,16 @@ import SwiftUI
 /// A readable status label with a subtle highlight sweep. It owns no timer and
 /// communicates no progress beyond the host's supplied text. Reduce Motion
 /// removes the animated layer; VoiceOver reads the baseline text only once.
-public struct AIShimmer: View {
+public struct AIShimmer: View, Equatable {
     private let text: String
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(_ text: String) {
         self.text = text
+    }
+
+    public static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.text == rhs.text
     }
 
     public var body: some View {
@@ -51,3 +55,16 @@ private struct AIShimmerSweep: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("Shimmer status") {
+    VStack(alignment: .leading, spacing: 12) {
+        AIShimmer("Analyzing SwiftUI view hierarchy…")
+            .font(.callout.weight(.medium))
+        AIShimmer("Searching documentation…")
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+    }
+    .padding(24)
+}
+#endif

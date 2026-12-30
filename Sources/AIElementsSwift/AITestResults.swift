@@ -215,6 +215,9 @@ public enum AITestResultsHelper {
         query: String = ""
     ) -> [AITestSuiteResult] {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        if filter == .all && trimmed.isEmpty {
+            return suites.filter { !$0.cases.isEmpty }
+        }
 
         return suites.compactMap { suite in
             let suiteMatchesQuery = trimmed.isEmpty
@@ -273,6 +276,7 @@ public enum AITestResultsHelper {
 public struct AITestResults: View {
     private let suites: [AITestSuiteResult]
     private let title: String
+    private let summary: AITestSummary
 
     @State private var selectedFilter: AITestFilter = .all
     @State private var expandedSuiteIDs: Set<String>
@@ -292,6 +296,7 @@ public struct AITestResults: View {
     ) {
         self.suites = suites
         self.title = title
+        self.summary = AITestResultsHelper.summarize(suites)
         if initiallyExpandedFailures {
             let failingSuites = suites
                 .filter { $0.cases.contains { $0.status == .failed } }
@@ -302,26 +307,27 @@ public struct AITestResults: View {
         }
     }
 
-    private var summary: AITestSummary {
-        AITestResultsHelper.summarize(suites)
-    }
-
     private var filteredSuites: [AITestSuiteResult] {
         AITestResultsHelper.filter(suites, by: selectedFilter)
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            header
-            if summary.total > 0 {
-                progressBar
-                filterBar
+        AILiquidGlassContainer(spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                header
+                if summary.total > 0 {
+                    progressBar
+                    filterBar
+                }
+                Rectangle().fill(theme.border).frame(height: 1)
+                suiteList
             }
-            Rectangle().fill(theme.border).frame(height: 1)
-            suiteList
+            .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
+            .overlay(
+                RoundedRectangle(cornerRadius: theme.glassCornerRadius)
+                    .stroke(theme.border, lineWidth: 1)
+            )
         }
-        .background(theme.surface, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.border, lineWidth: 1))
         .sensoryFeedback(.selection, trigger: filterTrigger)
         .sensoryFeedback(.selection, trigger: toggleTrigger)
         .sensoryFeedback(.success, trigger: copyTrigger)
@@ -358,7 +364,6 @@ public struct AITestResults: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
-        .liquidGlassSurface(cornerRadius: 12)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(AITestResultsHelper.accessibilitySummary(for: summary))
     }

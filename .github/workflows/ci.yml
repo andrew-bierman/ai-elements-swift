@@ -9,7 +9,8 @@ permissions:
 
 jobs:
   test:
-    runs-on: macos-26
+    # Same-repository runs use the Mac mini; fork pull requests stay on GitHub's Macs.
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","macmini"]') || 'macos-26' }}
     steps:
       - uses: actions/checkout@v4
       - name: Swift version
@@ -18,7 +19,8 @@ jobs:
         run: swift test
 
   ios-build:
-    runs-on: macos-26
+    # Same-repository runs use the Mac mini; fork pull requests stay on GitHub's Macs.
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","macmini"]') || 'macos-26' }}
     steps:
       - uses: actions/checkout@v4
       - name: Build for iOS Simulator
