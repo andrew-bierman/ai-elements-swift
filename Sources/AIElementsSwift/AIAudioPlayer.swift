@@ -108,9 +108,9 @@ public enum AIAudioPlayback {
         let minutes = (total % 3_600) / 60
         let secs = total % 60
         if hours > 0 {
-            return String(format: "%d:%02d:%02d", hours, minutes, secs)
+            return "\(hours):\(AINumberFormat.twoDigits(minutes)):\(AINumberFormat.twoDigits(secs))"
         }
-        return String(format: "%d:%02d", minutes, secs)
+        return "\(minutes):\(AINumberFormat.twoDigits(secs))"
     }
 
     /// Remaining time with a leading minus: `-1:00`.

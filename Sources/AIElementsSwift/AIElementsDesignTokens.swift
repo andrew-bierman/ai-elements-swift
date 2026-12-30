@@ -269,7 +269,7 @@ public struct AISRGBColor: Equatable, Hashable, Sendable {
         let r = Int((red * 255.0).rounded())
         let g = Int((green * 255.0).rounded())
         let b = Int((blue * 255.0).rounded())
-        return String(format: "#%02X%02X%02X", r, g, b)
+        return AINumberFormat.hexColor(red: r, green: g, blue: b)
     }
 
     /// Bridges to SwiftUI `Color` in the sRGB color space.

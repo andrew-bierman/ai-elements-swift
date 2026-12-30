@@ -245,7 +245,7 @@ public enum AITestResultsHelper {
             return "\(Int((d * 1000).rounded()))ms"
         }
         if d < 60.0 {
-            return String(format: "%.2fs", d)
+            return "\(AINumberFormat.fixed(d, decimals: 2))s"
         }
         let minutes = Int(d) / 60
         let seconds = Int(d) % 60
