@@ -52,6 +52,7 @@ struct AIElementsDisclosureStyle: DisclosureGroupStyle {
                         .rotationEffect(.degrees(configuration.isExpanded ? 180 : 0))
                         .foregroundStyle(theme.muted)
                 }
+                .frame(minHeight: theme.minimumInteractiveSize)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -65,3 +66,21 @@ struct AIElementsDisclosureStyle: DisclosureGroupStyle {
         }
     }
 }
+
+#if DEBUG
+#Preview("Disclosure") {
+    VStack(alignment: .leading, spacing: 12) {
+        AIDisclosure(title: "2 cited passages", icon: .bookOpen, initiallyExpanded: true) {
+            Text("Supporting evidence rendered inside the progressive disclosure container.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+        AIDisclosure(title: "Tool metadata", icon: .wrench) {
+            Text("Duration: 120 ms")
+                .font(.caption)
+        }
+    }
+    .padding(24)
+    .frame(width: 360)
+}
+#endif

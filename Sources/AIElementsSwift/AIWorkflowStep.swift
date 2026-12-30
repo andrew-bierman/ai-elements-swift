@@ -257,7 +257,7 @@ public struct AIWorkflowStep: View {
                 status: .completed,
                 summary: "Read package manifest and branch",
                 duration: 0.42,
-                input: "owner: andrew-bierman\nrepo: swift-ai-elements",
+                input: "owner: andrew-bierman\nrepo: ai-elements-swift",
                 output: "branch: main\nswift: 6.2",
                 initiallyExpanded: true
             )

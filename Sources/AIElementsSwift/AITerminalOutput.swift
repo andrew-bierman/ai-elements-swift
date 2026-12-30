@@ -65,27 +65,49 @@ public enum AIANSIParser {
     private static let bell: Character = "\u{07}"
 
     /// Splits `text` into lines of styled segments. Style carries across lines;
-    /// a carriage return keeps only what was written after it, like a terminal.
+    /// a carriage return keeps only what was written after it, like a terminal,
+    /// while preserving any SGR styling set before the carriage return.
     public static func parseLines(_ text: String) -> [[AIANSISegment]] {
-        let normalized = text.replacingOccurrences(of: "\r\n", with: "\n")
+        let normalized = text.utf8.contains(0x0D)
+            ? text.replacingOccurrences(of: "\r\n", with: "\n")
+            : text
+        let hasEscapes = normalized.utf8.contains(0x1B)
         var style = AIANSIStyle()
         return normalized.split(separator: "\n", omittingEmptySubsequences: false).map { raw in
-            var line = String(raw)
-            if let cr = line.lastIndex(of: "\r") {
-                let tail = line[line.index(after: cr)...]
-                // Keep earlier escapes so a color set before the "\r" still applies.
-                line = String(tail)
+            var slice = raw
+            if slice.utf8.contains(0x0D), let cr = slice.lastIndex(of: "\r") {
+                if hasEscapes {
+                    advanceStyle(through: slice[..<cr], style: &style)
+                }
+                slice = slice[slice.index(after: cr)...]
             }
-            return parseLine(line, style: &style)
+            if !hasEscapes || !slice.utf8.contains(0x1B) {
+                return slice.isEmpty ? [] : [AIANSISegment(text: String(slice), style: style)]
+            }
+            return parseLine(slice, style: &style)
         }
+    }
+
+    /// Joins already-parsed ANSI lines into plain text without re-parsing.
+    public static func plainText(from lines: [[AIANSISegment]]) -> String {
+        lines.map { line in
+            if line.count == 1 { return line[0].text }
+            return line.map { $0.text }.joined()
+        }.joined(separator: "\n")
     }
 
     /// The text with all escape sequences removed.
     public static func strip(_ text: String) -> String {
-        parseLines(text).map { $0.map(\.text).joined() }.joined(separator: "\n")
+        plainText(from: parseLines(text))
     }
 
-    private static func parseLine(_ line: String, style: inout AIANSIStyle) -> [AIANSISegment] {
+    /// Scans escape sequences in discarded pre-`\r` text so SGR colors persist.
+    private static func advanceStyle(through prefix: Substring, style: inout AIANSIStyle) {
+        guard prefix.utf8.contains(0x1B) else { return }
+        _ = parseLine(prefix, style: &style)
+    }
+
+    private static func parseLine(_ line: Substring, style: inout AIANSIStyle) -> [AIANSISegment] {
         let chars = Array(line)
         var segments: [AIANSISegment] = []
         var current = ""
@@ -247,8 +269,9 @@ public struct AITerminalOutput: View {
         initiallyExpanded: Bool = false
     ) {
         self.command = command
-        self.lines = AIANSIParser.parseLines(output)
-        self.plainText = AIANSIParser.strip(output)
+        let parsedLines = AIANSIParser.parseLines(output)
+        self.lines = parsedLines
+        self.plainText = AIANSIParser.plainText(from: parsedLines)
         self.status = AIExitStatusInput(value: AITerminalExitStatus(exitCode: exitCode, isRunning: isRunning))
         self.collapsedLineLimit = collapsedLineLimit
         _isExpanded = State(initialValue: initiallyExpanded)
@@ -258,15 +281,21 @@ public struct AITerminalOutput: View {
     private var isCollapsible: Bool { totalLines > collapsedLineLimit }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            header
-            Rectangle().fill(theme.border).frame(height: 1)
-            outputBody
-            if isCollapsible { footer }
+        AILiquidGlassContainer(spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                header
+                Rectangle().fill(theme.border).frame(height: 1)
+                outputBody
+                if isCollapsible { footer }
+            }
+            .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
+            .overlay(
+                RoundedRectangle(cornerRadius: theme.glassCornerRadius)
+                    .stroke(theme.border, lineWidth: 1)
+            )
         }
-        .background(theme.surface, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.border, lineWidth: 1))
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.2) : nil, value: isExpanded)
+        .onDisappear { resetTask?.cancel() }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Terminal output")
     }
@@ -319,8 +348,8 @@ public struct AITerminalOutput: View {
             isCopied = true
             copyTrigger += 1
             resetTask?.cancel()
-            resetTask = Task {
-                try? await Task.sleep(nanoseconds: 1_500_000_000)
+            resetTask = Task { @MainActor in
+                try? await Task.sleep(for: .seconds(1.5))
                 if !Task.isCancelled { isCopied = false }
             }
         } label: {
