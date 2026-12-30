@@ -65,24 +65,24 @@ struct AIConversationSearchTests {
 struct AIModelCapabilityTests {
     @Test("Token labels abbreviate K and M")
     func tokenLabels() {
-        #expect(AIModelCapability.tokenLabel(512) == "512")
-        #expect(AIModelCapability.tokenLabel(200_000) == "200K")
-        #expect(AIModelCapability.tokenLabel(1_000_000) == "1M")
-        #expect(AIModelCapability.tokenLabel(1_500_000) == "1.5M")
+        #expect(AIModelCapabilityProfile.tokenLabel(512) == "512")
+        #expect(AIModelCapabilityProfile.tokenLabel(200_000) == "200K")
+        #expect(AIModelCapabilityProfile.tokenLabel(1_000_000) == "1M")
+        #expect(AIModelCapabilityProfile.tokenLabel(1_500_000) == "1.5M")
     }
 
     @Test("Price labels handle whole, fractional and missing prices")
     func priceLabels() {
-        let priced = AIModelCapability(id: "a", name: "A", provider: "P", contextWindow: 1,
+        let priced = AIModelCapabilityProfile(id: "a", name: "A", provider: "P", contextWindow: 1,
                                        inputPricePerMillion: 3, outputPricePerMillion: 0.5)
         #expect(priced.priceLabel == "$3 in · $0.50 out")
-        let unpriced = AIModelCapability(id: "b", name: "B", provider: "P", contextWindow: 1)
+        let unpriced = AIModelCapabilityProfile(id: "b", name: "B", provider: "P", contextWindow: 1)
         #expect(unpriced.priceLabel == "Pricing n/a")
     }
 
     @Test("Modalities sort in canonical order")
     func modalityOrder() {
-        let model = AIModelCapability(id: "a", name: "A", provider: "P", contextWindow: 1,
+        let model = AIModelCapabilityProfile(id: "a", name: "A", provider: "P", contextWindow: 1,
                                       inputModalities: [.pdf, .text, .audio])
         #expect(model.sortedModalities == [.text, .audio, .pdf])
         #expect(AIModelModality.allCases.allSatisfy { !$0.label.isEmpty && !$0.systemImage.isEmpty })
@@ -91,11 +91,11 @@ struct AIModelCapabilityTests {
     @Test("Comparison picks largest context and cheapest priced model")
     func comparison() {
         let models = [
-            AIModelCapability(id: "a", name: "A", provider: "P", contextWindow: 100_000,
+            AIModelCapabilityProfile(id: "a", name: "A", provider: "P", contextWindow: 100_000,
                               inputPricePerMillion: 1, outputPricePerMillion: 2),
-            AIModelCapability(id: "b", name: "B", provider: "P", contextWindow: 900_000,
+            AIModelCapabilityProfile(id: "b", name: "B", provider: "P", contextWindow: 900_000,
                               inputPricePerMillion: 4, outputPricePerMillion: 8),
-            AIModelCapability(id: "c", name: "C", provider: "P", contextWindow: 10),
+            AIModelCapabilityProfile(id: "c", name: "C", provider: "P", contextWindow: 10),
         ]
         let result = AIModelComparison(models: models)
         #expect(result.largestContextID == "b")

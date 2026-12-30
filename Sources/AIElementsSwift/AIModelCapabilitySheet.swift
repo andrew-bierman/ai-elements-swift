@@ -35,7 +35,7 @@ public enum AIModelModality: String, CaseIterable, Identifiable, Sendable, Compa
 }
 
 /// Describes what a model can do. Prices are USD per million tokens.
-public struct AIModelCapability: Identifiable, Equatable, Sendable {
+public struct AIModelCapabilityProfile: Identifiable, Equatable, Sendable {
     public let id: String
     public let name: String
     public let provider: String
@@ -97,7 +97,7 @@ public struct AIModelComparison: Equatable, Sendable {
     public let largestContextID: String?
     public let cheapestInputID: String?
 
-    public init(models: [AIModelCapability]) {
+    public init(models: [AIModelCapabilityProfile]) {
         largestContextID = models.max { $0.contextWindow < $1.contextWindow }?.id
         let priced = models.filter { $0.inputPricePerMillion != nil }
         cheapestInputID = priced.min { ($0.inputPricePerMillion ?? 0) < ($1.inputPricePerMillion ?? 0) }?.id
@@ -106,14 +106,14 @@ public struct AIModelComparison: Equatable, Sendable {
 
 /// Interactive comparison cards for choosing a model by capability.
 public struct AIModelCapabilitySheet: View {
-    private let models: [AIModelCapability]
+    private let models: [AIModelCapabilityProfile]
     private let selectedID: String?
-    private let onSelect: (AIModelCapability) -> Void
+    private let onSelect: (AIModelCapabilityProfile) -> Void
     private let onDismiss: (() -> Void)?
     @Environment(\.aiElementsTheme) private var theme
 
-    public init(models: [AIModelCapability], selectedID: String? = nil,
-                onSelect: @escaping (AIModelCapability) -> Void, onDismiss: (() -> Void)? = nil) {
+    public init(models: [AIModelCapabilityProfile], selectedID: String? = nil,
+                onSelect: @escaping (AIModelCapabilityProfile) -> Void, onDismiss: (() -> Void)? = nil) {
         self.models = models
         self.selectedID = selectedID
         self.onSelect = onSelect
@@ -143,7 +143,7 @@ public struct AIModelCapabilitySheet: View {
         .liquidGlassSurface(style: .regular, cornerRadius: theme.glassCornerRadius)
     }
 
-    private func card(_ model: AIModelCapability, comparison: AIModelComparison) -> some View {
+    private func card(_ model: AIModelCapabilityProfile, comparison: AIModelComparison) -> some View {
         let selected = model.id == selectedID
         return Button { onSelect(model) } label: {
             VStack(alignment: .leading, spacing: 8) {
@@ -200,13 +200,13 @@ public struct AIModelCapabilitySheet: View {
 private struct AIModelCapabilitySheetPreviewHost: View {
     @State private var selected: String? = "sonnet"
     private let models = [
-        AIModelCapability(id: "haiku", name: "Haiku", provider: "Anthropic", contextWindow: 200_000,
+        AIModelCapabilityProfile(id: "haiku", name: "Haiku", provider: "Anthropic", contextWindow: 200_000,
                           inputPricePerMillion: 1, outputPricePerMillion: 5,
                           inputModalities: [.text, .image]),
-        AIModelCapability(id: "sonnet", name: "Sonnet", provider: "Anthropic", contextWindow: 1_000_000,
+        AIModelCapabilityProfile(id: "sonnet", name: "Sonnet", provider: "Anthropic", contextWindow: 1_000_000,
                           inputPricePerMillion: 3, outputPricePerMillion: 15,
                           inputModalities: [.text, .image, .pdf], supportsReasoning: true),
-        AIModelCapability(id: "local", name: "On-device", provider: "Apple", contextWindow: 4_096,
+        AIModelCapabilityProfile(id: "local", name: "On-device", provider: "Apple", contextWindow: 4_096,
                           supportsTools: false),
     ]
 
