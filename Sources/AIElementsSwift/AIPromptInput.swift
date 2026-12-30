@@ -105,3 +105,24 @@ private struct AIPromptInputSurfaceModifier: ViewModifier {
         }
     }
 }
+
+#if DEBUG
+#Preview("Prompt input surfaces") {
+    VStack(spacing: 16) {
+        AIPromptInput(isFocused: true, surfaceStyle: .glass) {
+            Text("Ask anything about your codebase…")
+                .font(.body)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        AIPromptInput(isFocused: false, surfaceStyle: .floating) {
+            Text("Floating dock composer surface")
+                .font(.body)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+    .padding(24)
+    .frame(width: 420)
+}
+#endif
