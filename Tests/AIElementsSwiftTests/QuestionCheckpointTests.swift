@@ -130,6 +130,9 @@ struct AICheckpointFormattingTests {
         #expect(AICheckpointFormatting.relativeTimestamp(for: now.addingTimeInterval(-300), relativeTo: now) == "5m ago")
         #expect(AICheckpointFormatting.relativeTimestamp(for: now.addingTimeInterval(-7200), relativeTo: now) == "2h ago")
         #expect(AICheckpointFormatting.relativeTimestamp(for: now.addingTimeInterval(-86400 * 3), relativeTo: now) == "3d ago")
+        let older = AICheckpointFormatting.relativeTimestamp(for: now.addingTimeInterval(-86400 * 14), relativeTo: now)
+        #expect(!older.isEmpty)
+        #expect(!older.hasSuffix("ago"))
     }
 
     @Test("Message count labels handle nil, zero, singular, and plural")

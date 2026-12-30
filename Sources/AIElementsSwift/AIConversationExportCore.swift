@@ -158,6 +158,7 @@ public enum AIConversationExporter {
     /// Renders the conversation as Markdown.
     public static func markdown(_ messages: [AIConversationExportMessage], title: String? = nil) -> String {
         var lines: [String] = []
+        lines.reserveCapacity(messages.count * 5 + (title?.isEmpty == false ? 2 : 0))
         if let title, !title.isEmpty {
             lines.append("# \(title)")
             lines.append("")
@@ -222,28 +223,65 @@ public enum AIConversationExporter {
 
     /// Computes the summary statistics of a conversation.
     public static func stats(for messages: [AIConversationExportMessage]) -> AIConversationExportStats {
-        let characterCount = messages.reduce(0) { $0 + $1.text.count }
-        let wordCount = messages.reduce(0) { $0 + countWords(in: $1.text) }
-        let timestamps = messages.compactMap(\.timestamp)
+        var characterCount = 0
+        var wordCount = 0
+        var userMessageCount = 0
+        var assistantMessageCount = 0
+        var minTimestamp: Date?
+        var maxTimestamp: Date?
+
+        for message in messages {
+            characterCount += message.text.count
+            wordCount += countWords(in: message.text)
+            if message.role == .user {
+                userMessageCount += 1
+            } else if message.role == .assistant {
+                assistantMessageCount += 1
+            }
+            if let timestamp = message.timestamp {
+                if let currentMin = minTimestamp {
+                    if timestamp < currentMin { minTimestamp = timestamp }
+                } else {
+                    minTimestamp = timestamp
+                }
+                if let currentMax = maxTimestamp {
+                    if timestamp > currentMax { maxTimestamp = timestamp }
+                } else {
+                    maxTimestamp = timestamp
+                }
+            }
+        }
+
         let duration: TimeInterval?
-        if let first = timestamps.min(), let last = timestamps.max() {
+        if let first = minTimestamp, let last = maxTimestamp {
             duration = last.timeIntervalSince(first)
         } else {
             duration = nil
         }
+
         return AIConversationExportStats(
             messageCount: messages.count,
-            userMessageCount: messages.filter { $0.role == .user }.count,
-            assistantMessageCount: messages.filter { $0.role == .assistant }.count,
+            userMessageCount: userMessageCount,
+            assistantMessageCount: assistantMessageCount,
             characterCount: characterCount,
             wordCount: wordCount,
-            estimatedTokenCount: Int(ceil(Double(characterCount) / 4.0)),
+            estimatedTokenCount: (characterCount + 3) / 4,
             duration: duration
         )
     }
 
     private static func countWords(in text: String) -> Int {
-        text.split(whereSeparator: { $0.isWhitespace }).count
+        var count = 0
+        var inWord = false
+        for character in text {
+            if character.isWhitespace {
+                inWord = false
+            } else if !inWord {
+                count += 1
+                inWord = true
+            }
+        }
+        return count
     }
 
     private static func statsPayload(_ stats: AIConversationExportStats) -> [String: Any] {
@@ -261,18 +299,59 @@ public enum AIConversationExporter {
         return payload
     }
 
+    private static func utcComponents(_ date: Date) -> (year: Int, month: Int, day: Int, hour: Int, minute: Int, second: Int) {
+        let raw = floor(date.timeIntervalSince1970)
+        // Clamp to ISO-8601 4-digit UTC range (0001-01-01T00:00:00Z ... 9999-12-31T23:59:59Z).
+        let epochSeconds: Int64
+        if raw.isFinite {
+            epochSeconds = Int64(min(max(raw, -62_135_596_800), 253_402_300_799))
+        } else {
+            epochSeconds = 0
+        }
+        let secondsPerDay: Int64 = 86_400
+        var days = epochSeconds / secondsPerDay
+        var rem = epochSeconds % secondsPerDay
+        if rem < 0 {
+            rem += secondsPerDay
+            days -= 1
+        }
+        let hour = Int(rem / 3_600)
+        let minute = Int((rem % 3_600) / 60)
+        let second = Int(rem % 60)
+
+        // Howard Hinnant's civil-from-days algorithm (proleptic Gregorian, UTC).
+        let z = days + 719_468
+        let era = (z >= 0 ? z : z - 146_096) / 146_097
+        let doe = UInt64(z - era * 146_097)
+        let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365
+        let y = Int64(yoe) + era * 400
+        let doy = doe - (365 * yoe + yoe / 4 - yoe / 100)
+        let mp = (5 * doy + 2) / 153
+        let day = Int(doy - (153 * mp + 2) / 5 + 1)
+        let month = Int(mp < 10 ? mp + 3 : mp - 9)
+        let year = Int(y + (month <= 2 ? 1 : 0))
+        return (year, month, day, hour, minute, second)
+    }
+
+    private static func twoDigits(_ value: Int) -> String {
+        value < 10 ? "0\(value)" : "\(value)"
+    }
+
+    private static func fourDigits(_ value: Int) -> String {
+        let clamped = max(0, value)
+        if clamped < 10 { return "000\(clamped)" }
+        if clamped < 100 { return "00\(clamped)" }
+        if clamped < 1_000 { return "0\(clamped)" }
+        return "\(clamped)"
+    }
+
     private static func iso8601(_ date: Date) -> String {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime]
-        formatter.timeZone = TimeZone(secondsFromGMT: 0)
-        return formatter.string(from: date)
+        let c = utcComponents(date)
+        return "\(fourDigits(c.year))-\(twoDigits(c.month))-\(twoDigits(c.day))T\(twoDigits(c.hour)):\(twoDigits(c.minute)):\(twoDigits(c.second))Z"
     }
 
     private static func clock(_ date: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.timeZone = TimeZone(secondsFromGMT: 0)
-        formatter.dateFormat = "HH:mm:ss"
-        return formatter.string(from: date)
+        let c = utcComponents(date)
+        return "\(twoDigits(c.hour)):\(twoDigits(c.minute)):\(twoDigits(c.second))"
     }
 }
