@@ -102,7 +102,6 @@ public struct AICommandMenu: View {
                 .textFieldStyle(.plain)
                 .font(.callout)
                 .autocorrectionDisabled()
-                .textInputAutocapitalization(.never)
                 .onSubmit { selectHighlighted() }
             if !query.isEmpty {
                 Button {
