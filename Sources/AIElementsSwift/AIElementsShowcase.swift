@@ -61,7 +61,7 @@ import SwiftUI
                 title: "Greeting.swift"
             )
             AICodeBlock(
-                "{\"name\": \"swift-ai-elements\", \"stars\": 42, \"private\": true}",
+                "{\"name\": \"ai-elements-swift\", \"stars\": 42, \"private\": true}",
                 language: .json,
                 title: "package.json"
             )
@@ -140,7 +140,7 @@ import SwiftUI
                     status: .completed,
                     summary: "Read package manifest and branch",
                     duration: 0.42,
-                    input: "owner: andrew-bierman\nrepo: swift-ai-elements",
+                    input: "owner: andrew-bierman\nrepo: ai-elements-swift",
                     output: "branch: main\nswift: 6.2",
                     initiallyExpanded: true
                 )
@@ -316,6 +316,122 @@ private struct ConversationShowcase: View {
     }
     .padding(24)
     .frame(width: 520)
+}
+#endif
+
+#if DEBUG
+private struct CommandMenuShowcase: View {
+    @State private var lastSelection = "None"
+
+    private let categories: [AICommandMenuCategory] = [
+        AICommandMenuCategory(id: "writing", title: "Writing", symbol: .squarePen),
+        AICommandMenuCategory(id: "analysis", title: "Analysis", symbol: .slidersHorizontal)
+    ]
+
+    private let commands: [AICommandMenuItem] = [
+        AICommandMenuItem(id: "summarize", title: "Summarize", detail: "Condense the conversation",
+                           categoryID: "writing", shortcut: "⌘S", symbol: .fileText),
+        AICommandMenuItem(id: "rewrite", title: "Rewrite", detail: "Improve the last reply",
+                           categoryID: "writing", shortcut: "⌘R", symbol: .squarePen),
+        AICommandMenuItem(id: "translate", title: "Translate", detail: "Translate to another language",
+                           categoryID: "writing", symbol: .globe),
+        AICommandMenuItem(id: "analyze", title: "Analyze", detail: "Break the request into steps",
+                           categoryID: "analysis", shortcut: "⌘A", symbol: .slidersHorizontal),
+        AICommandMenuItem(id: "plan", title: "Plan", detail: "Draft a multi-step plan",
+                           categoryID: "analysis", symbol: .check),
+        AICommandMenuItem(id: "research", title: "Research", detail: "Search the sources",
+                           categoryID: "analysis", isEnabled: false)
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            AICommandMenu(
+                kind: .slash,
+                categories: categories,
+                items: commands
+            ) { item in
+                lastSelection = item.insertionText(for: .slash)
+            }
+
+            AICommandMenuPopover(
+                kind: .mention,
+                categories: [AICommandMenuCategory(id: "people", title: "People", symbol: .atSign)],
+                items: [
+                    AICommandMenuItem(id: "ada", title: "Ada Lovelace", detail: "Engineering",
+                                       categoryID: "people", symbol: .atSign),
+                    AICommandMenuItem(id: "grace", title: "Grace Hopper", detail: "Compilers",
+                                       categoryID: "people", symbol: .atSign)
+                ],
+                onSelect: { item in
+                    lastSelection = item.insertionText(for: .mention)
+                }
+            ) {
+                Label("Mention someone", systemImage: "at")
+            }
+
+            Text("Last selection: \(lastSelection)")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+        .padding(24)
+        .frame(width: 420)
+    }
+}
+
+#Preview("Command menu") {
+    CommandMenuShowcase()
+}
+#endif
+
+#if DEBUG
+private struct ConversationExportShowcase: View {
+    @State private var isPresented = false
+
+    private let messages: [AIConversationExportMessage] = [
+        AIConversationExportMessage(
+            id: "1",
+            role: .user,
+            text: "Summarise the launch plan for the team.",
+            timestamp: Date(timeIntervalSince1970: 1_767_225_600)
+        ),
+        AIConversationExportMessage(
+            id: "2",
+            role: .assistant,
+            text: "The team agreed to launch on Friday after the final review.",
+            timestamp: Date(timeIntervalSince1970: 1_767_225_660),
+            title: "Summary"
+        ),
+        AIConversationExportMessage(
+            id: "3",
+            role: .system,
+            text: "Sources: 2 passages, 1 document."
+        )
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Button {
+                isPresented = true
+            } label: {
+                Label("Export conversation", systemImage: "square.and.arrow.up")
+            }
+            .buttonStyle(.bordered)
+
+            AIConversationExportSheet(messages: messages, title: "Launch plan")
+                .frame(height: 420)
+        }
+        .padding(24)
+        .frame(width: 620)
+        .sheet(isPresented: $isPresented) {
+            AIConversationExportSheet(messages: messages, title: "Launch plan") {
+                isPresented = false
+            }
+        }
+    }
+}
+
+#Preview("Conversation export sheet") {
+    ConversationExportShowcase()
 }
 #endif
 

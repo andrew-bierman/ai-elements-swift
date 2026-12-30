@@ -30,10 +30,19 @@ public struct AIAttachment: View {
             .accessibilityHint("Removes this attachment")
             .accessibilityAddTraits(.isButton)
         }
-        .padding(.leading, 9)
-        .padding(.trailing, 5)
-        .padding(.vertical, 4)
-        .background(theme.surface, in: RoundedRectangle(cornerRadius: 7))
-        .overlay(RoundedRectangle(cornerRadius: 7).stroke(theme.border, lineWidth: 1))
+        .padding(.leading, 10)
+        .padding(.trailing, 4)
+        .liquidGlassSurface(style: .interactive, cornerRadius: 10)
+        .overlay(RoundedRectangle(cornerRadius: 10).stroke(theme.border, lineWidth: 1))
     }
 }
+
+#if DEBUG
+#Preview("Attachment chips") {
+    HStack(spacing: 8) {
+        AIAttachment(title: "DesignSystem.swift") {}
+        AIAttachment(title: "architecture-notes.md") {}
+    }
+    .padding(24)
+}
+#endif

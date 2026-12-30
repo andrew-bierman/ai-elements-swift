@@ -109,3 +109,29 @@ public struct AILiquidGlassContainer<Content: View>: View {
         #endif
     }
 }
+
+#if DEBUG
+#Preview("Liquid Glass surfaces") {
+    AILiquidGlassContainer(spacing: 12) {
+        VStack(spacing: 12) {
+            Text("Regular glass surface")
+                .font(.footnote.weight(.medium))
+                .padding(14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .liquidGlassSurface(style: .regular)
+            Text("Clear glass surface")
+                .font(.footnote.weight(.medium))
+                .padding(14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .liquidGlassSurface(style: .clear)
+            Text("Interactive glass surface")
+                .font(.footnote.weight(.medium))
+                .padding(14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .liquidGlassSurface(style: .interactive)
+        }
+    }
+    .padding(24)
+    .frame(width: 360)
+}
+#endif

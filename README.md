@@ -17,7 +17,7 @@ Add the repository in Xcode under **File → Add Package Dependencies**, or use 
 
 ```swift
 .package(
-    url: "https://github.com/andrew-bierman/swift-ai-elements.git",
+    url: "https://github.com/andrew-bierman/ai-elements-swift.git",
     branch: "main"
 )
 ```
@@ -25,7 +25,7 @@ Add the repository in Xcode under **File → Add Package Dependencies**, or use 
 Add the product to your target:
 
 ```swift
-.product(name: "AIElementsSwift", package: "swift-ai-elements")
+.product(name: "AIElementsSwift", package: "ai-elements-swift")
 ```
 
 This README documents the current `main` branch, including the SF Symbols / Liquid Glass foundation, the 5-lane component expansion (Lanes A–E), and the flagship component upgrades.
@@ -90,6 +90,8 @@ All 44 public SwiftUI view types and their pure supporting state/formatting modu
 | Conversation & messages | `AIConversation`, `AIConversationScrollButton` (`AIConversationScrollState`), `AIMessage`, `AIMessageActionBar` (`AIMessageMetadata`, `AIMessageFeedback`), `AIMessageToolbar` (`AIMessageToolbarAction`, `AIMessageToolbarVisibility`), `AIFeedbackControl` (`AIFeedbackSelection`, `AIFeedbackReason`), `AIBranch` (`AIBranchSummary`), `AICheckpoint` (`AICheckpointMetadata`, `AICheckpointFormatting`) | Auto-scrolling message list with pause detection, unread counter, and floating jump-to-bottom pill; role-aware messages with Liquid Glass surface styles and metadata headers; hover/focus action toolbars, thumbs + reason feedback controls, branch pagination, and conversation checkpoint markers |
 | Responses & streaming | `AIResponse`, `AIStreamingText` (`AIStreamingTextState`, `AIStreamingCursorStyle`, `AIStreamingMetrics`), `AIStreamingMarkdown` (`AIStreamingBlock`, `AIStreamingBlockKind`), `AIStreamingIndicator` (`AIStreamingPhase`, `AIStreamingElapsed`), `AIMarkdownBlock` | Native Markdown renderer and zero-dependency streaming-safe parser with live `AICodeBlock` fences, inline syntax stabilization (unclosed emphasis, backticks, and partial links), pulsing cursor, elapsed phase indicator, and optional host-supplied streaming metrics |
 | Composer & input | `AIPromptComposer` (`AIPromptSubmissionState`, `AIPromptPrimaryAction`, `AIPromptBudget`, `AIPromptAttachmentItem`, `AIPromptSubmissionPolicy`), `AIPromptInput` (`AIPromptSurfaceStyle`), `AIAttachment`, `AISuggestions` (`AISuggestion`, `AISuggestionsLayout`), `AIQuestion` (`AIQuestionOption`, `AIQuestionSelectionPolicy`, `AIQuestionResponse`) | Flagship Liquid Glass composer with submission lifecycle, character budget, attachment strip, and leading/trailing tool slots; composable header/editor/footer input container; removable context chips; horizontal or wrapping suggestion chips; single/multi-select structured question prompts |
+| Command menu | `AICommandMenu` (`AICommandMenuKind`, `AICommandMenuCategory`, `AICommandMenuItem`, `AICommandMenuMatch`, `AICommandMenuMatcher`, `AICommandMenuSelection`), `AICommandMenuPopover` | Liquid Glass popover picker for slash commands and `@` mentions with deterministic fuzzy filtering and ranking, category sections, matched-character highlighting, keyboard and VoiceOver navigation, and 44 pt hit targets |
+| Export | `AIConversationExportSheet` (`AIConversationExportMessage`, `AIConversationExportRole`, `AIConversationExportFormat`, `AIConversationExportStats`, `AIConversationExporter`) | Export sheet with Markdown, JSON, and plain-transcript formats, a live preview, clipboard copy, sharing, and summary statistics |
 | Model & context controls | `AIModelPicker`, `AIModelPickerCatalog` (`AIModelOption`, `AIModelCapability`, `AIModelProviderGroup`, `AIModelCatalog`), `AIModelSelector` (`AIModelChoice`), `AIThinkingSlider` (`AIThinkingChoice`), `AIContextMeter` (`AIContextBreakdown`, `AIContextLevel`, `AIContextCategory`) | Searchable, provider-grouped model picker with capability badges and disabled-reason explanations; compact model selector menu; discrete supported thinking-level slider; circular context-window ring and category token breakdown |
 | Reasoning & planning | `AIReasoning` (`AIReasoningState`, `AIReasoningStep`, `AIReasoningStepStatus`, `AIReasoningSurfaceStyle`, `AIReasoningExpansionPolicy`, `AIReasoningFormatter`), `AIShimmer`, `AIPlan` (`AIPlanStep`, `AIPlanStepStatus`), `AIWorkflowStep` (`AIWorkflowStepStatus`) | Expandable provider reasoning summaries with uncontrolled or `Binding<Bool>` expansion, structured steps, optional host duration/token count, copy action, and Liquid Glass surfaces; Reduce-Motion-aware shimmer; multi-step plans and stackable workflow step cards with connectors |
 | Tools, approvals & queues | `AIToolCall`, `AIToolCallGroup` (`AIToolCallItem`, `AIToolCallStatus`, `AIToolCallCategory`, `AIToolCallArgument`, `AIToolCallFormatter`), `AIToolCallTimeline` (`AIToolCallStep`, `AIToolCallTimelineFormat`), `AITool` (`AIToolState`), `AIActivityRow` (`AIActivityState`), `AIConfirmation` (`AIApprovalState`, `AIApprovalAction`, `AIConfirmationRiskLevel`), `AIQueue` (`AIQueueItem`, `AIQueueStatus`, `AIQueueActions`) | Flagship structured tool cards and collapsible turn groups with semantic category icons, JSON pretty-printing, sensitive-argument masking, output truncation, and retry/cancel hooks; multi-step tool timelines; foundational tool cards and activity rows; explicit risk-labeled consent cards; reorderable pending-task queues |
@@ -105,7 +107,7 @@ All 44 public SwiftUI view types and their pure supporting state/formatting modu
 
 ## Streaming Markdown evaluation
 
-As part of the roadmap ([Issue #1](https://github.com/andrew-bierman/swift-ai-elements/issues/1)), we evaluated `microsoft/SwiftStreamingMarkdown` (MIT) and `gonzalezreal/textual` (MIT) against our built-in `AIStreamingMarkdown` engine.
+As part of the roadmap ([Issue #1](https://github.com/andrew-bierman/ai-elements-swift/issues/1)), we evaluated `microsoft/SwiftStreamingMarkdown` (MIT) and `gonzalezreal/textual` (MIT) against our built-in `AIStreamingMarkdown` engine.
 
 **Recommendation:** keep `AIElementsSwift` zero-dependency with `AIStreamingText` / `AIStreamingMarkdown` as the default renderer. Host apps that need LaTeX math, full CommonMark/GFM AST rendering, or cross-block rich text selection can compose `StreamedMarkdownView` or `Textual.StructuredText` directly inside `AIMessage` without adding external dependencies or raising the package's iOS 17 / macOS 14.2 platform floor. Read the full comparison in [docs/streaming-markdown-evaluation.md](docs/streaming-markdown-evaluation.md).
 
@@ -202,6 +204,6 @@ Swift adaptations are licensed under [Apache-2.0](LICENSE). See [NOTICE](NOTICE)
 
 - **Vercel AI Elements** supplies the original component patterns and interaction reference. Copyright 2023 Vercel, Inc.; [Apache-2.0 license](Licenses/AI-Elements-LICENSE).
 - **Lucide Icons and Contributors** supply the reference icon artwork under ISC, including Feather-derived artwork under MIT, copyright Cole Bemis. See the complete [Lucide/Feather notices](Licenses/Lucide-LICENSE). The rendered icons are SF Symbols; Lucide is retained for the coverage audit and attribution.
-- **Muesli-HQ** originated this library as `Muesli-HQ/ai-elements-swift`; this fork is maintained by [andrew-bierman](https://github.com/andrew-bierman) as `andrew-bierman/swift-ai-elements`.
+- **Muesli-HQ** originated this library as `Muesli-HQ/ai-elements-swift`; this fork is maintained by [andrew-bierman](https://github.com/andrew-bierman) as `andrew-bierman/ai-elements-swift`.
 
 Notices are also bundled in the package resources. This project is a SwiftUI adaptation with broad upstream behavior coverage, not an official Vercel release or an API-compatible replacement for the TypeScript library.
