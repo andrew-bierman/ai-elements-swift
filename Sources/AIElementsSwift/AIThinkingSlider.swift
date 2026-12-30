@@ -88,3 +88,21 @@ enum AIThinkingScale {
         return choice.disabledReason == nil ? choice : nil
     }
 }
+
+#if DEBUG
+#Preview("Thinking slider") {
+    AIThinkingSlider(
+        choices: [
+            AIThinkingChoice(id: "low", title: "Low"),
+            AIThinkingChoice(id: "medium", title: "Medium"),
+            AIThinkingChoice(id: "high", title: "High")
+        ],
+        selectedID: "medium",
+        onSelect: { _ in }
+    )
+    .padding(20)
+    .liquidGlassSurface()
+    .padding(24)
+    .frame(width: 340)
+}
+#endif
