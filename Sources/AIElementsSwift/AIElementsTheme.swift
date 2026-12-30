@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Shared visual tokens. Colors resolve in the current light/dark appearance.
 /// The host app retains control over typography and surrounding page layout.
-public struct AIElementsTheme {
+public struct AIElementsTheme: Equatable, Sendable {
     public var surface: Color
     public var border: Color
     public var accent: Color

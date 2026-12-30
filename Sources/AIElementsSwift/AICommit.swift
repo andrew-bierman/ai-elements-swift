@@ -173,7 +173,7 @@ public struct AICommit: View {
                     Text(commitBody)
                         .font(.footnote)
                         .foregroundStyle(theme.muted)
-                        .textSelection(.enabled)
+                        .aiTextSelectionEnabled()
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if !files.isEmpty {
@@ -207,7 +207,7 @@ public struct AICommit: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(subject)
                     .font(.subheadline.weight(.semibold))
-                    .textSelection(.enabled)
+                    .aiTextSelectionEnabled()
                     .fixedSize(horizontal: false, vertical: true)
 
                 HStack(spacing: 6) {

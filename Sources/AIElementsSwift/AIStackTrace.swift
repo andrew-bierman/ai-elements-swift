@@ -1037,7 +1037,7 @@ public struct AIStackTrace: View {
                         .font(.system(.footnote, design: .monospaced).weight(frame.origin.isDimmed ? .regular : .semibold))
                         .foregroundStyle(frame.origin.isDimmed ? theme.muted : Color.primary)
                         .lineLimit(2)
-                        .textSelection(.enabled)
+                        .aiTextSelectionEnabled()
 
                     if let module = frame.module, !module.isEmpty {
                         Text(module)

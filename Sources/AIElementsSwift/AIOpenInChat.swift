@@ -171,7 +171,7 @@ public struct AIOpenInChat: View {
             .sensoryFeedback(.success, trigger: copyTrigger)
             .accessibilityLabel(label ?? "Open in external chat")
             .accessibilityHint("Choose an AI chat destination")
-            .popover(isPresented: $isPresented) {
+            .aiPopover(isPresented: $isPresented) {
                 popoverContent
             }
             .onDisappear { resetTask?.cancel() }

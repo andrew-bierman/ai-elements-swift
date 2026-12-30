@@ -213,7 +213,7 @@ public struct AIToolCallTimeline: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.caption.weight(.semibold)).foregroundStyle(theme.muted)
                 Text(verbatim: text).font(.footnote.monospaced())
-                    .textSelection(.enabled)
+                    .aiTextSelectionEnabled()
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

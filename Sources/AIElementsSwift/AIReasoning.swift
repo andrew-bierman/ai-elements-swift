@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// Execution phase of a provider-visible reasoning summary rendered by `AIReasoning`.
 public enum AIReasoningState: Equatable, Sendable {
     case waiting, streaming, completed
 
@@ -145,7 +146,7 @@ public struct AIReasoning: View {
                     AIResponse(summary, inlineContent: Self.summaryInlineContent)
                         .font(.footnote)
                         .foregroundStyle(theme.muted)
-                        .textSelection(.enabled)
+                        .aiTextSelectionEnabled()
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }

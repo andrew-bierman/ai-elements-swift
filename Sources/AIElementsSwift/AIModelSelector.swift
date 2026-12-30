@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// A single host-authorized model option rendered in `AIModelSelector`.
 public struct AIModelChoice: Identifiable, Equatable, Sendable {
     public let id: String
     public let title: String
@@ -50,7 +51,7 @@ public struct AIModelSelector: View {
                     .buttonStyle(.plain)
                     .sensoryFeedback(.selection, trigger: selectedID)
                     .disabled(choice.disabledReason != nil)
-                    .help(choice.disabledReason ?? choice.title)
+                    .aiTooltip(choice.disabledReason ?? choice.title)
                     .accessibilityHint(choice.disabledReason ?? "Select \(choice.title)")
                     .accessibilityAddTraits(choice.id == selectedID ? [.isSelected, .isButton] : [.isButton])
                 }

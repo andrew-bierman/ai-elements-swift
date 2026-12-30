@@ -538,7 +538,7 @@ public struct AIJSONInspector: View {
                 .foregroundStyle(theme.muted)
                 .accessibilityHidden(true)
             TextField("Filter keys, paths, or values…", text: $searchQuery)
-                .textFieldStyle(.plain)
+                .aiPlainTextFieldStyle()
                 .font(.footnote)
             if !searchQuery.isEmpty {
                 Button {
@@ -571,7 +571,7 @@ public struct AIJSONInspector: View {
                     .font(.caption.monospaced())
                     .foregroundStyle(theme.muted)
                     .lineLimit(6)
-                    .textSelection(.enabled)
+                    .aiTextSelectionEnabled()
             }
             .padding(padding)
         } else if rows.isEmpty {

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Colours used to highlight code tokens. Hosts can override them to match
 /// their own editor palette without changing the tokenizer.
-public struct AICodePalette: Equatable {
+public struct AICodePalette: Equatable, Sendable {
     public var keyword: Color
     public var string: Color
     public var comment: Color
@@ -207,7 +207,7 @@ public struct AICodeBlock: View {
             }
             highlighted(tokens)
                 .font(.footnote.monospaced())
-                .textSelection(.enabled)
+                .aiTextSelectionEnabled()
                 .fixedSize(horizontal: !isWrapped, vertical: true)
                 .frame(maxWidth: isWrapped ? CGFloat.infinity : nil, alignment: .leading)
         }

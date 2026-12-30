@@ -732,7 +732,7 @@ public struct AIEnvironmentVariables: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help(areAllSecretsRevealed ? "Hide all secrets" : "Reveal all secrets")
+                .aiTooltip(areAllSecretsRevealed ? "Hide all secrets" : "Reveal all secrets")
                 .accessibilityLabel(areAllSecretsRevealed ? "Hide all secrets" : "Reveal all secrets")
                 .accessibilityValue(areAllSecretsRevealed ? "Revealed" : "Masked")
                 .accessibilityHint("Toggles visibility for all secret environment variables")
@@ -774,7 +774,7 @@ public struct AIEnvironmentVariables: View {
                 exportChipLabel(isCopied: isExportCopied)
             }
             .buttonStyle(.plain)
-            .help("Copy .env block")
+            .aiTooltip("Copy .env block")
             .accessibilityLabel("Export .env options")
             .accessibilityHint("Choose redacted or raw .env clipboard export")
         } else {
@@ -787,7 +787,7 @@ public struct AIEnvironmentVariables: View {
                 exportChipLabel(isCopied: isExportCopied)
             }
             .buttonStyle(.plain)
-            .help("Copy .env block")
+            .aiTooltip("Copy .env block")
             .accessibilityLabel(isExportCopied ? "Copied .env block" : "Copy .env block")
         }
     }
@@ -813,7 +813,7 @@ public struct AIEnvironmentVariables: View {
 
             TextField("Filter variables…", text: $searchQuery)
                 .font(.footnote)
-                .textFieldStyle(.plain)
+                .aiPlainTextFieldStyle()
                 .autocorrectionDisabled()
                 .accessibilityLabel("Filter environment variables")
 
@@ -984,7 +984,7 @@ public struct AIEnvironmentVariables: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .help(isRevealed ? "Hide value" : "Reveal value")
+                    .aiTooltip(isRevealed ? "Hide value" : "Reveal value")
                     .accessibilityLabel(isRevealed ? "Hide \(variable.key)" : "Reveal \(variable.key)")
                     .accessibilityValue(isRevealed ? "Revealed" : "Masked")
                 }
@@ -1001,7 +1001,7 @@ public struct AIEnvironmentVariables: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help(isCopied ? "Copied" : "Copy value")
+                .aiTooltip(isCopied ? "Copied" : "Copy value")
                 .accessibilityLabel(isCopied ? "Copied \(variable.key)" : "Copy value for \(variable.key)")
             }
         }
@@ -1020,7 +1020,7 @@ public struct AIEnvironmentVariables: View {
             Text(verbatim: display)
                 .font(.footnote.monospaced())
                 .foregroundStyle(.secondary)
-                .textSelection(.enabled)
+                .aiTextSelectionEnabled()
                 .lineLimit(2)
                 .truncationMode(.tail)
         } else {

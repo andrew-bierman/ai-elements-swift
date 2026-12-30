@@ -1,0 +1,208 @@
+import SwiftUI
+
+/// Compile-time capability flags describing which interactive SwiftUI and system
+/// affordances are natively available on the current Apple target platform.
+public enum AIPlatformCapabilities: Sendable {
+    /// Whether `AIPasteboard.copy(_:)` can write to a system clipboard on this platform.
+    public static var supportsPasteboard: Bool { AIPasteboard.isSupported }
+
+    /// Whether `.textSelection(.enabled)` is available on this platform.
+    public static var supportsTextSelection: Bool {
+        #if os(tvOS) || os(watchOS)
+        false
+        #else
+        true
+        #endif
+    }
+
+    /// Whether `.popover(...)` is available natively (tvOS and watchOS fall back to sheets).
+    public static var supportsPopover: Bool {
+        #if os(tvOS) || os(watchOS)
+        false
+        #else
+        true
+        #endif
+    }
+
+    /// Whether `.help(_:)` tooltips are supported on this platform.
+    public static var supportsTooltip: Bool {
+        #if os(tvOS) || os(watchOS)
+        false
+        #else
+        true
+        #endif
+    }
+
+    /// Whether pointer `.onHover` interactions are supported on this platform.
+    public static var supportsHover: Bool {
+        #if os(tvOS) || os(watchOS)
+        false
+        #else
+        true
+        #endif
+    }
+
+    /// Whether `ShareLink` is available on this platform.
+    public static var supportsShareLink: Bool {
+        #if os(tvOS)
+        false
+        #else
+        true
+        #endif
+    }
+
+    /// Whether SwiftUI 26 `.glassEffect` / `GlassEffectContainer` is compiled into this target.
+    /// visionOS uses `.glassBackgroundEffect` / material fallbacks instead of `.glassEffect`.
+    public static var supportsNativeLiquidGlass: Bool {
+        #if compiler(>=6.2) && !os(visionOS)
+        if #available(iOS 26.0, macOS 26.0, tvOS 26.0, watchOS 26.0, *) {
+            return true
+        }
+        return false
+        #else
+        return false
+        #endif
+    }
+}
+
+extension View {
+    /// Enables text selection on macOS, iOS, iPadOS, and visionOS; no-op on tvOS and watchOS.
+    @ViewBuilder
+    func aiTextSelectionEnabled() -> some View {
+        #if !os(tvOS) && !os(watchOS)
+        textSelection(.enabled)
+        #else
+        self
+        #endif
+    }
+
+    /// Attaches a tooltip on macOS, iOS, iPadOS, and visionOS; no-op on tvOS and watchOS.
+    @ViewBuilder
+    func aiTooltip(_ text: String) -> some View {
+        #if !os(tvOS) && !os(watchOS)
+        help(text)
+        #else
+        self
+        #endif
+    }
+
+    /// Applies `.textFieldStyle(.plain)` where supported; falls back to the platform default on tvOS and watchOS.
+    @ViewBuilder
+    func aiPlainTextFieldStyle() -> some View {
+        #if !os(tvOS) && !os(watchOS)
+        textFieldStyle(.plain)
+        #else
+        self
+        #endif
+    }
+
+    /// Applies `.controlSize(.small)` on macOS, iOS, watchOS, and visionOS; no-op on tvOS.
+    @ViewBuilder
+    func aiSmallControlSize() -> some View {
+        #if !os(tvOS)
+        controlSize(.small)
+        #else
+        self
+        #endif
+    }
+
+    /// Attaches pointer hover tracking on macOS, iOS, iPadOS, and visionOS; no-op on tvOS and watchOS.
+    @ViewBuilder
+    func aiOnHover(_ action: @escaping (Bool) -> Void) -> some View {
+        #if !os(tvOS) && !os(watchOS)
+        onHover(perform: action)
+        #else
+        self
+        #endif
+    }
+
+    /// Applies `.menuStyle(.borderlessButton)` on macOS, iOS, and visionOS; falls back on tvOS and watchOS.
+    @ViewBuilder
+    func aiBorderlessMenuStyle() -> some View {
+        #if !os(tvOS) && !os(watchOS)
+        menuStyle(.borderlessButton)
+        #else
+        self
+        #endif
+    }
+
+    /// Applies `.menuStyle(.button)` and optional `.menuIndicator(.hidden)` on platforms that support menu styles.
+    @ViewBuilder
+    func aiButtonMenuStyle(hidesIndicator: Bool = false) -> some View {
+        #if !os(watchOS)
+        if hidesIndicator {
+            menuStyle(.button)
+                .menuIndicator(.hidden)
+        } else {
+            menuStyle(.button)
+        }
+        #else
+        self
+        #endif
+    }
+
+    /// Presents a popover on macOS, iOS, iPadOS, and visionOS, degrading cleanly to a sheet on tvOS and watchOS.
+    @ViewBuilder
+    func aiPopover<Content: View>(
+        isPresented: Binding<Bool>,
+        @ViewBuilder content: @escaping () -> Content
+    ) -> some View {
+        #if !os(tvOS) && !os(watchOS)
+        popover(isPresented: isPresented, content: content)
+        #else
+        sheet(isPresented: isPresented, content: content)
+        #endif
+    }
+
+    /// Presents an edge-anchored popover where supported, degrading cleanly to a sheet on tvOS and watchOS.
+    @ViewBuilder
+    func aiPopover<Content: View>(
+        isPresented: Binding<Bool>,
+        arrowEdge: Edge,
+        @ViewBuilder content: @escaping () -> Content
+    ) -> some View {
+        #if !os(tvOS) && !os(watchOS)
+        popover(isPresented: isPresented, arrowEdge: arrowEdge, content: content)
+        #else
+        sheet(isPresented: isPresented, content: content)
+        #endif
+    }
+
+    /// Presents a bounds-anchored popover where supported, degrading cleanly to a sheet on tvOS and watchOS.
+    @ViewBuilder
+    func aiRectBoundsPopover<Content: View>(
+        isPresented: Binding<Bool>,
+        @ViewBuilder content: @escaping () -> Content
+    ) -> some View {
+        #if !os(tvOS) && !os(watchOS)
+        popover(isPresented: isPresented, attachmentAnchor: .rect(.bounds), content: content)
+        #else
+        sheet(isPresented: isPresented, content: content)
+        #endif
+    }
+
+    /// Attaches arrow-key and escape navigation on platforms that support `.onKeyPress` (all except watchOS).
+    @ViewBuilder
+    func aiNavigationKeyHandlers(
+        onDown: @escaping () -> Void,
+        onUp: @escaping () -> Void,
+        onEscape: @escaping () -> Void
+    ) -> some View {
+        #if !os(watchOS)
+        onKeyPress(.downArrow) {
+            onDown()
+            return .handled
+        }
+        .onKeyPress(.upArrow) {
+            onUp()
+            return .handled
+        }
+        .onKeyPress(.escape) {
+            onEscape()
+            return .handled
+        }
+        #else
+        self
+        #endif
+    }
+}

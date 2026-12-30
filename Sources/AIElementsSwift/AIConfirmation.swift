@@ -233,7 +233,7 @@ public struct AIConfirmation: View {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(parameter.name).font(.footnote).foregroundStyle(theme.muted)
                     Text(parameter.displayValue).font(.footnote.monospaced())
-                        .textSelection(.enabled)
+                        .aiTextSelectionEnabled()
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                 }
@@ -263,7 +263,7 @@ public struct AIConfirmation: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Edit input").font(.caption.weight(.semibold)).foregroundStyle(theme.muted)
             TextField("Input", text: $editedInput, axis: .vertical)
-                .textFieldStyle(.plain)
+                .aiPlainTextFieldStyle()
                 .font(.footnote.monospaced())
                 .padding(8)
                 .background(theme.surface, in: RoundedRectangle(cornerRadius: 8))

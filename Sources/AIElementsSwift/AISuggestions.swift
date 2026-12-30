@@ -112,7 +112,7 @@ public struct AISuggestions: View {
         .accessibilityLabel(suggestion.title)
         .accessibilityHint("Use this suggestion")
         .accessibilityAddTraits(.isButton)
-        .help(suggestion.title)
+        .aiTooltip(suggestion.title)
     }
 }
 

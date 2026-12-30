@@ -223,7 +223,7 @@ public struct AIContextMeter: View {
         .buttonStyle(.plain)
         .sensoryFeedback(.selection, trigger: isPresented)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: isPresented)
-        .popover(isPresented: $isPresented, attachmentAnchor: .rect(.bounds)) {
+        .aiRectBoundsPopover(isPresented: $isPresented) {
             breakdownPopover
         }
         .accessibilityLabel("Context usage")

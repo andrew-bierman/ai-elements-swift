@@ -483,7 +483,7 @@ public struct AISandboxOutput: View {
                     Text(verbatim: displayText)
                         .font(.footnote.monospaced())
                         .foregroundStyle(isError ? .red : .primary)
-                        .textSelection(.enabled)
+                        .aiTextSelectionEnabled()
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(10)
                 }
