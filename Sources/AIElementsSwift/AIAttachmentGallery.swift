@@ -177,6 +177,8 @@ public struct AIAttachmentGallery: View {
     @State private var layout: AIAttachmentGalleryLayout
     @State private var actionTrigger = 0
 
+    private let summaryText: String
+
     @Environment(\.aiElementsTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 18
@@ -192,14 +194,11 @@ public struct AIAttachmentGallery: View {
         self.allowsLayoutToggle = allowsLayoutToggle
         self.onInspect = onInspect
         self.onRemove = onRemove
-        _layout = State(initialValue: layout)
-    }
-
-    private var summaryText: String {
-        AIAttachmentFormatting.summaryLabel(
+        self.summaryText = AIAttachmentFormatting.summaryLabel(
             count: items.count,
             totalBytes: AIAttachmentFormatting.totalBytes(items)
         )
+        _layout = State(initialValue: layout)
     }
 
     public var body: some View {

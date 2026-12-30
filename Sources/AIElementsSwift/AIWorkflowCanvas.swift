@@ -262,6 +262,8 @@ public struct AIWorkflowCanvas: View {
     private let edges: [AIWorkflowEdge]
     private let selectedNodeID: String?
     private let onSelectNode: ((AIWorkflowNode) -> Void)?
+    private let layoutResult: AIWorkflowLayoutResult
+    private let nodePositions: [String: CGPoint]
 
     @State private var viewport = AIWorkflowViewport()
     @State private var dragStartOffset: CGSize?
@@ -270,7 +272,7 @@ public struct AIWorkflowCanvas: View {
     @Environment(\.aiElementsTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private let nodeSize = CGSize(width: 176, height: 74)
+    private static let nodeSize = CGSize(width: 176, height: 74)
 
     public init(
         nodes: [AIWorkflowNode],
@@ -282,18 +284,16 @@ public struct AIWorkflowCanvas: View {
         self.edges = edges
         self.selectedNodeID = selectedNodeID
         self.onSelectNode = onSelectNode
-    }
-
-    private var layoutResult: AIWorkflowLayoutResult {
-        AIWorkflowLayoutEngine.layout(nodes: nodes, edges: edges, nodeSize: nodeSize)
+        let computed = AIWorkflowLayoutEngine.layout(nodes: nodes, edges: edges, nodeSize: Self.nodeSize)
+        self.layoutResult = computed
+        self.nodePositions = Dictionary(
+            computed.positionedNodes.map { ($0.id, $0.center) },
+            uniquingKeysWith: { first, _ in first }
+        )
     }
 
     public var body: some View {
         let layout = layoutResult
-        let nodePositions = Dictionary(
-            layout.positionedNodes.map { ($0.id, $0.center) },
-            uniquingKeysWith: { first, _ in first }
-        )
 
         ZStack(alignment: .bottomTrailing) {
             ZStack {
@@ -332,8 +332,8 @@ public struct AIWorkflowCanvas: View {
                       let endCenter = positions[edge.targetID]
                 else { continue }
 
-                let start = CGPoint(x: startCenter.x + nodeSize.width / 2, y: startCenter.y)
-                let end = CGPoint(x: endCenter.x - nodeSize.width / 2, y: endCenter.y)
+                let start = CGPoint(x: startCenter.x + Self.nodeSize.width / 2, y: startCenter.y)
+                let end = CGPoint(x: endCenter.x - Self.nodeSize.width / 2, y: endCenter.y)
                 let dx = max(abs(end.x - start.x) * 0.45, 28)
 
                 var path = Path()
@@ -388,7 +388,7 @@ public struct AIWorkflowCanvas: View {
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 8)
-            .frame(width: nodeSize.width, height: nodeSize.height, alignment: .leading)
+            .frame(width: Self.nodeSize.width, height: Self.nodeSize.height, alignment: .leading)
             .liquidGlassSurface(style: .interactive, cornerRadius: 12)
             .overlay(
                 RoundedRectangle(cornerRadius: 12)
