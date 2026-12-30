@@ -10,6 +10,7 @@ public enum AIComponentCategory: String, Equatable, Hashable, Sendable, CaseIter
     case tools
     case code
     case workflow
+    case voice
     case foundation
 
     public var id: String { rawValue }
@@ -19,11 +20,12 @@ public enum AIComponentCategory: String, Equatable, Hashable, Sendable, CaseIter
         case .messages: "Messages"
         case .streaming: "Streaming"
         case .composer: "Composer"
-        case .models: "Models"
-        case .reasoning: "Reasoning & Sources"
-        case .tools: "Tools & Approvals"
+        case .models: "Models & Telemetry"
+        case .reasoning: "Reasoning & Memory"
+        case .tools: "Tools & MCP"
         case .code: "Code & Dev"
         case .workflow: "Plans & Workflows"
+        case .voice: "Audio & Voice"
         case .foundation: "Foundation"
         }
     }
@@ -38,6 +40,7 @@ public enum AIComponentCategory: String, Equatable, Hashable, Sendable, CaseIter
         case .tools: .wrench
         case .code: .fileText
         case .workflow: .slidersHorizontal
+        case .voice: .music2
         case .foundation: .monitor
         }
     }
@@ -90,59 +93,100 @@ public enum AIComponentCatalogRegistry {
         AIComponentDescriptor(name: "AIMessage", category: .messages, summary: "Role-aware message bubbles and Liquid Glass assistant cards with metadata headers.", tags: ["chat", "bubble", "glass"]),
         AIComponentDescriptor(name: "AIMessageActionBar", category: .messages, summary: "Liquid Glass copy, regenerate, edit, feedback, and custom action bar.", tags: ["actions", "copy", "feedback"]),
         AIComponentDescriptor(name: "AIMessageToolbar", category: .messages, summary: "Hover- or focus-revealed message action toolbar with confirmations.", tags: ["toolbar", "hover"]),
-        AIComponentDescriptor(name: "AIFeedbackControl", category: .messages, summary: "Thumbs up/down rating control with optional structured reason chips.", tags: ["feedback", "rating"]),
+        AIComponentDescriptor(name: "AIFeedbackControl", category: .messages, summary: "Liquid Glass thumbs up/down rating control with optional structured reason chips.", tags: ["feedback", "rating", "glass"]),
         AIComponentDescriptor(name: "AIConversation", category: .messages, summary: "Auto-following conversation scroll container with floating jump-to-latest pill.", tags: ["scroll", "chat"]),
+        AIComponentDescriptor(name: "AIConversationSearchBar", category: .messages, summary: "In-conversation search bar with role filters and match stepping.", tags: ["search", "find", "filter"]),
+        AIComponentDescriptor(name: "AIConversationExportSheet", category: .messages, summary: "Export sheet for Markdown, JSON, and plain transcript formats with live preview.", tags: ["export", "share", "json"]),
         AIComponentDescriptor(name: "AIBranch", category: .messages, summary: "Conversation branch switcher with previous/next controls and summary picker.", tags: ["branching", "history"]),
         AIComponentDescriptor(name: "AISuggestions", category: .messages, summary: "Horizontal or wrapping quick-reply suggestion chips.", tags: ["prompts", "chips"]),
+        AIComponentDescriptor(name: "AIOpenInChat", category: .messages, summary: "Validated deep-link handoff pill for opening prompts in external AI clients.", tags: ["handoff", "deeplink", "share"]),
+        AIComponentDescriptor(name: "AISystemBanner", category: .messages, summary: "Liquid Glass inline status, quota, offline, and live rate-limit countdown banner.", tags: ["banner", "quota", "rate-limit", "alert"]),
 
         // Streaming
         AIComponentDescriptor(name: "AIStreamingText", category: .streaming, summary: "Incremental Markdown streaming renderer with partial-syntax stabilization and inline cursor.", tags: ["markdown", "cursor", "metrics"]),
         AIComponentDescriptor(name: "AIResponse", category: .streaming, summary: "Native Markdown layout supporting headings, lists, blockquotes, code, and GFM tables.", tags: ["markdown", "tables"]),
-        AIComponentDescriptor(name: "AIStreamingIndicator", category: .streaming, summary: "Live status phase badge with optional elapsed time and stop action.", tags: ["status", "shimmer"]),
+        AIComponentDescriptor(name: "AIStreamingIndicator", category: .streaming, summary: "Live status phase badge with active-only elapsed timer and shimmer.", tags: ["status", "shimmer"]),
         AIComponentDescriptor(name: "AIShimmer", category: .streaming, summary: "Reduce-Motion-safe animated highlight sweep for active status text.", tags: ["motion", "status"], usesLiquidGlass: false),
 
         // Composer
         AIComponentDescriptor(name: "AIPromptInput", category: .composer, summary: "Composable Liquid Glass input chrome with header, editor, and footer slots.", tags: ["input", "composer"]),
         AIComponentDescriptor(name: "AIPromptComposer", category: .composer, summary: "Batteries-included chat composer with multiline editor, attachment tray, budget, and Send/Stop.", tags: ["composer", "attachments"]),
-        AIComponentDescriptor(name: "AIAttachment", category: .composer, summary: "Compact removable document and context chip.", tags: ["chip", "file"], usesLiquidGlass: false),
+        AIComponentDescriptor(name: "AIPromptTemplatePicker", category: .composer, summary: "Searchable prompt template gallery with inline {{variable}} slot filling and live preview.", tags: ["templates", "variables", "prompts"]),
+        AIComponentDescriptor(name: "AICommandPalette", category: .composer, summary: "Liquid Glass slash-command and @-mention autocomplete palette with trigger parsing.", tags: ["slash", "mentions", "autocomplete"]),
+        AIComponentDescriptor(name: "AICommandMenu", category: .composer, summary: "Popover command menu with fuzzy ranking, highlighted match ranges, and keyboard navigation.", tags: ["slash", "mentions", "fuzzy"]),
+        AIComponentDescriptor(name: "AIAttachment", category: .composer, summary: "Compact removable Liquid Glass document and context chip.", tags: ["chip", "file", "glass"]),
+        AIComponentDescriptor(name: "AIAttachmentGallery", category: .composer, summary: "Grid and list attachment gallery with file-type inference, upload progress, and size summaries.", tags: ["attachments", "gallery", "upload"]),
         AIComponentDescriptor(name: "AIQuestion", category: .composer, summary: "Structured clarification prompt with single/multi-select options and free-text input.", tags: ["elicitation", "form"]),
 
-        // Models
+        // Models & Telemetry
         AIComponentDescriptor(name: "AIModelPicker", category: .models, summary: "Liquid Glass picker pill and searchable, provider-grouped catalog with capability filters.", tags: ["picker", "search", "capabilities"]),
+        AIComponentDescriptor(name: "AIModelCapabilitySheet", category: .models, summary: "Side-by-side model comparison cards highlighting largest context and lowest pricing.", tags: ["compare", "pricing", "modalities"]),
         AIComponentDescriptor(name: "AIModelSelector", category: .models, summary: "Catalog-driven model rows preserving unknown custom models.", tags: ["list", "selection"], usesLiquidGlass: false),
         AIComponentDescriptor(name: "AIThinkingSlider", category: .models, summary: "Discrete thinking-level slider bound strictly to host-supported options.", tags: ["slider", "reasoning"], usesLiquidGlass: false),
+        AIComponentDescriptor(name: "AITokenUsageCard", category: .models, summary: "Expandable token, prompt-cache hit ratio, TTFT/throughput latency, and cost telemetry card.", tags: ["tokens", "cache", "latency", "cost"]),
 
-        // Reasoning & Sources
+        // Reasoning & Memory
         AIComponentDescriptor(name: "AIReasoning", category: .reasoning, summary: "Controlled or uncontrolled disclosure for provider-visible reasoning summaries and steps.", tags: ["thinking", "steps", "glass"]),
+        AIComponentDescriptor(name: "AIChainOfThought", category: .reasoning, summary: "Structured research chain-of-thought timeline with search queries and cited source pills.", tags: ["research", "chain", "steps"]),
         AIComponentDescriptor(name: "AICitation", category: .reasoning, summary: "Inline numbered citation badge opening a Liquid Glass source detail popover.", tags: ["sources", "popover"]),
+        AIComponentDescriptor(name: "AISources", category: .reasoning, summary: "Collapsible grouped sources accordion with domain badges and list/domain view modes.", tags: ["sources", "citations", "domains"]),
         AIComponentDescriptor(name: "AISourcePassage", category: .reasoning, summary: "Cited passage preview row with source number and open action.", tags: ["sources", "passage"], usesLiquidGlass: false),
-        AIComponentDescriptor(name: "AIContextMeter", category: .reasoning, summary: "Context window utilization ring and segmented token/cost breakdown.", tags: ["tokens", "meter", "budget"]),
+        AIComponentDescriptor(name: "AIContextMeter", category: .reasoning, summary: "Context window utilization ring and segmented token breakdown.", tags: ["tokens", "meter", "budget"]),
+        AIComponentDescriptor(name: "AIMemoryCard", category: .reasoning, summary: "Liquid Glass saved-memory card with category badge, tags, pin, copy, edit, and forget actions.", tags: ["memory", "facts", "pin"]),
+        AIComponentDescriptor(name: "AIMemoryList", category: .reasoning, summary: "Searchable, category-filtered list of host-managed AI memories.", tags: ["memory", "search", "filter"]),
         AIComponentDescriptor(name: "AIDisclosure", category: .reasoning, summary: "Reusable collapsible disclosure container with SF Symbol header.", tags: ["collapsible"], usesLiquidGlass: false),
 
-        // Tools & Approvals
+        // Tools & MCP
         AIComponentDescriptor(name: "AIToolCall", category: .tools, summary: "Structured tool invocation card with category icons, JSON pretty-printing, masking, and retry/cancel.", tags: ["json", "group", "glass"]),
         AIComponentDescriptor(name: "AITool", category: .tools, summary: "Foundational stateful disclosure card for tool input, output, and error.", tags: ["tool", "disclosure"]),
-        AIComponentDescriptor(name: "AIToolCallTimeline", category: .tools, summary: "Chronological multi-tool timeline with status connectors and durations.", tags: ["timeline", "tools"]),
+        AIComponentDescriptor(name: "AIToolCallTimeline", category: .tools, summary: "Chronological multi-tool timeline with status connectors and active-only live duration timer.", tags: ["timeline", "tools"]),
+        AIComponentDescriptor(name: "AIActivityRow", category: .tools, summary: "Compact Equatable execution-state activity row for pending, running, completed, and failed work.", tags: ["activity", "status"], usesLiquidGlass: false),
         AIComponentDescriptor(name: "AIConfirmation", category: .tools, summary: "Tool approval card with risk badge, sensitive parameter redaction, and approve/deny/edit.", tags: ["approval", "safety"]),
         AIComponentDescriptor(name: "AIQueue", category: .tools, summary: "Expandable pending-task queue with promote, reorder, cancel, and clear controls.", tags: ["queue", "tasks"]),
+        AIComponentDescriptor(name: "AIMCPServerCard", category: .tools, summary: "Expandable Model Context Protocol server health card with tool risk badges and search.", tags: ["mcp", "tools", "status"]),
+        AIComponentDescriptor(name: "AIMCPServerList", category: .tools, summary: "Attention-first filterable fleet overview of connected and degraded MCP servers.", tags: ["mcp", "fleet", "servers"]),
 
         // Code & Dev
-        AIComponentDescriptor(name: "AICodeBlock", category: .code, summary: "Syntax-highlighted code block with copy confirmation, wrap toggle, and line numbers.", tags: ["syntax", "copy", "glass"]),
+        AIComponentDescriptor(name: "AICodeBlock", category: .code, summary: "Pre-tokenized lazy syntax-highlighted code block with text selection, copy, wrap, and line numbers.", tags: ["syntax", "copy", "glass"]),
         AIComponentDescriptor(name: "AIArtifact", category: .code, summary: "Collapsible code, Markdown, and preview tabbed artifact card with export.", tags: ["artifact", "tabs"]),
-        AIComponentDescriptor(name: "AIFileTree", category: .code, summary: "Hierarchical workspace file tree with status indicators and selection.", tags: ["files", "tree"]),
+        AIComponentDescriptor(name: "AIFileTree", category: .code, summary: "Hierarchical workspace file tree with SF Symbol file icons, search, and selection.", tags: ["files", "tree"]),
         AIComponentDescriptor(name: "AITestResults", category: .code, summary: "Structured test suite summary with pass/fail/skip filters and failure details.", tags: ["testing", "suites"]),
-        AIComponentDescriptor(name: "AITerminalOutput", category: .code, summary: "ANSI-colored terminal output viewer with exit status and collapsible logs.", tags: ["terminal", "ansi"]),
-        AIComponentDescriptor(name: "AIWebPreview", category: .code, summary: "Responsive viewport switcher and address bar chrome for web previews.", tags: ["web", "viewport"]),
+        AIComponentDescriptor(name: "AITerminalOutput", category: .code, summary: "Liquid Glass ANSI-colored terminal output viewer with fast UTF-8 parsing and collapsible logs.", tags: ["terminal", "ansi", "glass"]),
+        AIComponentDescriptor(name: "AISandboxOutput", category: .code, summary: "Tabbed stdout/stderr/files execution sandbox card with exit status, duration, and copy.", tags: ["sandbox", "execution", "logs"]),
+        AIComponentDescriptor(name: "AIWebPreview", category: .code, summary: "Liquid Glass responsive viewport switcher, copyable address bar, and reload controls.", tags: ["web", "viewport", "glass"]),
+        AIComponentDescriptor(name: "AICommit", category: .code, summary: "Git commit card with SHA copy, author metadata, diff stats, and expandable file list.", tags: ["git", "commit", "diff"]),
+        AIComponentDescriptor(name: "AISchemaDisplay", category: .code, summary: "Collapsible JSON Schema parameter inspector with required-only filter and type badges.", tags: ["schema", "json", "parameters"]),
+        AIComponentDescriptor(name: "AIJSONInspector", category: .code, summary: "Interactive collapsible JSON tree viewer with search auto-expansion and JSONPath copy.", tags: ["json", "tree", "inspector", "path"]),
+        AIComponentDescriptor(name: "AIStackTrace", category: .code, summary: "Multi-language stack trace viewer highlighting app frames vs system/library frames.", tags: ["crash", "frames", "debug"]),
+        AIComponentDescriptor(name: "AIDiffView", category: .code, summary: "Unified and split code diff viewer with syntax-colored hunks and line numbers.", tags: ["diff", "patch", "code"]),
+        AIComponentDescriptor(name: "AIImagePreview", category: .code, summary: "Media image preview card with zoom, metadata badges, loading/error states, and export hooks.", tags: ["image", "media", "preview"]),
+        AIComponentDescriptor(name: "AISnippet", category: .code, summary: "Compact copyable command snippet pill with prompt prefix and confirmation state.", tags: ["command", "cli", "copy"]),
+        AIComponentDescriptor(name: "AIEnvironmentVariables", category: .code, summary: "Secret-masked environment variable inspector with reveal toggles and .env copy.", tags: ["env", "secrets", "config"]),
+        AIComponentDescriptor(name: "AIPackageInfo", category: .code, summary: "Package dependency and SemVer metadata card with outdated/license badges.", tags: ["package", "semver", "dependencies"]),
 
         // Plans & Workflows
         AIComponentDescriptor(name: "AIPlan", category: .workflow, summary: "Collapsible multi-step execution plan card with progress tracking.", tags: ["plan", "checklist"]),
+        AIComponentDescriptor(name: "AITaskList", category: .workflow, summary: "Nested hierarchical agent task checklist with progress bar and status filters.", tags: ["tasks", "checklist", "progress"]),
         AIComponentDescriptor(name: "AIWorkflowStep", category: .workflow, summary: "Expandable workflow step card with connector rail and host-supplied duration.", tags: ["workflow", "step"]),
+        AIComponentDescriptor(name: "AIWorkflowCanvas", category: .workflow, summary: "Interactive pan/zoom topological DAG canvas with cycle detection and floating controls.", tags: ["canvas", "dag", "graph", "nodes"]),
+        AIComponentDescriptor(name: "AIAgentCard", category: .workflow, summary: "Sub-agent status card with role badge, active tool indicator, progress, and control hooks.", tags: ["agent", "subagent", "status"]),
         AIComponentDescriptor(name: "AICheckpoint", category: .workflow, summary: "Conversation checkpoint divider with restore and branch actions.", tags: ["checkpoint", "restore"]),
 
+        // Audio & Voice
+        AIComponentDescriptor(name: "AIMicSelector", category: .voice, summary: "Microphone device picker with permission banner, transport icons, and live VU level meter.", tags: ["mic", "audio", "meter", "devices"]),
+        AIComponentDescriptor(name: "AIAudioPlayer", category: .voice, summary: "Audio playback bar with play/pause, scrubbing timeline, and playback rate controls.", tags: ["audio", "player", "playback"]),
+        AIComponentDescriptor(name: "AISpeechInput", category: .voice, summary: "Voice dictation control with listening/processing indicators and live transcript hooks.", tags: ["speech", "dictation", "voice"]),
+        AIComponentDescriptor(name: "AIAudioWaveform", category: .voice, summary: "Responsive audio level waveform bar visualizer for voice recording and playback.", tags: ["waveform", "levels", "audio"]),
+        AIComponentDescriptor(name: "AIVoiceInputBar", category: .voice, summary: "Liquid Glass recording bar combining waveform levels, elapsed clock, cancel, and send.", tags: ["voice", "recording", "input"]),
+        AIComponentDescriptor(name: "AITranscription", category: .voice, summary: "Timestamped multi-speaker transcript viewer with search, active segment highlighting, and export.", tags: ["transcript", "speakers", "timestamps"]),
+        AIComponentDescriptor(name: "AIVoiceSelector", category: .voice, summary: "Searchable voice catalog with accent/style filtering and preview playback hooks.", tags: ["voice", "tts", "picker"]),
+        AIComponentDescriptor(name: "AIPersona", category: .voice, summary: "Animated Reduce-Motion-aware Liquid Glass voice persona orb for idle, listening, thinking, and speaking.", tags: ["persona", "orb", "voice"]),
+
         // Foundation
+        AIComponentDescriptor(name: "AIComponentCatalog", category: .foundation, summary: "Searchable, category-filtered interactive catalog gallery for exploring AIElementsSwift.", tags: ["catalog", "gallery", "showcase"]),
         AIComponentDescriptor(name: "AILiquidGlass", category: .foundation, summary: "iOS 26 / macOS 26 Liquid Glass modifiers and containers with Reduce Transparency fallbacks.", tags: ["glass", "hig"]),
         AIComponentDescriptor(name: "AIElementsDesignTokens", category: .foundation, summary: "Semantic typography, spacing, high-contrast theme presets, and WCAG contrast auditor.", tags: ["theme", "wcag", "tokens"], usesLiquidGlass: false),
-        AIComponentDescriptor(name: "AIIcon", category: .foundation, summary: "47 Lucide-audited semantic SF Symbols with VoiceOver labels.", tags: ["icons", "sf-symbols"], usesLiquidGlass: false)
+        AIComponentDescriptor(name: "AIIcon", category: .foundation, summary: "47 Lucide-audited semantic SF Symbols with VoiceOver labels and Equatable diffing.", tags: ["icons", "sf-symbols"], usesLiquidGlass: false)
     ]
 
     /// Filters descriptors by multi-term query, optional category, and optional Liquid Glass flag.
