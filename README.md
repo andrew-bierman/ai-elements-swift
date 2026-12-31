@@ -34,9 +34,7 @@ This README documents the 1.0 release, including the SF Symbols / Liquid Glass f
 
 `Demo/` contains **AI Elements Demo**, a native iOS and macOS SwiftUI app built entirely from the package. It has four tabs: a scripted **Chat** that streams a canned assistant reply (reasoning, tool timeline, streaming Markdown, sources, feedback), a searchable **Gallery** of all 79 components with live previews, a **Workbench** showcasing flagship components with host-supplied data, and **Appearance** with live theme preset, density, and light/dark switching.
 
-| Chat | Gallery | Workbench | Appearance |
-| --- | --- | --- | --- |
-| ![Chat tab](docs/demo/screenshots/chat.png) | ![Gallery tab](docs/demo/screenshots/gallery.png) | ![Workbench tab](docs/demo/screenshots/workbench.png) | ![Appearance tab](docs/demo/screenshots/appearance.png) |
+![AI Elements Demo tabs: Chat, Gallery, Workbench, and Appearance](docs/demo/screenshots/overview.png)
 
 The Xcode project is generated from `Demo/project.yml` with [XcodeGen](https://github.com/yonaskolb/XcodeGen) and is not committed:
 
