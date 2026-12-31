@@ -18,7 +18,7 @@ Add the repository in Xcode under **File → Add Package Dependencies**, or use 
 ```swift
 .package(
     url: "https://github.com/andrew-bierman/ai-elements-swift.git",
-    branch: "main"
+    from: "1.0.0"
 )
 ```
 
@@ -28,7 +28,24 @@ Add the product to your target:
 .product(name: "AIElementsSwift", package: "ai-elements-swift")
 ```
 
-This README documents the current `main` branch, including the SF Symbols / Liquid Glass foundation, the 5-lane component expansion (Lanes A–E), and the flagship component upgrades.
+This README documents the 1.0 release, including the SF Symbols / Liquid Glass foundation, the 5-lane component expansion (Lanes A–E), and the flagship component upgrades.
+
+## Demo app
+
+`Demo/` contains **AI Elements Demo**, a native iOS and macOS SwiftUI app built entirely from the package. It has four tabs: a scripted **Chat** that streams a canned assistant reply (reasoning, tool timeline, streaming Markdown, sources, feedback), a searchable **Gallery** of all 79 components with live previews, a **Workbench** showcasing flagship components with host-supplied data, and **Appearance** with live theme preset, density, and light/dark switching.
+
+![AI Elements Demo tabs: Chat, Gallery, Workbench, and Appearance](docs/demo/screenshots/overview.png)
+
+The Xcode project is generated from `Demo/project.yml` with [XcodeGen](https://github.com/yonaskolb/XcodeGen) and is not committed:
+
+```sh
+brew install xcodegen   # once
+cd Demo
+xcodegen generate
+open AIElementsDemo.xcodeproj
+```
+
+The app uses bundle ID `com.biermancollective.ai-elements.demo` (team `666HGMV2LU`) and targets iOS 17+ and macOS 14.2+. The `Demo TestFlight` workflow archives and uploads it through the shared `apple-testflight.yml` workflow when dispatched by hand (choose `ios` or `macos`); library version tags never trigger an App Store upload.
 
 ## Build an answer
 

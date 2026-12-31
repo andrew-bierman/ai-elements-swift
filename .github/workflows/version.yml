@@ -1,0 +1,25 @@
+name: Version
+
+# Pull requests: fail when a version was edited by hand.
+# Merges to main: tag the next version once CI passes on that commit. Nothing is published by this workflow.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_run: # a required workflow finished: tag what has now passed all of wait_for
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    permissions:
+      contents: write # push the tag
+      actions: write # read the CI run and start release.yml
+    uses: andrew-bierman/.github/.github/workflows/version.yml@main
+    with:
+      wait_for: ci.yml

@@ -1,0 +1,7 @@
+{
+  "kind": "package",
+  "start": "1.0.0",
+  "files": [],
+  "ships": ["Package.swift", "Sources/**", "Demo/**"],
+  "dispatch": [{ "workflow": "release.yml" }]
+}
