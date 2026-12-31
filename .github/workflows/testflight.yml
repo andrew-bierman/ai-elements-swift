@@ -1,0 +1,69 @@
+name: Demo TestFlight
+
+# Archives the SwiftUI demo app and uploads it to TestFlight through the shared reusable workflow.
+# Library version tags (vX.Y.Z) never start this workflow: it runs by hand or from a demo-testflight-* tag.
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Platform to upload
+        type: choice
+        default: ios
+        options: [ios, macos]
+      force_upload:
+        description: Bypass the 60 minute upload cooldown and already-uploaded guard
+        type: boolean
+        default: false
+  push:
+    tags:
+      - 'demo-testflight-*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-testflight-${{ github.ref }}-${{ inputs.platform || 'ios' }}
+  cancel-in-progress: false
+
+jobs:
+  ios:
+    if: (inputs.platform || 'ios') == 'ios'
+    uses: andrew-bierman/.github/.github/workflows/apple-testflight.yml@main
+    with:
+      platform: ios
+      project: Demo/AIElementsDemo.xcodeproj
+      scheme: AIElementsDemo
+      export_options_plist: Demo/ExportOptions-AppStore.plist
+      team_id: 666HGMV2LU
+      runner: macmini
+      bundle_id: com.biermancollective.ai-elements.demo
+      cooldown_minutes: 60
+      force_upload: ${{ inputs.force_upload == true }}
+      pre_archive_cmd: |
+        set -euo pipefail
+        export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+        command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
+        sed -i '' 's/CURRENT_PROJECT_VERSION: "[0-9]*"/CURRENT_PROJECT_VERSION: "${{ github.run_number }}"/' Demo/project.yml
+        cd Demo && xcodegen generate
+    secrets: inherit
+
+  macos:
+    if: inputs.platform == 'macos'
+    uses: andrew-bierman/.github/.github/workflows/apple-testflight.yml@main
+    with:
+      platform: macos
+      project: Demo/AIElementsDemo.xcodeproj
+      scheme: AIElementsDemo
+      export_options_plist: Demo/ExportOptions-AppStore.plist
+      team_id: 666HGMV2LU
+      runner: macmini
+      bundle_id: com.biermancollective.ai-elements.demo
+      cooldown_minutes: 60
+      force_upload: ${{ inputs.force_upload == true }}
+      pre_archive_cmd: |
+        set -euo pipefail
+        export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+        command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
+        sed -i '' 's/CURRENT_PROJECT_VERSION: "[0-9]*"/CURRENT_PROJECT_VERSION: "${{ github.run_number }}"/' Demo/project.yml
+        cd Demo && xcodegen generate
+    secrets: inherit

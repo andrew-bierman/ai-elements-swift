@@ -295,25 +295,31 @@ public struct AIWorkflowCanvas: View {
     public var body: some View {
         let layout = layoutResult
 
-        ZStack(alignment: .bottomTrailing) {
-            ZStack {
-                edgeLayer(layout: layout, positions: nodePositions)
-                ForEach(layout.positionedNodes) { positioned in
-                    nodeCard(positioned.node)
-                        .position(positioned.center)
+        GeometryReader { proxy in
+            ZStack(alignment: .bottomTrailing) {
+                ZStack {
+                    edgeLayer(layout: layout, positions: nodePositions)
+                    ForEach(layout.positionedNodes) { positioned in
+                        nodeCard(positioned.node)
+                            .position(positioned.center)
+                    }
                 }
-            }
-            .frame(width: layout.canvasSize.width, height: layout.canvasSize.height)
-            .scaleEffect(viewport.scale)
-            .offset(viewport.offset)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .clipped()
-            .contentShape(Rectangle())
-            .gesture(panGesture)
+                .frame(width: layout.canvasSize.width, height: layout.canvasSize.height)
+                .scaleEffect(viewport.scale)
+                .offset(viewport.offset)
+                // Clip to the proposed viewport so the canvas fits narrow screens; the fixed-size
+                // graph stays pannable inside instead of widening the surrounding layout.
+                .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
+                .clipped()
+                .contentShape(Rectangle())
+                .gesture(panGesture)
 
-            floatingControls(hasCycle: layout.hasCycle)
-                .padding(12)
+                floatingControls(hasCycle: layout.hasCycle)
+                    .padding(12)
+            }
+            .frame(width: proxy.size.width, height: proxy.size.height)
         }
+        .frame(idealHeight: 280)
         .background(theme.surface, in: RoundedRectangle(cornerRadius: theme.glassCornerRadius))
         .overlay(
             RoundedRectangle(cornerRadius: theme.glassCornerRadius)

@@ -1,3 +1,7 @@
 .build/
 .swiftpm/
 .DS_Store
+Demo/AIElementsDemo.xcodeproj/
+Demo/.build/
+Demo/build/
+DerivedData/
