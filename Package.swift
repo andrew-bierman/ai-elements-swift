@@ -12,7 +12,7 @@ let package = Package(
     ],
     products: [.library(name: "AIElementsSwift", targets: ["AIElementsSwift"])],
     targets: [
-        .target(name: "AIElementsSwift", resources: [.copy("Resources")]),
+        .target(name: "AIElementsSwift", resources: [.copy("Resources/Licenses"), .copy("Resources/NOTICE")]),
         .testTarget(name: "AIElementsSwiftTests", dependencies: ["AIElementsSwift"])
     ]
 )
