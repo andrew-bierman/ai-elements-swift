@@ -53,10 +53,10 @@ struct ContentLayoutTests {
 struct ToolInputTests {
     @Test("A flat object becomes labelled rows with every value whole")
     func flatObject() {
-        let long = String(repeating: "word ", count: 400)
+        let long = String(repeating: "word ", count: 400) + "end"
         let fields = AIToolInput.fields(in: "{\"text\": \"\(long)\", \"channel_id\": 7, \"notifyAll\": true, \"note\": \"\", \"cc\": null}")
-        #expect(fields?.map(\.label) == ["Cc", "Channel id", "Note", "Notify all", "Text"])
-        #expect(fields?.map(\.value) == [nil, "7", nil, "Yes", long])
+        #expect(fields?.map(\.label) == ["Text", "Channel id", "Notify all", "Note", "Cc"])
+        #expect(fields?.map(\.value) == [long, "7", "true", "\"\"", "null"])
     }
 
     @Test("Nested, plain and ambiguous input stays raw", arguments: [
@@ -64,5 +64,43 @@ struct ToolInputTests {
     ])
     func raw(text: String) {
         #expect(AIToolInput.fields(in: text) == nil)
+    }
+
+    @Test("Values read as they were written, and text never passes for another type")
+    func exactValues() {
+        let input = #"{"a": 1.0, "b": 1e2, "c": 123456789012345678901234567890, "d": "7", "e": "null", "f": "line\nline", "g": "👩‍💻 ❤️"}"#
+        #expect(AIToolInput.fields(in: input)?.map(\.value)
+            == ["1.0", "1e2", "123456789012345678901234567890", "\"7\"", "\"null\"", "line\nline", "👩‍💻 ❤️"])
+    }
+
+    @Test("Input that rows could misrepresent stays raw", arguments: [
+        #"{"path": "a", "path": "b"}"#, #"{"path": "a", "p\u0061th": "b"}"#, #"{"path": "a", "Path": "b"}"#,
+        #"{"path": "a "}"#, #"{"path": "   "}"#, #"{"path": "a\u200bb"}"#, #"{"path": "a\u202eb"}"#,
+        #"{"path": "a\u00a0b"}"#, #"{"p\u0430th": "a"}"#, #"{"a": "x", "b": {"c": 1}}"#
+    ])
+    func misleading(text: String) {
+        #expect(AIToolInput.fields(in: text) == nil)
+    }
+
+    @Test("Hidden characters are shown as codes")
+    func hiddenCharacters() {
+        #expect(AIToolInput.revealingHiddenCharacters(in: "a\u{200B}b\u{202E}c") == "a\\u{200B}b\\u{202E}c")
+        #expect(AIToolInput.revealingHiddenCharacters(in: "plain text\n👩‍💻") == "plain text\n👩‍💻")
+    }
+}
+
+@Suite("Approving an edited input")
+struct ConfirmationInputTests {
+    @Test("An edit is reported only when it changes the proposal")
+    func edit() {
+        #expect(AIConfirmation.edit("b", of: "a") == "b")
+        #expect(AIConfirmation.edit("a", of: "a") == nil)
+        #expect(AIConfirmation.edit("", of: nil) == nil)
+    }
+
+    @Test("A sensitive value is masked in the input too")
+    func masking() {
+        let token = AIConfirmationParameter(name: "token", value: "abc", isSensitive: true)
+        #expect(AIConfirmation.masking([token], in: "{\"token\": \"abc\"}") == "{\"token\": \"••••••\"}")
     }
 }

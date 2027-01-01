@@ -135,6 +135,16 @@ extension View {
         background(isSelected ? AnyShapeStyle(.tint.opacity(0.15)) : AnyShapeStyle(.clear), in: .rect(cornerRadius: 8))
     }
 
+    /// Buttons that settle a request are large on iPhone and iPad, where the regular size is under 44 pt.
+    @ViewBuilder
+    func aiDecisionControlSize() -> some View {
+        #if os(iOS)
+        controlSize(.large)
+        #else
+        self
+        #endif
+    }
+
     /// Applies `.controlSize(.small)` on macOS, iOS, watchOS, and visionOS; no-op on tvOS.
     @ViewBuilder
     func aiSmallControlSize() -> some View {

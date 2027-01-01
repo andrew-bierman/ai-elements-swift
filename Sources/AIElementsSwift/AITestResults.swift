@@ -523,7 +523,6 @@ public struct AITestResults: View {
                     Text(testCase.name)
                         .font(.footnote)
                         .foregroundStyle(.primary)
-                        .lineLimit(2)
 
                     if let location = testCase.fileLocation, !location.isEmpty {
                         Text(location)

@@ -23,7 +23,8 @@ Most apps need to change only the lines the compiler points at. Nothing about th
 ## Look
 
 - Cards use `GroupBox`. To change them all, set one `GroupBoxStyle`: `.groupBoxStyle(MyGroupBoxStyle())`.
-- `AITool` shows a flat JSON input as labelled rows, with the JSON under Raw Input. `AIToolInput` is that view on its own.
+- `AITool` shows a flat JSON input as labelled rows, with the JSON under Raw Input. `AIToolInput` is that view on its own. Input that rows could misstate, such as a repeated name or hidden characters, stays raw with a notice.
+- `AIConfirmation` always shows the proposed input. `onApprove` now receives the edited input whenever it differs from the proposal, and `nil` when it does not.
 - Everything that opens in place uses the same arrow: right when closed, down when open. `.disclosureGroupStyle(.aiElements)` gives your own groups the same look.
 - Buttons use the system bordered styles with `AIElementsTheme.accent`, which is the app's accent colour unless you set it.
 - The rest of the theme: `muted` colours secondary text, `border` colours rules and tracks, and `glassCornerRadius` shapes floating controls.

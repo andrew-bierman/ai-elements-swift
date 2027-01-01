@@ -164,12 +164,10 @@ public struct AIArtifact: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.footnote.weight(.semibold))
-                    .lineLimit(1)
                 if let metadataSubtitle {
                     Text(metadataSubtitle)
                         .font(.caption2)
                         .foregroundStyle(theme.muted)
-                        .lineLimit(1)
                 }
             }
             Spacer(minLength: 8)

@@ -219,13 +219,17 @@ public struct AIQueue: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             Spacer(minLength: 4)
             HStack(spacing: 24) {
-                Button("Run \(item.title) now", systemImage: "arrow.up") { runNow(item) }
-                    .labelStyle(.iconOnly)
-                    .buttonStyle(.borderless)
-                    .contentShape(AIHitTarget(minimum: theme.minimumInteractiveSize))
-                    .disabled(item.status != .queued)
-                    .sensoryFeedback(.success, trigger: runNowCount)
-                    .accessibilityHint("Moves the task to the front of the queue")
+                Button {
+                    runNow(item)
+                } label: {
+                    Label("Run \(item.title) now", systemImage: "arrow.up")
+                        .labelStyle(.iconOnly)
+                        .contentShape(AIHitTarget(minimum: theme.minimumInteractiveSize))
+                }
+                .buttonStyle(.borderless)
+                .disabled(item.status != .queued)
+                .sensoryFeedback(.success, trigger: runNowCount)
+                .accessibilityHint("Moves the task to the front of the queue")
                 AIMoreMenu(label: "Actions for \(item.title)") {
                     Button("Move Up", systemImage: "chevron.up") { move(item, offset: -1) }
                         .disabled(index == 0)

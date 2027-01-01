@@ -254,9 +254,11 @@ public struct AISnippet: View {
     @ViewBuilder
     private var snippetContent: some View {
         if truncation == .none && maxDisplayLength == nil && !isRedacted {
-            AISidewaysScroll(showsIndicators: false) {
+            ViewThatFits(in: .horizontal) {
                 inlineRow
-                    .fixedSize(horizontal: true, vertical: false)
+                AISidewaysScroll(showsIndicators: false) {
+                    inlineRow.fixedSize(horizontal: true, vertical: false)
+                }
             }
         } else {
             inlineRow
@@ -280,7 +282,6 @@ public struct AISnippet: View {
                     isRedacted ? "Redacted value" : (cleanedText.isEmpty ? "Empty" : cleanedText)
                 )
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     // MARK: - Copy Control

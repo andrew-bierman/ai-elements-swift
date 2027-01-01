@@ -404,6 +404,7 @@ public struct AIQuestion: View {
                 }
             }
             .buttonStyle(.borderedProminent)
+            .tint(theme.accent)
             .disabled(!canSubmit)
             .sensoryFeedback(.success, trigger: submitFeedbackCount)
             .accessibilityLabel("Submit answer")
@@ -426,6 +427,7 @@ public struct AIQuestion: View {
                 .accessibilityHint("Continues without answering")
             }
         }
+        .aiDecisionControlSize()
     }
 
     // MARK: - Actions

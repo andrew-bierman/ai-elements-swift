@@ -187,7 +187,11 @@ public struct AIConfirmation: View {
             header
             if !parameters.isEmpty { parameterList }
             riskRow
-            if isEditing { editor }
+            if isEditing {
+                editor
+            } else if !editedInput.isEmpty {
+                inputSection
+            }
             actionRow
         }
         .aiContentGroup()
@@ -254,6 +258,30 @@ public struct AIConfirmation: View {
         .accessibilityLabel("Risk: \(risk.label). \(riskSummary ?? risk.summary)")
     }
 
+    private var inputSection: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(approvedEdit == nil ? "Input" : "Input (edited)")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(theme.muted)
+            AIToolInput(Self.masking(parameters, in: editedInput))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var approvedEdit: String? { Self.edit(editedInput, of: proposedInput) }
+
+    /// The edited input, or `nil` when it is still what was proposed.
+    static func edit(_ input: String, of proposed: String?) -> String? {
+        input == (proposed ?? "") ? nil : input
+    }
+
+    /// Hides the values of sensitive parameters wherever the input repeats them.
+    static func masking(_ parameters: [AIConfirmationParameter], in input: String) -> String {
+        parameters.filter { $0.isSensitive && !$0.value.isEmpty }.reduce(input) {
+            $0.replacingOccurrences(of: $1.value, with: $1.displayValue)
+        }
+    }
+
     @ViewBuilder private var editor: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Edit input").font(.caption.weight(.semibold)).foregroundStyle(theme.muted)
@@ -272,6 +300,7 @@ public struct AIConfirmation: View {
                     controlLabel("Approve", icon: .check)
                 }
                 .buttonStyle(.borderedProminent)
+                .tint(theme.accent)
                 .sensoryFeedback(.success, trigger: approveCount)
                 .accessibilityLabel("Approve")
                 .accessibilityHint("Allows \(toolName) to run")
@@ -301,10 +330,12 @@ public struct AIConfirmation: View {
                     controlLabel("Send", icon: .arrowUp)
                 }
                 .buttonStyle(.borderedProminent)
+                .tint(theme.accent)
                 .accessibilityLabel("Send response")
                 .accessibilityHint("Sends the edited input back")
             }
         }
+        .aiDecisionControlSize()
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -321,7 +352,8 @@ public struct AIConfirmation: View {
         guard let next = state.transition(.approve) else { return }
         state = next
         approveCount += 1
-        onApprove(isEditing ? editedInput : nil)
+        isEditing = false
+        onApprove(approvedEdit)
         onStateChange(next)
     }
 

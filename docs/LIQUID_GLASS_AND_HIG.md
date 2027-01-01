@@ -23,7 +23,11 @@ ChatView().groupBoxStyle(MyGroupBoxStyle())
 
 ### Content sets its own size
 
-Text wraps. Code, terminal output, wide tables and the workflow graph scroll sideways inside their own box. A title and its details stack when they no longer fit side by side. Only file paths, addresses, hashes and the labels inside a workflow graph are shortened.
+Text wraps. Code, terminal output, wide tables and the workflow graph scroll sideways inside their own box. A title and its details stack when they no longer fit side by side. Only file names and paths, addresses, hashes, a queue's next-up line and the labels inside a workflow graph are shortened.
+
+### What people approve is what is sent
+
+`AIToolInput` reads the tool's input from the text itself. It shows labelled rows only when they say exactly what the text says. Nested values, repeated names, hidden characters and space at the edges stay raw, with a notice where something could mislead. Nothing is shortened.
 
 ## 2. Accessibility & Apple HIG Invariants
 
@@ -37,7 +41,7 @@ Every animated transition, pulsing cursor, shimmer, or disclosure chevron checks
 
 ### Hit Targets & Dynamic Type
 
-- Interactive controls enforce `AIHIG.hitTargetSize(for:minimum:)` with a **44 pt** floor (`AIHIG.minimumInteractiveSize`).
+- Icon buttons and rows the library draws have a touch area of at least **44 pt** (`AIHIG.minimumInteractiveSize`). Bordered buttons use the system's own sizes: large for the buttons that settle a request, small for filters.
 - Icon sizes and padding scale with `@ScaledMetric(relativeTo:)` so layouts remain legible across all Dynamic Type accessibility sizes.
 
 ### VoiceOver Semantics

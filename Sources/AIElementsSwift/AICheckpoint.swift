@@ -388,6 +388,7 @@ public struct AICheckpoint: View {
         case .restore:
             button
                 .buttonStyle(.borderedProminent)
+                .tint(theme.accent)
                 .sensoryFeedback(.success, trigger: restoreCount)
         case .branch:
             button

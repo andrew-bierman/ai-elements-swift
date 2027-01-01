@@ -192,6 +192,7 @@ public struct AIConversationExportSheet: View {
                     onDismiss()
                 }
                 .buttonStyle(.borderedProminent)
+                .tint(theme.accent)
                 .frame(minHeight: minimumButtonHeight)
             }
         }

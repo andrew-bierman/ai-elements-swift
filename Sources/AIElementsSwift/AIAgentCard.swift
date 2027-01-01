@@ -190,7 +190,6 @@ public struct AIAgentCard: View {
                     Text(modelName)
                         .font(.caption2)
                         .foregroundStyle(theme.muted)
-                        .lineLimit(1)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

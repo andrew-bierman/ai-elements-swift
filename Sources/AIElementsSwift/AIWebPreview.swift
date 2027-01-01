@@ -145,7 +145,8 @@ public struct AIWebPreview<Content: View>: View {
 
     @ViewBuilder private var addressActions: some View {
         if let url {
-            AICopyButton(label: "Copy URL") { url.absoluteString }
+            // Room for the button's touch area beside the sizes.
+            AICopyButton(label: "Copy URL") { url.absoluteString }.padding(.horizontal, 12)
         }
         iconButton("arrow.up.right.square", label: "Open in browser", hint: "Opens the page in your browser") {
             if let url { openURL(url) }

@@ -333,12 +333,14 @@ public struct AITerminalOutput: View {
 
     private var footer: some View {
         let hidden = AITerminalCollapse.hiddenLineCount(total: totalLines, limit: collapsedLineLimit, isExpanded: isExpanded)
-        return Button(isExpanded ? "Show Less" : "Show \(hidden) More \(hidden == 1 ? "Line" : "Lines")") {
+        return Button {
             isExpanded.toggle()
+        } label: {
+            Text(isExpanded ? "Show Less" : "Show \(hidden) More \(hidden == 1 ? "Line" : "Lines")")
+                .contentShape(AIHitTarget(minimum: theme.minimumInteractiveSize))
         }
         .font(.footnote)
         .buttonStyle(.borderless)
-        .contentShape(AIHitTarget(minimum: theme.minimumInteractiveSize))
         .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
     }
 

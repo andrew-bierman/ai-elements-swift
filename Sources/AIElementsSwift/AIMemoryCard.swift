@@ -152,6 +152,7 @@ public struct AIMemoryCard: View {
 
     @State private var actionTrigger = 0
     @State private var copyTrigger = 0
+    @State private var isCopied = false
 
     @Environment(\.aiElementsTheme) private var theme
     @ScaledMetric(relativeTo: .body) private var padding: CGFloat = 12
@@ -213,6 +214,9 @@ public struct AIMemoryCard: View {
 
                 Spacer(minLength: 4)
 
+                if isCopied {
+                    Text("Copied").font(.caption.weight(.medium)).foregroundStyle(theme.accent)
+                }
                 actionMenu
             }
 
@@ -242,6 +246,11 @@ public struct AIMemoryCard: View {
         .aiContentGroup()
         .sensoryFeedback(.selection, trigger: actionTrigger)
         .sensoryFeedback(.success, trigger: copyTrigger)
+        .task(id: copyTrigger) {
+            guard copyTrigger > 0 else { return }
+            try? await Task.sleep(for: .seconds(2))
+            if !Task.isCancelled { isCopied = false }
+        }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("\(item.category.label): \(item.title)")
     }
@@ -273,6 +282,8 @@ public struct AIMemoryCard: View {
     private func copyMemory() {
         AIPasteboard.copy("\(item.title): \(item.content)")
         copyTrigger += 1
+        isCopied = true
+        AccessibilityNotification.Announcement("Copied").post()
     }
 }
 

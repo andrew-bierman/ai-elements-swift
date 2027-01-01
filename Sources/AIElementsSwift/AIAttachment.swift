@@ -16,7 +16,7 @@ public struct AIAttachment: View {
     public var body: some View {
         HStack(spacing: 6) {
             AIIcon(.fileText, size: iconSize).foregroundStyle(theme.muted).accessibilityHidden(true)
-            Text(title).font(.footnote).lineLimit(1)
+            Text(title).font(.footnote).lineLimit(1).truncationMode(.middle)
             Button {
                 removalCount += 1
                 onRemove()

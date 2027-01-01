@@ -179,7 +179,6 @@ public struct AIToolCall: View {
                     Text(summary)
                         .font(.caption)
                         .foregroundStyle(theme.muted)
-                        .lineLimit(2)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -222,10 +221,10 @@ public struct AIToolCall: View {
                 argumentsSection
             }
             if let rawInput, hasNonEmpty(rawInput) {
-                payloadSection(id: "input", title: "Input", raw: rawInput, truncatable: false)
+                inputSection(rawInput)
             }
             if let output, hasNonEmpty(output) {
-                payloadSection(id: "output", title: "Output", raw: output, truncatable: true)
+                payloadSection(id: "output", title: "Output", raw: output)
             }
             if let error, hasNonEmpty(error) {
                 errorSection(error)
@@ -261,10 +260,24 @@ public struct AIToolCall: View {
         }
     }
 
-    private func payloadSection(id: String, title: String, raw: String, truncatable: Bool) -> some View {
+    /// Shows and copies the input exactly as it was sent: reformatted JSON can lose repeated names.
+    private func inputSection(_ rawInput: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text("Input")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(theme.muted)
+                Spacer()
+                AICopyButton(label: "Copy Input") { rawInput }
+            }
+            AIToolInput(rawInput)
+        }
+    }
+
+    private func payloadSection(id: String, title: String, raw: String) -> some View {
         let formatted = AIToolCallFormatter.prettyPrintedJSON(raw) ?? raw
         let isJSON = AIToolCallFormatter.detectLanguage(for: raw) == .json
-        let preview = truncatable && !showFullOutput
+        let preview = !showFullOutput
             ? AIToolCallFormatter.truncatedPreview(formatted, maxLines: maxPreviewLines)
             : AIToolCallPreview(text: formatted, isTruncated: false, hiddenLineCount: 0, totalLineCount: 0)
 
@@ -304,7 +317,7 @@ public struct AIToolCall: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
 
-            if truncatable && (preview.isTruncated || showFullOutput) {
+            if preview.isTruncated || showFullOutput {
                 let totalPreview = AIToolCallFormatter.truncatedPreview(formatted, maxLines: maxPreviewLines)
                 if totalPreview.isTruncated {
                     Button {

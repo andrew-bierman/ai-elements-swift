@@ -107,6 +107,16 @@ struct AIMoreMenu<Content: View>: View {
     @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 20
 
     var body: some View {
+        #if os(watchOS)
+        // There are no menus on the watch, so the actions sit in the row.
+        content.labelStyle(.iconOnly).buttonStyle(.borderless)
+        #else
+        menu
+        #endif
+    }
+
+    #if !os(watchOS)
+    private var menu: some View {
         Menu {
             content
         } label: {
@@ -127,4 +137,5 @@ struct AIMoreMenu<Content: View>: View {
         #endif
         .aiTooltip(label)
     }
+    #endif
 }
