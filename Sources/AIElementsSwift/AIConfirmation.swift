@@ -130,7 +130,8 @@ public struct AIConfirmationParameter: Identifiable, Equatable, Sendable {
 /// A card asking the user to approve, deny, or edit a proposed tool call.
 ///
 /// The view never executes anything: it reports the user's intent through
-/// callbacks and renders the approval state supplied by the host.
+/// callbacks and renders the approval state supplied by the host. Give it `.id(callID)` when one place on screen
+/// shows several requests in turn, so a decision or an edit never carries over to the next one.
 public struct AIConfirmation: View {
     private let toolName: String
     private let parameters: [AIConfirmationParameter]
@@ -147,6 +148,7 @@ public struct AIConfirmation: View {
     @State private var isEditing: Bool
     /// What the person changed the input to, or `nil` while it is still what was proposed.
     @State private var editedInput: String?
+    @State private var didDiscardEdit = false
     @State private var approveCount: Int = 0
     @State private var denyCount: Int = 0
     @State private var editCount: Int = 0
@@ -195,8 +197,9 @@ public struct AIConfirmation: View {
             actionRow
         }
         .aiContentGroup()
-        .onChange(of: proposedInput) {
+        .onChange(of: proposedInput) { old, _ in
             // An edit of the earlier proposal must not be sent as an answer to this one.
+            didDiscardEdit = didDiscardEdit || approvedEdit(of: old) != nil
             editedInput = nil
             isEditing = false
         }
@@ -271,8 +274,20 @@ public struct AIConfirmation: View {
                 .foregroundStyle(theme.muted)
             if input.isEmpty {
                 Text("Empty").font(.footnote).foregroundStyle(theme.muted)
+            } else if let shown = Self.masking(parameters, in: input) {
+                AIToolInput(shown)
             } else {
-                AIToolInput(Self.masking(parameters, in: input))
+                Label("Hidden: this input has protected values that can't be told apart from the rest.",
+                      systemImage: "eye.slash")
+                    .font(.footnote)
+                    .foregroundStyle(theme.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if didDiscardEdit {
+                Text("The request changed, so your edit was discarded.")
+                    .font(.footnote)
+                    .foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -280,7 +295,11 @@ public struct AIConfirmation: View {
 
     private var input: String { editedInput ?? proposedInput ?? "" }
 
-    private var approvedEdit: String? { Self.edit(input, of: proposedInput) }
+    private var approvedEdit: String? { approvedEdit(of: proposedInput) }
+
+    private func approvedEdit(of proposed: String?) -> String? {
+        editedInput.flatMap { Self.edit($0, of: proposed) }
+    }
 
     /// The edited input, or `nil` when it is still what was proposed.
     static func edit(_ input: String, of proposed: String?) -> String? {
@@ -288,7 +307,7 @@ public struct AIConfirmation: View {
     }
 
     /// Hides the values of sensitive parameters wherever the input repeats them.
-    static func masking(_ parameters: [AIConfirmationParameter], in input: String) -> String {
+    static func masking(_ parameters: [AIConfirmationParameter], in input: String) -> String? {
         let sensitive = parameters.filter(\.isSensitive)
         guard !sensitive.isEmpty else { return input }
         return AIToolInput.masking(

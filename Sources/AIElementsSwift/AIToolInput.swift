@@ -124,7 +124,7 @@ public struct AIToolInput: View {
     }
 
     /// The quoted text at the start of `text`, with its quotes.
-    static func stringToken(at text: Substring) -> Substring {
+    private static func stringToken(at text: Substring) -> Substring {
         var isEscaped = false
         var index = text.unicodeScalars.index(after: text.startIndex)
         while index < text.endIndex {
@@ -159,54 +159,68 @@ public struct AIToolInput: View {
 
     private static let mask = "••••••"
 
-    /// The input with every value of the named fields hidden, and every other value that is or contains one of
-    /// `values`. Values are compared after decoding, so an escaped secret is found too.
-    static func masking(names: Set<String>, values: [String], in text: String) -> String {
-        let values = values.sorted { $0.count > $1.count }
+    /// The input with the top-level fields called one of `names` hidden, and one of `values` hidden wherever else it
+    /// appears. Text is compared after decoding, so an escaped secret is found too. `nil` when the secrets cannot be
+    /// told apart from the rest; then none of the input is safe to show.
+    static func masking(names: Set<String>, values: [String], in text: String) -> String? {
+        // A shorter value would match too much. It is still hidden in its own field.
+        let long = values.filter { $0.count >= 4 }.sorted { $0.count > $1.count }
+        func hiding(_ value: String) -> String { long.reduce(value) { $0.replacingOccurrences(of: $1, with: mask) } }
+
+        let scalars = Array(text.unicodeScalars)
         guard (try? JSONSerialization.jsonObject(with: Data(text.utf8), options: .fragmentsAllowed)) != nil else {
-            return values.reduce(text) { $0.replacingOccurrences(of: $1, with: mask) }
+            let start = scalars.first { !$0.properties.isWhitespace && !isHidden($0, after: nil, before: nil) }
+            let looksLikeJSON = start.map { "{[\"".unicodeScalars.contains($0) } ?? false
+            let hidden = hiding(text)
+            return looksLikeJSON || values.contains { hidden.contains($0) } ? nil : hidden
         }
+
         var shown = ""
-        var rest = Substring(text)
-        // Whether the value being read, and each object or array around it, belongs to a named field.
+        var index = 0
+        var depth = 0
+        // Whether the value being read belongs to a named top-level field.
         var isNamed = false
-        var enclosing: [Bool] = []
-        while let character = rest.first {
-            if character == "\"" {
-                let token = stringToken(at: rest)
-                rest = rest[token.endIndex...]
-                let value = decoded(String(token)) ?? String(token)
-                if rest.drop(while: \.isWhitespace).first == ":" {
-                    isNamed = names.contains(value) || enclosing.last == true
-                    shown += token
-                } else if isNamed || values.contains(value) {
+        while index < scalars.count {
+            let start = index
+            switch scalars[index] {
+            case "\"":
+                index += 1
+                while index < scalars.count, scalars[index] != "\"" { index += scalars[index] == "\\" ? 2 : 1 }
+                index += 1
+                guard index <= scalars.count, let value = decoded(string(scalars[start..<index])) else { return nil }
+                let isKey = scalars[index...].first { !$0.properties.isWhitespace } == ":"
+                if isKey, depth == 1 { isNamed = names.contains(value) }
+                if isNamed, !isKey || depth > 1 {
                     shown += "\"\(mask)\""
                 } else {
-                    // Very short secrets match too much to hide inside other text.
-                    let hidden = values.filter { $0.count >= 4 }
-                        .reduce(value) { $0.replacingOccurrences(of: $1, with: mask) }
-                    shown += hidden == value ? String(token) : encoded(hidden)
+                    let hidden = hiding(value)
+                    shown += hidden == value ? string(scalars[start..<index]) : encoded(hidden)
                 }
-            } else if character == "{" || character == "[" {
-                enclosing.append(isNamed)
-                shown.append(character)
-                rest = rest.dropFirst()
-            } else if character == "}" || character == "]" {
-                enclosing.removeLast()
-                isNamed = enclosing.last ?? false
-                shown.append(character)
-                rest = rest.dropFirst()
-            } else if character == "," || character == ":" || character.isWhitespace {
-                if character == "," { isNamed = enclosing.last ?? false }
-                shown.append(character)
-                rest = rest.dropFirst()
-            } else {
-                let token = rest.prefix { !",]}".contains($0) && !$0.isWhitespace }
-                rest = rest[token.endIndex...]
-                shown += isNamed || values.contains(String(token)) ? "\"\(mask)\"" : String(token)
+            case "{", "[", "}", "]", ":", ",", " ", "\n", "\r", "\t":
+                let scalar = scalars[index]
+                if scalar == "{" || scalar == "[" { depth += 1 }
+                if scalar == "}" || scalar == "]" { depth -= 1 }
+                if depth < 0 { return nil }
+                if scalar == ",", depth == 1 { isNamed = false }
+                shown.unicodeScalars.append(scalar)
+                index += 1
+            case "-", "0"..."9", "t", "f", "n":
+                while index < scalars.count, "+-.0123456789Eaeflnrstu".unicodeScalars.contains(scalars[index]) {
+                    index += 1
+                }
+                let token = string(scalars[start..<index])
+                shown += isNamed || long.contains(token) ? "\"\(mask)\"" : token
+            default:
+                return nil
             }
         }
-        return shown
+        return depth == 0 ? shown : nil
+    }
+
+    private static func string(_ scalars: ArraySlice<Unicode.Scalar>) -> String {
+        var view = String.UnicodeScalarView()
+        view.append(contentsOf: scalars)
+        return String(view)
     }
 
     private static func encoded(_ value: String) -> String {

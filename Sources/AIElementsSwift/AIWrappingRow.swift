@@ -2,6 +2,8 @@ import SwiftUI
 
 /// A row whose parts move onto further lines at accessibility text sizes, so none of them is squeezed to a few
 /// letters or cut off. At the other sizes it is an `HStack`.
+///
+/// Give a colour, shape or resizable image in it a frame: content that grows both ways counts as a spacer.
 public struct AIWrappingRow<Content: View>: View {
     private let alignment: VerticalAlignment
     private let spacing: CGFloat?
@@ -45,17 +47,17 @@ struct AIWrappingRowLayout: Layout {
         var x: CGFloat = 0
         for (index, part) in parts.enumerated() {
             guard case .content(let width, _) = part else {
-                lines[lines.count - 1].append(Placement(index: index, x: x, width: 0))
+                lines[lines.count - 1].append(Placement(index: index, x: min(x, available), width: 0))
                 continue
             }
             let before = lines[lines.count - 1].filter { parts[$0.index] != .spacer }
-            let isBesideIcon = before.count == 1 && before[0].width <= available * 0.25
+            let isBesideIcon = before.count == 1 && x < available && before[0].width <= available * 0.25
             // Half a point covers the rounding in a width this layout itself asked for.
             if !before.isEmpty, width > available - x + 0.5, !isBesideIcon {
                 lines.append([])
                 x = 0
             }
-            let placed = min(width, available - x)
+            let placed = max(0, min(width, available - x))
             lines[lines.count - 1].append(Placement(index: index, x: x, width: placed))
             x += placed + spacing
         }

@@ -150,15 +150,23 @@ struct WrappingRowTests {
 
     @Test("No part is wider than the row")
     func widths() {
-        for line in lines([.content(30), .content(500), .content(900), .content(40)]) {
-            for part in line { #expect(part.x + part.width <= 300) }
+        for parts: [AIWrappingRowLayout.Part] in [
+            [.content(30), .content(500), .content(900), .content(40)],
+            [.content(30), .content(500), .spacer, .content(120), .spacer],
+            [.content(30), .content(500, grows: true), .spacer],
+        ] {
+            for available: CGFloat in [300, 20, 0] {
+                for part in AIWrappingRowLayout.lines(parts, available: available, spacing: 8).joined() {
+                    #expect(part.width >= 0 && part.x + part.width <= available)
+                }
+            }
         }
     }
 }
 
 @Suite("Secrets in an input waiting for approval")
 struct InputMaskingTests {
-    private func masked(_ input: String, name: String = "token", value: String) -> String {
+    private func masked(_ input: String, name: String = "token", value: String) -> String? {
         AIConfirmation.masking([AIConfirmationParameter(name: name, value: value, isSensitive: true)], in: input)
     }
 
@@ -174,7 +182,38 @@ struct InputMaskingTests {
     @Test("A named field is hidden whole, also when its value has changed or is nested")
     func named() {
         #expect(masked(#"{"token": {"a": "x", "b": [1]}, "to": "me"}"#, value: "old")
-            == #"{"token": {"a": "••••••", "b": ["••••••"]}, "to": "me"}"#)
+            == #"{"token": {"••••••": "••••••", "••••••": ["••••••"]}, "to": "me"}"#)
+    }
+
+    @Test("Only the field itself is hidden, not one of the same name deeper down")
+    func nestedName() {
+        #expect(masked(#"{"id": "s", "item": {"id": "row 7"}, "count": 1}"#, name: "id", value: "1")
+            == #"{"id": "••••••", "item": {"id": "row 7"}, "count": 1}"#)
+    }
+
+    @Test("A secret used as a name is hidden")
+    func secretKey() { #expect(masked(#"{"sk-live-1": true}"#, value: "sk-live-1") == #"{"••••••": true}"#) }
+
+    @Test("A mark that joins the opening quote neither crashes nor reveals the field",
+          arguments: ["\u{301}", "\u{200D}", "\u{FE0F}"])
+    func joinedQuote(mark: String) {
+        let braces = "{\"a\": \"\(mark)}}\"}"
+        #expect(masked(braces, value: "secret").map { Array($0.utf8) } == Array(braces.utf8))
+        #expect(masked("{\"token\": \"\(mark)abc, def\"}", value: "old") == #"{"token": "••••••"}"#)
+    }
+
+    @Test("Input that cannot be read safely is not shown", arguments: [
+        "{\"token\": \"sec", "\u{FEFF}{\"token\":\"changed\"}", "{\"token\": \"changed\"} {",
+    ])
+    func unreadable(input: String) {
+        let shown = masked(input, value: "old")
+        #expect(shown == nil || !shown!.contains("sec") && !shown!.contains("changed"))
+    }
+
+    @Test("In plain text the secret itself is hidden")
+    func plainText() {
+        #expect(masked("curl -H secret https://a.b", value: "secret") == "curl -H •••••• https://a.b")
+        #expect(masked("page 1", value: "1") == nil)
     }
 
     @Test("The longer of two overlapping secrets goes first")
