@@ -206,7 +206,7 @@ public struct AIAttachmentGallery: View {
             VStack(alignment: .leading, spacing: 10) {
                 header
                 if layout == .grid {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 10)], spacing: 10) {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 10, alignment: .top)], spacing: 10) {
                         ForEach(items) { item in
                             gridCard(item)
                         }
