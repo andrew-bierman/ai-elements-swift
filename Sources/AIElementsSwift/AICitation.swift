@@ -82,7 +82,7 @@ public struct AICitation: View {
         }
         .buttonStyle(.bordered)
         .buttonBorderShape(.capsule)
-        .aiSmallControlSize()
+        .controlSize(.small)
         .sensoryFeedback(.selection, trigger: isPresented)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: isPresented)
         .aiRectBoundsPopover(isPresented: $isPresented) {

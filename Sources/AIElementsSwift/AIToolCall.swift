@@ -250,7 +250,7 @@ public struct AIToolCall: View {
                             .foregroundStyle(theme.muted)
                         Text(verbatim: value)
                             .font(.footnote.monospaced())
-                            .aiTextSelectionEnabled()
+                            .textSelection(.enabled)
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 0)
                     }
@@ -311,7 +311,7 @@ public struct AIToolCall: View {
                 AISidewaysScroll(showsIndicators: false) {
                     Text(verbatim: preview.text)
                         .font(.footnote.monospaced())
-                        .aiTextSelectionEnabled()
+                        .textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(10)
                 }
@@ -350,7 +350,7 @@ public struct AIToolCall: View {
                 Text(verbatim: message)
                     .font(.footnote.monospaced())
                     .foregroundStyle(.primary)
-                    .aiTextSelectionEnabled()
+                    .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)

@@ -375,7 +375,7 @@ public struct AIMCPServerCard: View {
                     AIIcon(.search, size: 12)
                         .foregroundStyle(theme.muted)
                     TextField("Filter tools…", text: $toolQuery)
-                        .aiPlainTextFieldStyle()
+                        .textFieldStyle(.plain)
                         .font(.caption)
                 }
             }
@@ -508,7 +508,7 @@ public struct AIMCPServerList: View {
                     AIIcon(.search, size: 13)
                         .foregroundStyle(theme.muted)
                     TextField("Search servers or tools…", text: $searchQuery)
-                        .aiPlainTextFieldStyle()
+                        .textFieldStyle(.plain)
                         .font(.footnote)
                 }
                 .padding(.horizontal, 12)

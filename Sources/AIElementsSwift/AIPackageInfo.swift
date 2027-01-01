@@ -758,7 +758,7 @@ public struct AIPackageInfo: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .aiTooltip(copiedSpec ? "Copied" : "Copy package identifier")
+                .help(copiedSpec ? "Copied" : "Copy package identifier")
                 .accessibilityLabel(copiedSpec ? "Copied package identifier" : "Copy package identifier for \(name)")
 
                 if hasDetails {
@@ -774,7 +774,7 @@ public struct AIPackageInfo: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .aiTooltip(isExpanded ? "Hide details" : "Show details")
+                    .help(isExpanded ? "Hide details" : "Show details")
                     .accessibilityLabel("Toggle package details for \(name)")
                     .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
                     .accessibilityHint("Shows dependencies, changelog notes, and advisories")

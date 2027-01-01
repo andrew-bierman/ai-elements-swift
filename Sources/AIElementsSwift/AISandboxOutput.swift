@@ -359,7 +359,7 @@ public struct AISandboxOutput: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)
-        .aiTooltip(label)
+        .help(label)
     }
 
     // MARK: - Tabs
@@ -368,7 +368,7 @@ public struct AISandboxOutput: View {
         Picker("Output", selection: Binding(get: { activeTab }, set: { selectedTab = $0 })) {
             ForEach(tabs) { Text($0.label).tag($0) }
         }
-        .aiSegmentedPickerStyle()
+        .pickerStyle(.segmented)
         .labelsHidden()
         .onChange(of: selectedTab) { showFullOutput = false }
     }
@@ -407,7 +407,7 @@ public struct AISandboxOutput: View {
                     Text(verbatim: displayText)
                         .font(.footnote.monospaced())
                         .foregroundStyle(isError ? .red : .primary)
-                        .aiTextSelectionEnabled()
+                        .textSelection(.enabled)
                         .fixedSize()
                 }
                 if truncated.isTruncated {

@@ -406,7 +406,7 @@ public struct AIFileTree: View {
                 .foregroundStyle(theme.muted)
             TextField("Filter files…", text: $searchQuery)
                 .font(.footnote)
-                .aiPlainTextFieldStyle()
+                .textFieldStyle(.plain)
                 .accessibilityLabel("Filter files")
             if !searchQuery.isEmpty {
                 Button {

@@ -135,7 +135,7 @@ public struct AIReasoning: View {
                     AIResponse(summary, inlineContent: Self.summaryInlineContent)
                         .font(.footnote)
                         .foregroundStyle(theme.muted)
-                        .aiTextSelectionEnabled()
+                        .textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }

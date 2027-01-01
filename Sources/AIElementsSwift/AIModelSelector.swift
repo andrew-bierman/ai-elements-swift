@@ -51,7 +51,7 @@ public struct AIModelSelector: View {
                     .buttonStyle(.plain)
                     .sensoryFeedback(.selection, trigger: selectedID)
                     .disabled(choice.disabledReason != nil)
-                    .aiTooltip(choice.disabledReason ?? choice.title)
+                    .help(choice.disabledReason ?? choice.title)
                     .accessibilityHint(choice.disabledReason ?? "Select \(choice.title)")
                     .accessibilityAddTraits(choice.id == selectedID ? [.isSelected, .isButton] : [.isButton])
                 }

@@ -86,7 +86,7 @@ public struct AITool: View {
             VStack(alignment: .leading, spacing: 4) {
                 heading(title)
                 Text(verbatim: text).font(.footnote.monospaced())
-                    .aiTextSelectionEnabled()
+                    .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

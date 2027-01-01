@@ -186,10 +186,10 @@ private let aiConversationScrollSpace = "ai-conversation-scroll"
 /// `onScrollGeometryChange`; does nothing on newer ones.
 private struct AIConversationContentFrameReader: ViewModifier {
     func body(content: Content) -> some View {
-        // `onScrollGeometryChange` requires iOS 18 / macOS 15 / tvOS 18 / watchOS 11 / visionOS 2
+        // `onScrollGeometryChange` requires iOS 18 / macOS 15 / visionOS 2
         // (Swift 6.0+ SDK); earlier OSes and toolchains take the preference fallback.
         #if compiler(>=6.0)
-        if #available(iOS 18.0, macOS 15.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *) {
+        if #available(iOS 18.0, macOS 15.0, visionOS 2.0, *) {
             content
         } else {
             publishingFrame(content)
@@ -217,7 +217,7 @@ private struct AIConversationScrollGeometryReader: ViewModifier {
 
     func body(content: Content) -> some View {
         #if compiler(>=6.0)
-        if #available(iOS 18.0, macOS 15.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *) {
+        if #available(iOS 18.0, macOS 15.0, visionOS 2.0, *) {
             content.onScrollGeometryChange(for: AIConversationScrollGeometry.self) { geometry in
                 AIConversationScrollGeometry(
                     contentOffsetY: geometry.contentOffset.y,
@@ -405,7 +405,7 @@ public struct AIConversationScrollButton: View {
             .frame(minWidth: 22, minHeight: 22)
         }
         .aiFloatingButtonStyle()
-        .aiRegularControlSize()
+        .controlSize(.regular)
         .sensoryFeedback(.selection, trigger: tapCount)
         .accessibilityLabel(Self.accessibilityLabel(for: unreadCount))
         .accessibilityHint("Scrolls to the newest message")

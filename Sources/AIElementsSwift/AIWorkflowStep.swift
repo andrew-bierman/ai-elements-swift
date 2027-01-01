@@ -208,7 +208,7 @@ public struct AIWorkflowStep: View {
                     .foregroundStyle(theme.muted)
                 Text(verbatim: text)
                     .font(monospaced ? .footnote.monospaced() : .footnote)
-                    .aiTextSelectionEnabled()
+                    .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

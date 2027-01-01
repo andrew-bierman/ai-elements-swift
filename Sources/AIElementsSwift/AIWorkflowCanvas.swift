@@ -326,7 +326,7 @@ public struct AIWorkflowCanvas: View {
                 .frame(minHeight: theme.minimumInteractiveSize)
                 .contentShape(Rectangle())
         }
-        .aiBorderlessMenuStyle()
+        .menuStyle(.borderlessButton)
         .fixedSize()
         .accessibilityLabel("Zoom")
         .accessibilityValue(viewport.zoomPercentLabel)

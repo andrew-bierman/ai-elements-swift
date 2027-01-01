@@ -43,7 +43,7 @@ private struct AILiquidGlassSurfaceModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         #if compiler(>=6.2) && !os(visionOS)
-        if #available(iOS 26.0, macOS 26.0, tvOS 26.0, watchOS 26.0, *) {
+        if #available(iOS 26.0, macOS 26.0, *) {
             switch AILiquidGlassMaterial.resolve(isAvailable: true, reduceTransparency: reduceTransparency) {
             case .glass:
                 content.glassEffect(glass, in: RoundedRectangle(cornerRadius: cornerRadius))
@@ -71,7 +71,7 @@ private struct AILiquidGlassSurfaceModifier: ViewModifier {
     }
 
     #if compiler(>=6.2) && !os(visionOS)
-    @available(iOS 26.0, macOS 26.0, tvOS 26.0, watchOS 26.0, *)
+    @available(iOS 26.0, macOS 26.0, *)
     private var glass: Glass {
         switch style {
         case .regular: .regular

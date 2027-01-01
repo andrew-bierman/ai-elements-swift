@@ -142,7 +142,7 @@ public struct AICodeBlock: View {
             }
             highlighted(tokens)
                 .font(.footnote.monospaced())
-                .aiTextSelectionEnabled()
+                .textSelection(.enabled)
                 .fixedSize(horizontal: !isWrapped, vertical: true)
                 .frame(maxWidth: isWrapped ? CGFloat.infinity : nil, alignment: .leading)
         }

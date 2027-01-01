@@ -373,7 +373,7 @@ public struct AIQuestion: View {
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(theme.muted)
             TextField(freeformPlaceholder, text: $freeformText, axis: .vertical)
-                .aiTextFieldStyle()
+                .textFieldStyle(.roundedBorder)
                 .font(.subheadline)
                 .accessibilityLabel("Additional input")
                 .accessibilityHint("Optional freeform response")

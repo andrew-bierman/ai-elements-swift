@@ -148,7 +148,7 @@ public struct AIConversationSearchBar: View {
             HStack(spacing: 8) {
                 AIIcon(.search, size: 14).foregroundStyle(theme.muted).accessibilityHidden(true)
                 TextField("Search conversation", text: $query)
-                    .aiPlainTextFieldStyle()
+                    .textFieldStyle(.plain)
                     .focused($fieldFocused)
                     .onSubmit(onNext)
                     .accessibilityLabel("Search conversation")

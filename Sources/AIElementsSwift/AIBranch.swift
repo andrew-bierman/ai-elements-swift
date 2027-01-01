@@ -205,7 +205,7 @@ public struct AIBranch: View {
             .frame(minHeight: controlSize)
             .contentShape(Rectangle())
         }
-        .aiBorderlessMenuStyle()
+        .menuStyle(.borderlessButton)
         .accessibilityLabel("Choose branch")
         .accessibilityValue(currentSummary?.title ?? AIBranchNavigation.accessibilityValue(selection: selection, count: count))
         .accessibilityHint("Select a conversation branch")

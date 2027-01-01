@@ -203,7 +203,7 @@ public struct AIPromptTemplatePicker: View {
                     .foregroundStyle(theme.muted)
                     .accessibilityHidden(true)
                 TextField("Search templates…", text: $searchQuery)
-                    .aiPlainTextFieldStyle()
+                    .textFieldStyle(.plain)
                     .font(.footnote)
                 if !searchQuery.isEmpty {
                     Button {
@@ -338,7 +338,7 @@ public struct AIPromptTemplatePicker: View {
                                         set: { slotValues[variable] = $0 }
                                     )
                                 )
-                                .aiTextFieldStyle()
+                                .textFieldStyle(.roundedBorder)
                                 .font(.footnote)
                             }
                         }
@@ -350,7 +350,7 @@ public struct AIPromptTemplatePicker: View {
                     .foregroundStyle(.primary)
                     .padding(10)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .aiTextSelectionEnabled()
+                    .textSelection(.enabled)
 
                 AIWrappingRow(spacing: 8) {
                     Button {

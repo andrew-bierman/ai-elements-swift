@@ -32,7 +32,7 @@ public struct AIResponse: View {
                     AIMarkdownTable(rows: rows.map { $0.map(attributed) })
                 }
             }
-        }.lineSpacing(4).aiTextSelectionEnabled()
+        }.lineSpacing(4).textSelection(.enabled)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 

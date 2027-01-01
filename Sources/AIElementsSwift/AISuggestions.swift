@@ -95,10 +95,10 @@ public struct AISuggestions: View {
         }
         .buttonStyle(.bordered)
         .buttonBorderShape(.capsule)
-        .aiRegularControlSize()
+        .controlSize(.regular)
         .accessibilityLabel(suggestion.title)
         .accessibilityHint("Use this suggestion")
-        .aiTooltip(suggestion.title)
+        .help(suggestion.title)
     }
 }
 

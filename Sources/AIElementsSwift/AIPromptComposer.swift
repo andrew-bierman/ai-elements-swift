@@ -254,7 +254,7 @@ public struct AIPromptComposer<LeadingTools: View, TrailingTools: View>: View {
                 attachmentTray
             } editor: {
                 TextField(placeholder, text: $text, axis: .vertical)
-                    .aiPlainTextFieldStyle()
+                    .textFieldStyle(.plain)
                     .lineLimit(1...8)
                     .focused($isEditorFocused)
                     .disabled(state.isDisabled)
@@ -348,7 +348,7 @@ public struct AIPromptComposer<LeadingTools: View, TrailingTools: View>: View {
 
         case .submitting:
             ProgressView()
-                .aiSmallControlSize()
+                .controlSize(.small)
                 .frame(minWidth: theme.minimumInteractiveSize, minHeight: theme.minimumInteractiveSize)
                 .accessibilityLabel(AIPromptSubmissionPolicy.primaryActionAccessibilityLabel(for: primaryAction))
         }

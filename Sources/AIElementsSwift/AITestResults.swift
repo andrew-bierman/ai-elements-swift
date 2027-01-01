@@ -575,7 +575,7 @@ public struct AITestResults: View {
             Text(message)
                 .font(.caption.monospaced())
                 .foregroundStyle(.red)
-                .aiTextSelectionEnabled()
+                .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             Button {

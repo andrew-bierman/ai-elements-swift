@@ -247,7 +247,7 @@ public struct AIConfirmation: View {
                 AIWrappingRow(alignment: .firstTextBaseline, spacing: 6) {
                     Text(parameter.name).font(.footnote).foregroundStyle(theme.muted)
                     Text(verbatim: value).font(.footnote.monospaced())
-                        .aiTextSelectionEnabled()
+                        .textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                 }
@@ -318,7 +318,7 @@ public struct AIConfirmation: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Edit input").font(.caption.weight(.semibold)).foregroundStyle(theme.muted)
             TextField("Input", text: Binding(get: { input }, set: { editedInput = $0 }), axis: .vertical)
-                .aiTextFieldStyle()
+                .textFieldStyle(.roundedBorder)
                 .font(.footnote.monospaced())
                 .accessibilityLabel("Input")
                 .accessibilityHint("Edit the value before sending it back")

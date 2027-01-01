@@ -44,7 +44,7 @@ public struct AIToolInput: View {
                         Text(field.label)
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(theme.muted)
-                        Text(verbatim: field.value).font(.callout).aiTextSelectionEnabled()
+                        Text(verbatim: field.value).font(.callout).textSelection(.enabled)
                     }
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityElement(children: .combine)
@@ -72,7 +72,7 @@ public struct AIToolInput: View {
     private var raw: some View {
         Text(verbatim: text)
             .font(.footnote.monospaced())
-            .aiTextSelectionEnabled()
+            .textSelection(.enabled)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
     }

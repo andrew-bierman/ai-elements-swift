@@ -293,7 +293,7 @@ public struct AIAudioPlayer: View {
                 Circle().fill(theme.accent)
                 if isLoading {
                     ProgressView()
-                        .aiSmallControlSize()
+                        .controlSize(.small)
                         .tint(.white)
                 } else {
                     Image(systemName: isPlaying ? "pause.fill" : "play.fill")
