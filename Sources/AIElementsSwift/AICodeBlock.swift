@@ -103,13 +103,19 @@ public struct AICodeBlock: View {
             } label: {
                 Label("Display Options", systemImage: "ellipsis")
                     .labelStyle(.iconOnly)
+                    #if !os(macOS)
                     .frame(minWidth: theme.minimumInteractiveSize, minHeight: theme.minimumInteractiveSize)
                     .contentShape(Rectangle())
+                    #endif
             }
             .aiBorderlessMenuStyle()
             .fixedSize()
+            #if os(macOS)
+            .menuIndicator(.hidden)
+            #else
             // A menu ignores a larger content shape, so give back the space its touch area adds.
             .padding(-max(0, (theme.minimumInteractiveSize - menuIconSize) / 2))
+            #endif
         }
     }
 
