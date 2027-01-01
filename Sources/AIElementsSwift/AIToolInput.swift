@@ -165,7 +165,7 @@ public struct AIToolInput: View {
     static func masking(names: Set<String>, values: [String], in text: String) -> String? {
         // A shorter value would match too much. It is still hidden in its own field.
         let long = values.filter { $0.count >= 4 }.sorted { $0.count > $1.count }
-        func hiding(_ value: String) -> String { long.reduce(value) { $0.replacingOccurrences(of: $1, with: mask) } }
+        func hiding(_ value: String) -> String { long.reduce(value) { $0.replacingOccurrences(of: $1, with: mask, options: .literal) } }
 
         let scalars = Array(text.unicodeScalars)
         guard (try? JSONSerialization.jsonObject(with: Data(text.utf8), options: .fragmentsAllowed)) != nil else {
@@ -180,6 +180,9 @@ public struct AIToolInput: View {
         var depth = 0
         // Whether the value being read belongs to a named top-level field.
         var isNamed = false
+        // Whether the last name read, at any depth, is one of `names`.
+        var followsName = false
+        func isSecret(_ value: String) -> Bool { isNamed || followsName && values.contains(value) }
         while index < scalars.count {
             let start = index
             switch scalars[index] {
@@ -190,12 +193,13 @@ public struct AIToolInput: View {
                 guard index <= scalars.count, let value = decoded(string(scalars[start..<index])) else { return nil }
                 let isKey = scalars[index...].first { !$0.properties.isWhitespace } == ":"
                 if isKey, depth == 1 { isNamed = names.contains(value) }
-                if isNamed, !isKey || depth > 1 {
+                if isKey ? isNamed && depth > 1 : isSecret(value) {
                     shown += "\"\(mask)\""
                 } else {
                     let hidden = hiding(value)
                     shown += hidden == value ? string(scalars[start..<index]) : encoded(hidden)
                 }
+                if isKey { followsName = names.contains(value) }
             case "{", "[", "}", "]", ":", ",", " ", "\n", "\r", "\t":
                 let scalar = scalars[index]
                 if scalar == "{" || scalar == "[" { depth += 1 }
@@ -209,7 +213,7 @@ public struct AIToolInput: View {
                     index += 1
                 }
                 let token = string(scalars[start..<index])
-                shown += isNamed || long.contains(token) ? "\"\(mask)\"" : token
+                shown += isSecret(token) || long.contains(token) ? "\"\(mask)\"" : token
             default:
                 return nil
             }

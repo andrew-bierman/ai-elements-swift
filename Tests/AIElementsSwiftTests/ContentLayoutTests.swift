@@ -191,6 +191,12 @@ struct InputMaskingTests {
             == #"{"id": "••••••", "item": {"id": "row 7"}, "count": 1}"#)
     }
 
+    @Test("A short secret is hidden in its field at any depth")
+    func nestedShort() {
+        #expect(masked(#"{"auth": {"pin": "123", "n": "123"}}"#, name: "pin", value: "123")
+            == #"{"auth": {"pin": "••••••", "n": "123"}}"#)
+    }
+
     @Test("A secret used as a name is hidden")
     func secretKey() { #expect(masked(#"{"sk-live-1": true}"#, value: "sk-live-1") == #"{"••••••": true}"#) }
 

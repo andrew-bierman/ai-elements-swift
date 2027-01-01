@@ -194,12 +194,18 @@ public struct AIConfirmation: View {
             } else if !input.isEmpty || approvedEdit != nil {
                 inputSection
             }
+            if didDiscardEdit, editedInput == nil {
+                Text("The request changed, so your edit was discarded.")
+                    .font(.footnote)
+                    .foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             actionRow
         }
         .aiContentGroup()
         .onChange(of: proposedInput) { old, _ in
             // An edit of the earlier proposal must not be sent as an answer to this one.
-            didDiscardEdit = didDiscardEdit || approvedEdit(of: old) != nil
+            didDiscardEdit = state == .pending && approvedEdit(of: old) != nil && editedInput != proposedInput
             editedInput = nil
             isEditing = false
         }
@@ -277,14 +283,8 @@ public struct AIConfirmation: View {
             } else if let shown = Self.masking(parameters, in: input) {
                 AIToolInput(shown)
             } else {
-                Label("Hidden: this input has protected values that can't be told apart from the rest.",
-                      systemImage: "eye.slash")
-                    .font(.footnote)
-                    .foregroundStyle(theme.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if didDiscardEdit {
-                Text("The request changed, so your edit was discarded.")
+                Label("Hidden, because protected values can't be told apart from the rest. You can't see all of what "
+                      + "you would approve.", systemImage: "eye.slash")
                     .font(.footnote)
                     .foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
