@@ -147,21 +147,16 @@ public struct AIFeedbackControl: View {
     }
 
     public var body: some View {
-        AILiquidGlassContainer(spacing: 8) {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 2) {
-                    ratingButton(.up)
-                    ratingButton(.down)
-                }
-                .padding(.horizontal, 4)
-                .liquidGlassSurface(style: .interactive, cornerRadius: 999)
-                .overlay(Capsule().stroke(theme.border, lineWidth: 0.75))
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 2) {
+                ratingButton(.up)
+                ratingButton(.down)
+            }
 
-                if !reasons.isEmpty {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 6) {
-                            ForEach(reasons) { reason in chip(reason) }
-                        }
+            if !reasons.isEmpty {
+                AISidewaysScroll(showsIndicators: false) {
+                    HStack(spacing: 6) {
+                        ForEach(reasons) { reason in chip(reason) }
                     }
                 }
             }
@@ -206,18 +201,8 @@ public struct AIFeedbackControl: View {
         } label: {
             Text(reason.label)
                 .font(.caption.weight(.medium))
-                .padding(.horizontal, 12)
-                .frame(minHeight: theme.minimumInteractiveSize)
-                .foregroundStyle(isSelected ? theme.accent : theme.muted)
-                .liquidGlassSurface(style: .interactive, cornerRadius: 999)
-                .overlay(
-                    Capsule()
-                        .fill(isSelected ? theme.accent.opacity(0.14) : Color.clear)
-                )
-                .overlay(Capsule().stroke(isSelected ? theme.accent : theme.border, lineWidth: 1))
-                .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .aiChoiceButtonStyle(isSelected: isSelected)
         .sensoryFeedback(.selection, trigger: reasonCount)
         .accessibilityLabel(reason.label)
         .accessibilityAddTraits(isSelected ? .isSelected : [])

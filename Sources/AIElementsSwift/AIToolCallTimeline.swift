@@ -112,23 +112,16 @@ public struct AIToolCallTimeline: View {
     }
 
     public var body: some View {
-        AILiquidGlassContainer(spacing: 0) {
-            Group {
-                if isLive {
-                    TimelineView(.periodic(from: .now, by: 1)) { context in
-                        timelineContent(now: context.date)
-                    }
-                } else {
-                    timelineContent(now: settledDate)
+        Group {
+            if isLive {
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    timelineContent(now: context.date)
                 }
+            } else {
+                timelineContent(now: settledDate)
             }
-            .padding(12)
-            .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                    .stroke(theme.border, lineWidth: 1)
-            )
         }
+        .aiContentGroup()
         .sensoryFeedback(.success, trigger: finishedCount)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Tool timeline")
@@ -144,7 +137,7 @@ public struct AIToolCallTimeline: View {
     }
 
     private func header(now: Date) -> some View {
-        HStack(spacing: 6) {
+        AIWrappingRow(spacing: 6) {
             Text(summaryText).font(.footnote.weight(.semibold))
             Spacer(minLength: 8)
             if let total = AIToolCallTimelineFormat.totalDuration(steps, at: now),
@@ -173,15 +166,14 @@ public struct AIToolCallTimeline: View {
                         if isOpen { expanded.remove(step.id) } else { expanded.insert(step.id) }
                     }
                 } label: {
-                    HStack(spacing: 6) {
+                    AIWrappingRow(spacing: 6) {
                         Text(step.title).font(.footnote.weight(.medium))
                         Spacer(minLength: 8)
                         if let label = AIToolCallTimelineFormat.duration(step.duration(at: now)) {
                             Text(label).font(.caption.monospacedDigit()).foregroundStyle(theme.muted)
                         }
                         if step.hasDetails {
-                            AIIcon(isOpen ? .chevronDown : .chevronRight, size: iconSize * 0.8)
-                                .foregroundStyle(theme.muted).accessibilityHidden(true)
+                            AIChevron(isExpanded: isOpen)
                         }
                     }
                     .frame(minHeight: step.hasDetails ? theme.minimumInteractiveSize : nil)
@@ -212,8 +204,8 @@ public struct AIToolCallTimeline: View {
         if let text, !text.isEmpty {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.caption.weight(.semibold)).foregroundStyle(theme.muted)
-                Text(verbatim: text).font(.footnote.monospaced())
-                    .aiTextSelectionEnabled()
+                Text(verbatim: AIToolInput.revealingHiddenCharacters(in: text)).font(.footnote.monospaced())
+                    .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

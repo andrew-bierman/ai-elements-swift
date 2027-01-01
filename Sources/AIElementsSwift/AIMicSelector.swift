@@ -305,30 +305,24 @@ public struct AIMicSelector: View {
     }
 
     public var body: some View {
-        AILiquidGlassContainer(spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                header
-                if !permission.isAuthorized {
-                    Divider().overlay(theme.border)
-                    permissionBanner
-                }
-                if let level = resolvedLevel, permission.isAuthorized {
-                    Divider().overlay(theme.border)
-                    levelMeterBar(level: isMuted ? 0 : level)
-                }
-                if devices.count >= 4 {
-                    Divider().overlay(theme.border)
-                    searchBar
-                }
-                Divider().overlay(theme.border)
-                deviceList
+        VStack(alignment: .leading, spacing: 0) {
+            header
+            if !permission.isAuthorized {
+                Divider()
+                permissionBanner
             }
-            .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                    .stroke(theme.border, lineWidth: 1)
-            )
+            if let level = resolvedLevel, permission.isAuthorized {
+                Divider()
+                levelMeterBar(level: isMuted ? 0 : level)
+            }
+            if devices.count >= 4 {
+                Divider()
+                searchBar
+            }
+            Divider()
+            deviceList
         }
+        .aiContentGroup()
         .sensoryFeedback(.selection, trigger: selectionTrigger)
         .sensoryFeedback(.impact(flexibility: .soft), trigger: muteTrigger)
         .sensoryFeedback(.selection, trigger: refreshTrigger)
@@ -337,7 +331,7 @@ public struct AIMicSelector: View {
     }
 
     private var header: some View {
-        HStack(spacing: 8) {
+        AIWrappingRow(spacing: 8) {
             Image(systemName: isMuted ? "mic.slash.fill" : "mic.fill")
                 .font(.system(size: iconSize, weight: .medium))
                 .foregroundStyle(isMuted ? .red : theme.accent)
@@ -378,7 +372,7 @@ public struct AIMicSelector: View {
                     refreshTrigger += 1
                     onRefresh()
                 } label: {
-                    AIIcon(.rotateCcw, size: iconSize)
+                    AIIcon(.rotateCcw, scaledSize: iconSize)
                         .foregroundStyle(theme.muted)
                         .frame(
                             minWidth: theme.minimumInteractiveSize,
@@ -395,7 +389,7 @@ public struct AIMicSelector: View {
     }
 
     private var permissionBanner: some View {
-        HStack(spacing: 10) {
+        AIWrappingRow(spacing: 10) {
             Image(systemName: permission.systemImage)
                 .font(.system(size: iconSize, weight: .medium))
                 .foregroundStyle(permission == .undetermined ? .orange : .red)
@@ -418,17 +412,16 @@ public struct AIMicSelector: View {
         }
         .padding(.horizontal, padding)
         .padding(.vertical, 6)
-        .background(Color.orange.opacity(0.08))
     }
 
     private func levelMeterBar(level: Double) -> some View {
         let segments = AIMicLevelMeter.segments(level: level, barCount: 14)
         let peak = AIMicLevelMeter.peakState(forNormalizedLevel: level)
-        return HStack(spacing: 10) {
+        return AIWrappingRow(spacing: 10) {
             Text(isMuted ? "Muted" : "Input")
                 .font(.caption2.weight(.medium))
                 .foregroundStyle(theme.muted)
-                .frame(width: 42, alignment: .leading)
+                .frame(minWidth: 42, alignment: .leading)
 
             HStack(spacing: 3) {
                 ForEach(segments) { segment in
@@ -469,7 +462,7 @@ public struct AIMicSelector: View {
                 .foregroundStyle(theme.muted)
                 .accessibilityHidden(true)
             TextField("Filter microphones", text: $searchQuery)
-                .aiPlainTextFieldStyle()
+                .textFieldStyle(.plain)
                 .font(.footnote)
             if !searchQuery.isEmpty {
                 Button {
@@ -517,7 +510,7 @@ public struct AIMicSelector: View {
             selectionTrigger += 1
             onSelect(device)
         } label: {
-            HStack(spacing: 10) {
+            AIWrappingRow(spacing: 10) {
                 Image(systemName: device.transport.systemImage)
                     .font(.system(size: iconSize, weight: .medium))
                     .foregroundStyle(isSelected ? theme.accent : theme.muted)
@@ -525,33 +518,25 @@ public struct AIMicSelector: View {
                     .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 6) {
+                    AIWrappingRow(spacing: 6) {
                         Text(device.name)
                             .font(.callout.weight(isSelected ? .semibold : .regular))
                             .foregroundStyle(device.isAvailable ? .primary : theme.muted)
-                            .lineLimit(1)
                         if device.isDefault {
                             Text("Default")
                                 .font(.caption2.weight(.medium))
                                 .foregroundStyle(theme.accent)
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 2)
-                                .background(theme.accent.opacity(0.14), in: Capsule())
                         }
                         if !device.isAvailable {
                             Text("Offline")
                                 .font(.caption2.weight(.medium))
                                 .foregroundStyle(theme.muted)
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 2)
-                                .background(theme.surface, in: Capsule())
                         }
                     }
 
                     Text(device.subtitle ?? device.technicalSummary)
                         .font(.caption)
                         .foregroundStyle(theme.muted)
-                        .lineLimit(1)
                 }
 
                 Spacer(minLength: 8)
@@ -565,14 +550,7 @@ public struct AIMicSelector: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
             .frame(minHeight: theme.minimumInteractiveSize)
-            .background(
-                isSelected ? theme.accent.opacity(0.12) : Color.clear,
-                in: RoundedRectangle(cornerRadius: 10)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 10)
-                    .stroke(isSelected ? theme.accent.opacity(0.35) : Color.clear, lineWidth: 1)
-            )
+            .aiSelectionBackground(isSelected)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

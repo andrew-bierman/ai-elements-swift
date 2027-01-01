@@ -238,33 +238,26 @@ public struct AITaskList: View {
     }
 
     public var body: some View {
-        AILiquidGlassContainer(spacing: 0) {
-            VStack(alignment: .leading, spacing: 10) {
-                header
-                progressBar
-                if showsFilters && rollup.totalCount > 0 {
-                    filterBar
-                }
-                if visibleRows.isEmpty {
-                    Text(rollup.totalCount == 0 ? "No tasks yet" : "No tasks match this filter")
-                        .font(.footnote)
-                        .foregroundStyle(theme.muted)
-                        .padding(.vertical, 6)
-                } else {
-                    VStack(alignment: .leading, spacing: 4) {
-                        ForEach(visibleRows) { row in
-                            taskRow(row.item, depth: row.depth)
-                        }
+        VStack(alignment: .leading, spacing: 10) {
+            header
+            progressBar
+            if showsFilters && rollup.totalCount > 0 {
+                filterBar
+            }
+            if visibleRows.isEmpty {
+                Text(rollup.totalCount == 0 ? "No tasks yet" : "No tasks match this filter")
+                    .font(.footnote)
+                    .foregroundStyle(theme.muted)
+                    .padding(.vertical, 6)
+            } else {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(visibleRows) { row in
+                        taskRow(row.item, depth: row.depth)
                     }
                 }
             }
-            .padding(14)
-            .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                    .stroke(theme.border, lineWidth: 1)
-            )
         }
+        .aiContentGroup()
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.18) : nil, value: selectedFilter)
         .sensoryFeedback(.selection, trigger: selectedFilter)
         .sensoryFeedback(.selection, trigger: selectTrigger)
@@ -273,7 +266,7 @@ public struct AITaskList: View {
     }
 
     private var header: some View {
-        HStack(spacing: 8) {
+        AIWrappingRow(spacing: 8) {
             Text(title)
                 .font(.subheadline.weight(.semibold))
             Spacer()
@@ -287,21 +280,13 @@ public struct AITaskList: View {
     }
 
     private var progressBar: some View {
-        GeometryReader { proxy in
-            ZStack(alignment: .leading) {
-                Capsule()
-                    .fill(theme.surface)
-                Capsule()
-                    .fill(rollup.failedCount > 0 ? Color.orange : theme.accent)
-                    .frame(width: proxy.size.width * rollup.fractionCompleted)
-            }
-        }
-        .frame(height: 5)
-        .accessibilityHidden(true)
+        ProgressView(value: rollup.fractionCompleted)
+            .tint(rollup.failedCount > 0 ? Color.orange : theme.accent)
+            .accessibilityHidden(true)
     }
 
     private var filterBar: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
+        AISidewaysScroll(showsIndicators: false) {
             HStack(spacing: 6) {
                 ForEach(AITaskFilter.allCases, id: \.self) { filter in
                     let isSelected = selectedFilter == filter
@@ -311,11 +296,8 @@ public struct AITaskList: View {
                         Text(filter.label)
                             .font(.caption.weight(isSelected ? .semibold : .medium))
                             .foregroundStyle(isSelected ? theme.accent : theme.muted)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 5)
-                            .background(isSelected ? theme.accent.opacity(0.14) : theme.surface, in: Capsule())
                     }
-                    .buttonStyle(.plain)
+                    .aiChoiceButtonStyle(isSelected: isSelected)
                     .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : [.isButton])
                 }
             }
@@ -324,8 +306,8 @@ public struct AITaskList: View {
 
     private func taskRow(_ item: AITaskItem, depth: Int) -> some View {
         let clampedDepth = min(depth, 4)
-        let rowContent = HStack(alignment: .top, spacing: 8) {
-            AIIcon(item.status.iconName, size: iconSize)
+        let rowContent = AIWrappingRow(alignment: .top, spacing: 8) {
+            AIIcon(item.status.iconName, scaledSize: iconSize)
                 .foregroundStyle(tint(for: item.status))
                 .padding(.top, 2)
 
@@ -351,7 +333,6 @@ public struct AITaskList: View {
         .padding(.horizontal, 8)
         .padding(.leading, CGFloat(clampedDepth) * 16)
         .frame(minHeight: theme.minimumInteractiveSize)
-        .background(theme.surface.opacity(depth == 0 ? 0.8 : 0.45), in: RoundedRectangle(cornerRadius: 8))
         .contentShape(Rectangle())
 
         return Group {

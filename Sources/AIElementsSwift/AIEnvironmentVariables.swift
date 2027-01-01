@@ -627,24 +627,19 @@ public struct AIEnvironmentVariables: View {
         VStack(alignment: .leading, spacing: 0) {
             header
             if !variables.isEmpty && showsSearch {
-                Divider().overlay(theme.border)
+                Divider()
                 searchBar
             }
             if !variables.isEmpty && showsFilterBar && summary.secretCount > 0 && summary.plainCount > 0 {
                 if !showsSearch {
-                    Divider().overlay(theme.border)
+                    Divider()
                 }
                 filterBar
             }
-            Divider().overlay(theme.border)
+            Divider()
             variableList
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-        .overlay(
-            RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                .stroke(theme.border, lineWidth: 1)
-        )
+        .aiContentGroup()
         .animation(
             AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.16) : nil,
             value: revealedIDs
@@ -672,26 +667,21 @@ public struct AIEnvironmentVariables: View {
     // MARK: - Header
 
     private var header: some View {
-        HStack(spacing: 10) {
+        AIWrappingRow(spacing: 10) {
             Image(systemName: summary.secretCount > 0 ? "lock.shield" : "slider.horizontal.3")
                 .font(.system(size: iconSize, weight: .medium))
                 .foregroundStyle(summary.secretCount > 0 ? Color.orange : theme.muted)
                 .frame(width: 28, height: 28)
-                .background(theme.surface, in: RoundedRectangle(cornerRadius: 8))
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
+                AIWrappingRow(spacing: 6) {
                     Text(verbatim: title)
                         .font(.footnote.weight(.semibold))
-                        .lineLimit(1)
 
                     Text("\(summary.totalCount)")
                         .font(.caption2.monospacedDigit().weight(.medium))
                         .foregroundStyle(theme.muted)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(theme.surface, in: Capsule())
 
                     if let secretLabel = summary.secretBadgeLabel {
                         HStack(spacing: 3) {
@@ -702,9 +692,6 @@ public struct AIEnvironmentVariables: View {
                                 .font(.caption2.weight(.medium))
                         }
                         .foregroundStyle(.orange)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(Color.orange.opacity(0.12), in: Capsule())
                     }
                 }
             }
@@ -732,7 +719,7 @@ public struct AIEnvironmentVariables: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .aiTooltip(areAllSecretsRevealed ? "Hide all secrets" : "Reveal all secrets")
+                .help(areAllSecretsRevealed ? "Hide all secrets" : "Reveal all secrets")
                 .accessibilityLabel(areAllSecretsRevealed ? "Hide all secrets" : "Reveal all secrets")
                 .accessibilityValue(areAllSecretsRevealed ? "Revealed" : "Masked")
                 .accessibilityHint("Toggles visibility for all secret environment variables")
@@ -774,7 +761,7 @@ public struct AIEnvironmentVariables: View {
                 exportChipLabel(isCopied: isExportCopied)
             }
             .buttonStyle(.plain)
-            .aiTooltip("Copy .env block")
+            .help("Copy .env block")
             .accessibilityLabel("Export .env options")
             .accessibilityHint("Choose redacted or raw .env clipboard export")
         } else {
@@ -787,14 +774,14 @@ public struct AIEnvironmentVariables: View {
                 exportChipLabel(isCopied: isExportCopied)
             }
             .buttonStyle(.plain)
-            .aiTooltip("Copy .env block")
+            .help("Copy .env block")
             .accessibilityLabel(isExportCopied ? "Copied .env block" : "Copy .env block")
         }
     }
 
     private func exportChipLabel(isCopied: Bool) -> some View {
         HStack(spacing: 4) {
-            AIIcon(isCopied ? .check : .copy, size: badgeIconSize)
+            AIIcon(isCopied ? .check : .copy, scaledSize: badgeIconSize)
             Text(isCopied ? "Copied" : ".env")
                 .font(.caption2.weight(.semibold).monospaced())
         }
@@ -808,12 +795,12 @@ public struct AIEnvironmentVariables: View {
 
     private var searchBar: some View {
         HStack(spacing: 8) {
-            AIIcon(.search, size: iconSize)
+            AIIcon(.search, scaledSize: iconSize)
                 .foregroundStyle(theme.muted)
 
             TextField("Filter variables…", text: $searchQuery)
                 .font(.footnote)
-                .aiPlainTextFieldStyle()
+                .textFieldStyle(.plain)
                 .autocorrectionDisabled()
                 .accessibilityLabel("Filter environment variables")
 
@@ -822,7 +809,7 @@ public struct AIEnvironmentVariables: View {
                     searchQuery = ""
                     filterTrigger += 1
                 } label: {
-                    AIIcon(.circleX, size: iconSize)
+                    AIIcon(.circleX, scaledSize: iconSize)
                         .foregroundStyle(theme.muted)
                         .frame(
                             minWidth: AIHIG.hitTargetSize(for: 24, minimum: theme.minimumInteractiveSize),
@@ -839,12 +826,10 @@ public struct AIEnvironmentVariables: View {
     }
 
     private var filterBar: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            AILiquidGlassContainer(spacing: 6) {
-                HStack(spacing: 6) {
-                    ForEach(AIEnvironmentFilter.allCases) { filter in
-                        filterChip(filter)
-                    }
+        AISidewaysScroll(showsIndicators: false) {
+            HStack(spacing: 6) {
+                ForEach(AIEnvironmentFilter.allCases) { filter in
+                    filterChip(filter)
                 }
             }
             .padding(.horizontal, 12)
@@ -871,22 +856,8 @@ public struct AIEnvironmentVariables: View {
                     .foregroundStyle(isSelected ? theme.accent : theme.muted)
             }
             .font(.caption.weight(.medium))
-            .padding(.horizontal, 10)
-            .frame(minHeight: AIHIG.hitTargetSize(for: 28, minimum: theme.minimumInteractiveSize))
-            .background(
-                isSelected ? theme.accent.opacity(0.14) : theme.surface,
-                in: Capsule()
-            )
-            .overlay(
-                Capsule().stroke(
-                    isSelected ? theme.accent.opacity(0.45) : theme.border,
-                    lineWidth: 0.75
-                )
-            )
-            .foregroundStyle(isSelected ? theme.accent : .primary)
-            .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .aiChoiceButtonStyle(isSelected: isSelected)
         .accessibilityLabel("\(filter.label) variables, \(count)")
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : [.isButton])
     }
@@ -912,7 +883,7 @@ public struct AIEnvironmentVariables: View {
                 ForEach(items) { variable in
                     VStack(alignment: .leading, spacing: 0) {
                         if variable.id != firstID {
-                            Divider().overlay(theme.border)
+                            Divider()
                         }
                         variableRow(variable)
                     }
@@ -929,9 +900,9 @@ public struct AIEnvironmentVariables: View {
             visibleSuffixCount: visibleSecretSuffixCount
         )
 
-        return HStack(alignment: .center, spacing: 8) {
+        return AIWrappingRow(alignment: .center, spacing: 8) {
             VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
+                AIWrappingRow(spacing: 6) {
                     if variable.isSecret {
                         Image(systemName: isRevealed ? "lock.open.fill" : "lock.fill")
                             .font(.system(size: max(10, badgeIconSize - 1), weight: .semibold))
@@ -949,10 +920,6 @@ public struct AIEnvironmentVariables: View {
                         Text(verbatim: scope)
                             .font(.caption2.weight(.medium))
                             .foregroundStyle(theme.muted)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 1)
-                            .background(theme.surface, in: Capsule())
-                            .overlay(Capsule().stroke(theme.border, lineWidth: 0.5))
                     }
                 }
 
@@ -962,7 +929,6 @@ public struct AIEnvironmentVariables: View {
                     Text(verbatim: description)
                         .font(.caption2)
                         .foregroundStyle(theme.muted)
-                        .lineLimit(2)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -984,7 +950,7 @@ public struct AIEnvironmentVariables: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .aiTooltip(isRevealed ? "Hide value" : "Reveal value")
+                    .help(isRevealed ? "Hide value" : "Reveal value")
                     .accessibilityLabel(isRevealed ? "Hide \(variable.key)" : "Reveal \(variable.key)")
                     .accessibilityValue(isRevealed ? "Revealed" : "Masked")
                 }
@@ -992,7 +958,7 @@ public struct AIEnvironmentVariables: View {
                 Button {
                     copyValue(variable.value, target: "row-\(variable.id)")
                 } label: {
-                    AIIcon(isCopied ? .check : .copy, size: iconSize - 1)
+                    AIIcon(isCopied ? .check : .copy, scaledSize: iconSize - 1)
                         .foregroundStyle(isCopied ? Color.green : theme.muted)
                         .frame(
                             minWidth: AIHIG.hitTargetSize(for: 28, minimum: theme.minimumInteractiveSize),
@@ -1001,7 +967,7 @@ public struct AIEnvironmentVariables: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .aiTooltip(isCopied ? "Copied" : "Copy value")
+                .help(isCopied ? "Copied" : "Copy value")
                 .accessibilityLabel(isCopied ? "Copied \(variable.key)" : "Copy value for \(variable.key)")
             }
         }
@@ -1020,7 +986,7 @@ public struct AIEnvironmentVariables: View {
             Text(verbatim: display)
                 .font(.footnote.monospaced())
                 .foregroundStyle(.secondary)
-                .aiTextSelectionEnabled()
+                .textSelection(.enabled)
                 .lineLimit(2)
                 .truncationMode(.tail)
         } else {

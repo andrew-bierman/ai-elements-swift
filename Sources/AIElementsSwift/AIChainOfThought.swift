@@ -223,7 +223,6 @@ public struct AIChainOfThought: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .caption) private var headerIconSize: CGFloat = 15
     @ScaledMetric(relativeTo: .caption) private var nodeSize: CGFloat = 22
-    @ScaledMetric(relativeTo: .caption) private var chevronSize: CGFloat = 12
 
     public init(
         title: String? = nil,
@@ -240,21 +239,15 @@ public struct AIChainOfThought: View {
 
     public var body: some View {
         if !steps.isEmpty {
-            AILiquidGlassContainer(spacing: 0) {
-                VStack(alignment: .leading, spacing: 0) {
-                    header
-                    if isExpanded {
-                        Divider().overlay(theme.border)
-                        timelineBody
-                            .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
-                    }
+            VStack(alignment: .leading, spacing: 0) {
+                header
+                if isExpanded {
+                    Divider()
+                    timelineBody
+                        .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
                 }
-                .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-                .overlay(
-                    RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                        .stroke(theme.border, lineWidth: 1)
-                )
             }
+            .aiContentGroup()
             .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.2) : nil, value: isExpanded)
             .sensoryFeedback(.selection, trigger: isExpanded)
             .sensoryFeedback(.selection, trigger: sourceOpenTrigger)
@@ -266,8 +259,8 @@ public struct AIChainOfThought: View {
         return Button {
             isExpanded.toggle()
         } label: {
-            HStack(spacing: 10) {
-                AIIcon(.brain, size: headerIconSize)
+            AIWrappingRow(spacing: 10) {
+                AIIcon(.brain, scaledSize: headerIconSize)
                     .foregroundStyle(summary.isActive ? theme.accent : theme.muted)
 
                 VStack(alignment: .leading, spacing: 2) {
@@ -292,9 +285,7 @@ public struct AIChainOfThought: View {
                         .foregroundStyle(theme.muted)
                 }
 
-                AIIcon(.chevronDown, size: chevronSize)
-                    .foregroundStyle(theme.muted)
-                    .rotationEffect(.degrees(isExpanded ? 180 : 0))
+                AIChevron(isExpanded: isExpanded)
             }
             .padding(.horizontal, 12)
             .frame(minHeight: theme.minimumInteractiveSize)
@@ -321,7 +312,6 @@ public struct AIChainOfThought: View {
                 AIIcon(step.kind.iconName, size: 11)
                     .foregroundStyle(tint(for: step.status))
                     .frame(width: nodeSize, height: nodeSize)
-                    .background(tint(for: step.status).opacity(0.14), in: Circle())
                     .accessibilityHidden(true)
 
                 if !isLast {
@@ -335,7 +325,7 @@ public struct AIChainOfThought: View {
             }
 
             VStack(alignment: .leading, spacing: 6) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                AIWrappingRow(alignment: .firstTextBaseline, spacing: 6) {
                     Text(step.title)
                         .font(.footnote.weight(.medium))
                         .foregroundStyle(.primary)
@@ -358,7 +348,7 @@ public struct AIChainOfThought: View {
 
                 let queries = step.searchQueries.filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
                 if !queries.isEmpty {
-                    ScrollView(.horizontal, showsIndicators: false) {
+                    AISidewaysScroll(showsIndicators: false) {
                         HStack(spacing: 6) {
                             ForEach(Array(queries.enumerated()), id: \.offset) { _, query in
                                 HStack(spacing: 4) {
@@ -368,17 +358,13 @@ public struct AIChainOfThought: View {
                                         .font(.caption2)
                                         .foregroundStyle(.primary)
                                 }
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 4)
-                                .background(theme.surface, in: Capsule())
-                                .overlay(Capsule().stroke(theme.border, lineWidth: 0.5))
                             }
                         }
                     }
                 }
 
                 if !step.sources.isEmpty {
-                    ScrollView(.horizontal, showsIndicators: false) {
+                    AISidewaysScroll(showsIndicators: false) {
                         HStack(spacing: 6) {
                             ForEach(step.sources) { source in
                                 Button {
@@ -392,10 +378,6 @@ public struct AIChainOfThought: View {
                                             .foregroundStyle(.primary)
                                             .lineLimit(1)
                                     }
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 5)
-                                    .background(theme.surface, in: Capsule())
-                                    .overlay(Capsule().stroke(theme.border, lineWidth: 0.75))
                                 }
                                 .buttonStyle(.plain)
                                 .accessibilityLabel("Open \(source.title) on \(source.domain)")

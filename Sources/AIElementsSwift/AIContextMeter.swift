@@ -199,7 +199,7 @@ public struct AIContextMeter: View {
         Button {
             isPresented.toggle()
         } label: {
-            HStack(spacing: 12) {
+            AIWrappingRow(spacing: 12) {
                 ring
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Context").font(.caption.weight(.semibold))
@@ -211,14 +211,12 @@ public struct AIContextMeter: View {
                             .foregroundStyle(levelColor)
                     }
                 }
-                Spacer(minLength: 0)
-                AIIcon(.chevronDown, size: iconSize)
+                AIIcon(.chevronDown, scaledSize: iconSize)
                     .rotationEffect(.degrees(isPresented ? 180 : 0))
                     .foregroundStyle(theme.muted)
             }
-            .padding(padding)
-            .liquidGlassSurface(style: .interactive, cornerRadius: theme.glassCornerRadius)
-            .contentShape(RoundedRectangle(cornerRadius: theme.glassCornerRadius))
+            .contentShape(Rectangle())
+            .aiContentGroup(fillsWidth: false)
         }
         .buttonStyle(.plain)
         .sensoryFeedback(.selection, trigger: isPresented)
@@ -250,21 +248,19 @@ public struct AIContextMeter: View {
 
     private var breakdownPopover: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
-                AIIcon(.cpu, size: iconSize).foregroundStyle(theme.muted)
+            AIWrappingRow(spacing: 8) {
+                AIIcon(.cpu, scaledSize: iconSize).foregroundStyle(theme.muted)
                 Text("Context breakdown").font(.callout.weight(.semibold))
                 Spacer()
                 Text(breakdown.level.title)
                     .font(.caption2.weight(.semibold))
-                    .padding(.horizontal, 8).padding(.vertical, 4)
-                    .background(levelColor.opacity(0.15), in: Capsule())
                     .foregroundStyle(levelColor)
             }
             ForEach(breakdown.entries) { entry in
                 breakdownRow(entry)
             }
             Divider()
-            HStack {
+            AIWrappingRow {
                 Text("Remaining").font(.caption.weight(.semibold))
                 Spacer()
                 Text("\(AIContextBreakdown.formatTokens(breakdown.remainingTokens)) tokens")
@@ -280,26 +276,22 @@ public struct AIContextMeter: View {
                 Text("Near the limit — long replies may be truncated.").font(.caption).foregroundStyle(.orange)
             }
         }
-        .padding(16)
-        .liquidGlassSurface(style: .regular, cornerRadius: theme.glassCornerRadius)
+        .padding()
         .frame(maxWidth: 340)
         .accessibilityElement(children: .contain)
     }
 
     private func breakdownRow(_ entry: AIContextBreakdownEntry) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 8) {
-                AIIcon(entry.icon, size: iconSize).foregroundStyle(entry.color)
+            AIWrappingRow(spacing: 8) {
+                AIIcon(entry.icon, scaledSize: iconSize).foregroundStyle(entry.color)
                 Text(entry.title).font(.caption.weight(.medium))
                 Spacer()
                 Text("\(entry.formattedTokens) · \(Int((entry.fractionOfCapacity * 100).rounded()))%")
                     .font(.caption.monospaced()).foregroundStyle(theme.muted)
             }
-            ZStack(alignment: .leading) {
-                Capsule().fill(theme.border).frame(height: 6)
-                Capsule().fill(entry.color)
-                    .frame(width: max(2, 300 * entry.fractionOfCapacity), height: 6)
-            }
+            ProgressView(value: min(max(entry.fractionOfCapacity, 0), 1))
+                .tint(entry.color)
             .accessibilityHidden(true)
         }
         .accessibilityElement(children: .combine)

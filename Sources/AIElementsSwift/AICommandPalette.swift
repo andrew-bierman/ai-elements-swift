@@ -69,22 +69,16 @@ public struct AICommandPalette: View {
     }
 
     public var body: some View {
-        AILiquidGlassContainer(spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                header
-                Divider().overlay(theme.border)
-                if scoredItems.isEmpty {
-                    emptyState
-                } else {
-                    resultsList
-                }
+        VStack(alignment: .leading, spacing: 0) {
+            header
+            Divider()
+            if scoredItems.isEmpty {
+                emptyState
+            } else {
+                resultsList
             }
-            .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                    .stroke(theme.border, lineWidth: 1)
-            )
         }
+        .aiContentGroup()
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.16) : nil, value: scoredItemIDs)
         .sensoryFeedback(.selection, trigger: selectTrigger)
         .onChange(of: match.query) { _, _ in
@@ -100,17 +94,14 @@ public struct AICommandPalette: View {
     // MARK: - Subviews
 
     private var header: some View {
-        HStack(spacing: 8) {
-            AIIcon(match.kind.iconName, size: headerIconSize)
+        AIWrappingRow(spacing: 8) {
+            AIIcon(match.kind.iconName, scaledSize: headerIconSize)
                 .foregroundStyle(theme.accent)
             Text(match.kind.label)
                 .font(.caption.weight(.semibold))
             Text(verbatim: match.rawToken)
                 .font(.caption.monospaced())
                 .foregroundStyle(theme.muted)
-                .padding(.horizontal, 6)
-                .padding(.vertical, 2)
-                .background(theme.surface, in: Capsule())
             Spacer(minLength: 8)
             Text("\(scoredItems.count)")
                 .font(.caption2.monospacedDigit())
@@ -166,27 +157,23 @@ public struct AICommandPalette: View {
             selectTrigger += 1
             onSelect(item)
         } label: {
-            HStack(spacing: 10) {
-                AIIcon(item.icon, size: rowIconSize)
+            AIWrappingRow(spacing: 10) {
+                AIIcon(item.icon, scaledSize: rowIconSize)
                     .foregroundStyle(isHighlighted ? theme.accent : theme.muted)
                     .frame(width: 26, height: 26)
-                    .background(theme.surface, in: RoundedRectangle(cornerRadius: 7))
 
                 VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 6) {
+                    AIWrappingRow(spacing: 6) {
                         Text(item.title)
                             .font(.callout.weight(isHighlighted ? .semibold : .medium))
-                            .lineLimit(1)
                         Text(verbatim: item.displayTrigger)
                             .font(.caption.monospaced())
                             .foregroundStyle(theme.muted)
-                            .lineLimit(1)
                     }
                     if let subtitle = item.subtitle, !subtitle.isEmpty {
                         Text(subtitle)
                             .font(.caption)
                             .foregroundStyle(theme.muted)
-                            .lineLimit(1)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -195,9 +182,6 @@ public struct AICommandPalette: View {
                     Text(category)
                         .font(.caption2.weight(.medium))
                         .foregroundStyle(theme.muted)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(theme.surface, in: Capsule())
                 }
 
                 if let badge = item.badge, !badge.isEmpty {
@@ -209,14 +193,7 @@ public struct AICommandPalette: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
             .frame(minHeight: theme.minimumInteractiveSize)
-            .background(
-                isHighlighted ? theme.accent.opacity(0.12) : Color.clear,
-                in: RoundedRectangle(cornerRadius: 10)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 10)
-                    .stroke(isHighlighted ? theme.accent.opacity(0.35) : Color.clear, lineWidth: 1)
-            )
+            .aiSelectionBackground(isHighlighted)
             .opacity(item.isDisabled ? 0.45 : 1.0)
             .contentShape(Rectangle())
         }

@@ -79,13 +79,10 @@ public struct AICitation: View {
         } label: {
             Text(Self.label(for: number))
                 .font(.caption.weight(.semibold)).monospaced()
-                .padding(.horizontal, padding)
-                .padding(.vertical, 3)
-                .frame(minWidth: 28, minHeight: 28)
-                .liquidGlassSurface(style: .interactive, cornerRadius: 999)
-                .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.capsule)
+        .controlSize(.small)
         .sensoryFeedback(.selection, trigger: isPresented)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: isPresented)
         .aiRectBoundsPopover(isPresented: $isPresented) {
@@ -100,20 +97,20 @@ public struct AICitation: View {
     private var sourceDetail: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
-                AIIcon(.bookOpen, size: iconSize).foregroundStyle(theme.muted)
+                AIIcon(.bookOpen, scaledSize: iconSize).foregroundStyle(theme.muted)
                 Text("Source \(number)").font(.caption.weight(.semibold)).foregroundStyle(theme.muted)
                 Spacer()
                 Button {
                     isPresented = false
                 } label: {
-                    AIIcon(.x, size: iconSize)
+                    AIIcon(.x, scaledSize: iconSize)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Close source")
             }
-            Text(source.title).font(.callout.weight(.semibold)).lineLimit(2)
+            Text(source.title).font(.callout.weight(.semibold))
             HStack(spacing: 6) {
-                AIIcon(.globe, size: iconSize).foregroundStyle(theme.muted)
+                AIIcon(.globe, scaledSize: iconSize).foregroundStyle(theme.muted)
                 Text(source.domain).font(.caption).foregroundStyle(theme.muted)
                     .lineLimit(1).truncationMode(.middle)
                 Spacer()
@@ -121,11 +118,9 @@ public struct AICitation: View {
                     openSource()
                 } label: {
                     HStack(spacing: 4) {
-                        AIIcon(.arrowUpRight, size: iconSize)
+                        AIIcon(.arrowUpRight, scaledSize: iconSize)
                         Text("Open").font(.caption.weight(.semibold))
                     }
-                    .padding(.horizontal, 10).padding(.vertical, 6)
-                    .background(theme.accent.opacity(0.12), in: Capsule())
                     .foregroundStyle(theme.accent)
                 }
                 .buttonStyle(.plain)
@@ -137,8 +132,7 @@ public struct AICitation: View {
             Text(source.url.absoluteString).font(.caption2).foregroundStyle(theme.muted)
                 .lineLimit(1).truncationMode(.middle)
         }
-        .padding(16)
-        .liquidGlassSurface(style: .regular, cornerRadius: theme.glassCornerRadius)
+        .padding()
         .frame(maxWidth: 340)
         .accessibilityElement(children: .contain)
     }

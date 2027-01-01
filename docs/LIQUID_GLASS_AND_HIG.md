@@ -1,24 +1,33 @@
-# Liquid Glass & Apple HIG Architecture
+# Liquid Glass and the Human Interface Guidelines
 
-`AIElementsSwift` is engineered as a native-first SwiftUI component library for macOS 14.2+ and iOS 17+, with first-class support for iOS 26 / macOS 26 Liquid Glass.
+`AIElementsSwift` uses system controls and styles wherever one exists, and draws its own shapes only where nothing standard does the job (waveforms, the workflow graph, the code minimap).
 
-## 1. Liquid Glass Surface Ladder
+## 1. Where Liquid Glass goes
 
-All glass surfaces flow through `View.liquidGlassSurface(style:cornerRadius:)` and `AILiquidGlassContainer` in `Sources/AIElementsSwift/AILiquidGlass.swift`.
+Apple keeps Liquid Glass for controls and navigation that float above content, and asks apps not to use it in the content layer or stack it on other glass. The library follows that:
 
-| Platform / Compiler | Reduce Transparency | Resolved Surface (`AILiquidGlassMaterial`) |
-| --- | --- | --- |
-| iOS 26 / macOS 26 (`compiler(>=6.2)`) | Off | `.glassEffect(.regular / .clear / .regular.interactive(), in: RoundedRectangle)` |
-| iOS 26 / macOS 26 (`compiler(>=6.2)`) | On | `.regularMaterial` (opaque-leaning fallback) |
-| macOS 14.2–15 / iOS 17–18 | Off | `.ultraThinMaterial` |
-| macOS 14.2–15 / iOS 17–18 | On | `.regularMaterial` |
+| What | Surface |
+| --- | --- |
+| Messages, tool runs, code, sources, cards | Flat, or one system `GroupBox`. A group inside a group stays flat. |
+| Buttons inside content | `.bordered`, `.borderedProminent` or `.borderless` |
+| Filters | Small bordered capsules; the selected one takes the theme's accent |
+| Jump-to-latest button | `.buttonStyle(.glass)` on iOS 26 and macOS 26, `.bordered` before |
+| Composer, voice bar, hover toolbar, controls over an image | `liquidGlassSurface(...)`: `glassEffect`, or a material on older systems and with Reduce Transparency |
+| Toolbars, sheets, popovers, menus | Nothing added. The system draws them. |
 
-### Grouping Sibling Glass Controls
+Restyle every content group at once with your own `GroupBoxStyle`:
 
-When multiple interactive pills or buttons sit adjacent (for example, `AIMessageActionBar`, `AIPromptComposer`'s footer bar, `AIModelPickerCatalog`'s capability strip, or `AIToolCallGroup`), wrap them in `AILiquidGlassContainer(spacing:)`:
+```swift
+ChatView().groupBoxStyle(MyGroupBoxStyle())
+```
 
-- On iOS 26 / macOS 26, this renders a native `GlassEffectContainer(spacing:)` so sibling glass surfaces blend optically into a unified material layer.
-- On older OS versions, it degrades cleanly to a `VStack(spacing:)` without changing layout semantics.
+### Content sets its own size
+
+Text wraps. Code, terminal output, wide tables and the workflow graph scroll sideways inside their own box. A title and its details stack when they no longer fit side by side. What may be shortened to one line is a name or value with the whole of it nearby or a tap away: file names, paths, addresses, hashes, variable names, a collapsed JSON value, a queue's next-up line, chips and the labels inside a workflow graph.
+
+### What people approve is what is sent
+
+`AIToolInput` reads the tool's input from the text itself. It shows labelled rows only when they say exactly what the text says. Nested values, repeated names, hidden characters and space at the edges stay raw, with a notice where something could mislead. Nothing is shortened.
 
 ## 2. Accessibility & Apple HIG Invariants
 
@@ -32,9 +41,8 @@ Every animated transition, pulsing cursor, shimmer, or disclosure chevron checks
 
 ### Hit Targets & Dynamic Type
 
-- Interactive controls enforce `AIHIG.hitTargetSize(for:minimum:)` with a **44 pt** floor (`AIHIG.minimumInteractiveSize`).
-- High Contrast preset (`AIElementsTheme.preset(.highContrast)`) raises the interactive floor to **48 pt** and widens container spacing.
-- Icon sizes, padding, and corner radii scale with `@ScaledMetric(relativeTo:)` so layouts remain legible across all Dynamic Type accessibility sizes.
+- Icon buttons and rows the library draws have a touch area of at least **44 pt** (`AIHIG.minimumInteractiveSize`). Bordered buttons use the system's own sizes: large for the buttons that settle a request, small for filters.
+- Icon sizes and padding scale with `@ScaledMetric(relativeTo:)` so layouts remain legible across all Dynamic Type accessibility sizes.
 
 ### VoiceOver Semantics
 
@@ -49,11 +57,3 @@ Components attach declarative `.sensoryFeedback(...)` triggers without importing
 - `.selection`: disclosure toggles, filter changes, picker selections, tab switches.
 - `.success`: clipboard copy confirmations, message submission, approval confirmation, positive feedback.
 - `.warning`: stop-generation actions, negative feedback, destructive confirmation warnings.
-
-## 3. Theme Presets, Density & WCAG Contrast Auditing
-
-`Sources/AIElementsSwift/AIElementsDesignTokens.swift` extends `AIElementsTheme` with:
-
-- **Density presets (`AIDensity`)**: `.compact`, `.comfortable`, and `.spacious` (`\.aiElementsDensity` environment key + `AISpacingScale` / `AIRadiusScale`).
-- **Built-in theme presets (`AIThemePreset`)**: `.standard`, `.highContrast`, `.midnight`, and `.paper` via `.aiElementsPreset(_:density:)`.
-- **WCAG 2.1 contrast auditing (`AISRGBColor`, `AIWCAGContrast`, `AIElementsThemeAudit`)**: pure, unit-tested relative-luminance and contrast-ratio verification ensuring all built-in palette pairs satisfy AA (4.5:1) or AAA (7.0:1) contrast requirements.

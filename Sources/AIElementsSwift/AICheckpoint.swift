@@ -209,7 +209,6 @@ public struct AICheckpoint: View {
     @Environment(\.aiElementsTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 15
-    @ScaledMetric(relativeTo: .body) private var contentPadding: CGFloat = 12
     @ScaledMetric(relativeTo: .body) private var spacing: CGFloat = 10
 
     public init(
@@ -288,13 +287,7 @@ public struct AICheckpoint: View {
                 actionRow
             }
         }
-        .padding(contentPadding)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-        .overlay(
-            RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                .stroke(status.isActive ? theme.accent.opacity(0.45) : theme.border, lineWidth: 1)
-        )
+        .aiContentGroup()
         .accessibilityElement(children: .contain)
         .accessibilityLabel(
             AICheckpointFormatting.accessibilitySummary(
@@ -315,12 +308,12 @@ public struct AICheckpoint: View {
     // MARK: - Sections
 
     private var header: some View {
-        HStack(alignment: .top, spacing: 8) {
-            AIIcon(status.iconName, size: iconSize)
+        AIWrappingRow(alignment: .top, spacing: 8) {
+            AIIcon(status.iconName, scaledSize: iconSize)
                 .foregroundStyle(statusTint)
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
+                AIWrappingRow(spacing: 6) {
                     Text(checkpoint.label)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.primary)
@@ -330,9 +323,6 @@ public struct AICheckpoint: View {
                         Text(branchName)
                             .font(.caption2.weight(.medium))
                             .foregroundStyle(theme.accent)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(theme.accent.opacity(0.12), in: Capsule())
                     }
                 }
                 metadataRow
@@ -343,7 +333,7 @@ public struct AICheckpoint: View {
     }
 
     private var metadataRow: some View {
-        HStack(spacing: 6) {
+        AIWrappingRow(spacing: 6) {
             AIIcon(.clock, size: 11)
                 .foregroundStyle(theme.muted)
             Text(timestampLabel)
@@ -367,16 +357,13 @@ public struct AICheckpoint: View {
             Text(status.label)
                 .font(.caption.weight(.medium))
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background(theme.surface, in: Capsule())
         .foregroundStyle(statusTint)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Status: \(status.label)")
     }
 
     private var actionRow: some View {
-        HStack(spacing: 8) {
+        AIFlowLayout(spacing: 8) {
             ForEach(actions, id: \.self) { action in
                 actionButton(for: action)
             }
@@ -393,8 +380,6 @@ public struct AICheckpoint: View {
                 Text(action.label)
                     .font(.footnote.weight(.medium))
             }
-            .padding(.horizontal, 10)
-            .frame(minHeight: AIHIG.hitTargetSize(for: 0))
         }
         .accessibilityLabel(action.label)
         .accessibilityHint(action.accessibilityHint)
@@ -403,6 +388,7 @@ public struct AICheckpoint: View {
         case .restore:
             button
                 .buttonStyle(.borderedProminent)
+                .tint(theme.accent)
                 .sensoryFeedback(.success, trigger: restoreCount)
         case .branch:
             button
@@ -410,8 +396,7 @@ public struct AICheckpoint: View {
                 .sensoryFeedback(.selection, trigger: branchCount)
         case .inspect:
             button
-                .buttonStyle(.plain)
-                .foregroundStyle(theme.muted)
+                .buttonStyle(.bordered)
                 .sensoryFeedback(.selection, trigger: inspectCount)
         }
     }

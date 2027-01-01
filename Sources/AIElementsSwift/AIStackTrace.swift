@@ -833,11 +833,10 @@ public struct AIStackTrace: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             header
-            Rectangle().fill(theme.border).frame(height: 1)
+            Divider()
             frameList
         }
-        .background(theme.surface, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.border, lineWidth: 1))
+        .aiContentGroup()
         .animation(
             AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.2) : nil,
             value: showAllFrames
@@ -856,7 +855,7 @@ public struct AIStackTrace: View {
     // MARK: - Header
 
     private var header: some View {
-        HStack(alignment: .top, spacing: 10) {
+        AIWrappingRow(alignment: .top, spacing: 10) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.system(size: iconSize, weight: .semibold))
                 .foregroundStyle(.red)
@@ -868,7 +867,6 @@ public struct AIStackTrace: View {
                     Text(errorType)
                         .font(.system(.footnote, design: .monospaced).weight(.semibold))
                         .foregroundStyle(.red)
-                        .lineLimit(2)
                 }
                 if let message = parsed.message, !message.isEmpty {
                     Text(message)
@@ -887,13 +885,11 @@ public struct AIStackTrace: View {
 
             headerControls
         }
-        .padding(.horizontal, padding)
-        .padding(.vertical, 10)
-        .liquidGlassSurface(cornerRadius: 12)
+        .padding(.bottom, 8)
     }
 
     private var frameCountSummary: some View {
-        HStack(spacing: 6) {
+        AIWrappingRow(spacing: 6) {
             Text("\(parsed.frames.count) \(parsed.frames.count == 1 ? "frame" : "frames")")
                 .font(.caption2.monospacedDigit())
                 .foregroundStyle(theme.muted)
@@ -994,10 +990,7 @@ public struct AIStackTrace: View {
                 }
             } label: {
                 HStack(spacing: 6) {
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 10, weight: .semibold))
-                        .rotationEffect(.degrees(isExpanded ? 90 : 0))
-                        .foregroundStyle(theme.muted)
+                    AIChevron(isExpanded: isExpanded)
                     Text(isExpanded ? "Hide \(summary)" : "Show \(summary)")
                         .font(.caption.weight(.medium))
                         .foregroundStyle(theme.muted)
@@ -1005,7 +998,6 @@ public struct AIStackTrace: View {
                 }
                 .padding(.horizontal, padding)
                 .frame(maxWidth: .infinity, minHeight: AIHIG.hitTargetSize(for: 0, minimum: theme.minimumInteractiveSize), alignment: .leading)
-                .background(theme.surface)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -1015,7 +1007,7 @@ public struct AIStackTrace: View {
 
             if isExpanded {
                 ForEach(frames) { frame in
-                    Rectangle().fill(theme.border.opacity(0.4)).frame(height: 1)
+                    Divider()
                     frameRow(frame)
                 }
             }
@@ -1032,31 +1024,21 @@ public struct AIStackTrace: View {
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 3) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                AIWrappingRow(alignment: .firstTextBaseline, spacing: 6) {
                     Text(frame.displaySymbol)
                         .font(.system(.footnote, design: .monospaced).weight(frame.origin.isDimmed ? .regular : .semibold))
                         .foregroundStyle(frame.origin.isDimmed ? theme.muted : Color.primary)
-                        .lineLimit(2)
-                        .aiTextSelectionEnabled()
+                        .textSelection(.enabled)
 
                     if let module = frame.module, !module.isEmpty {
                         Text(module)
                             .font(.caption2.weight(.medium))
                             .foregroundStyle(frame.origin.isDimmed ? theme.muted : theme.accent)
-                            .padding(.horizontal, 5)
-                            .padding(.vertical, 1)
-                            .background(
-                                (frame.origin.isDimmed ? theme.border : theme.accent.opacity(0.12)),
-                                in: Capsule()
-                            )
                             .lineLimit(1)
                     } else if frame.origin.isDimmed {
                         Text(frame.origin.label)
                             .font(.caption2.weight(.medium))
                             .foregroundStyle(theme.muted)
-                            .padding(.horizontal, 5)
-                            .padding(.vertical, 1)
-                            .background(theme.border.opacity(0.7), in: Capsule())
                     }
                 }
 

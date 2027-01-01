@@ -133,7 +133,6 @@ public struct AICommit: View {
 
     @Environment(\.aiElementsTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @ScaledMetric(relativeTo: .caption) private var chevronSize: CGFloat = 12
 
     public init(
         sha: String,
@@ -166,32 +165,24 @@ public struct AICommit: View {
     }
 
     public var body: some View {
-        AILiquidGlassContainer(spacing: 0) {
-            VStack(alignment: .leading, spacing: 10) {
-                headerRow
-                if let commitBody, !commitBody.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    Text(commitBody)
-                        .font(.footnote)
-                        .foregroundStyle(theme.muted)
-                        .aiTextSelectionEnabled()
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if !files.isEmpty {
-                    statSummaryBar
-                    if isFilesExpanded {
-                        fileList
-                            .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
-                    }
+        VStack(alignment: .leading, spacing: 10) {
+            headerRow
+            if let commitBody, !commitBody.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                Text(commitBody)
+                    .font(.footnote)
+                    .foregroundStyle(theme.muted)
+                    .textSelection(.enabled)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if !files.isEmpty {
+                statSummaryBar
+                if isFilesExpanded {
+                    fileList
+                        .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
                 }
             }
-            .padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                    .stroke(theme.border, lineWidth: 1)
-            )
         }
+        .aiContentGroup()
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.18) : nil, value: isFilesExpanded)
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.18) : nil, value: isCopied)
         .sensoryFeedback(.success, trigger: copyTrigger)
@@ -203,14 +194,14 @@ public struct AICommit: View {
     }
 
     private var headerRow: some View {
-        HStack(alignment: .top, spacing: 10) {
+        AIWrappingRow(alignment: .top, spacing: 10) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(subject)
                     .font(.subheadline.weight(.semibold))
-                    .aiTextSelectionEnabled()
+                    .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
 
-                HStack(spacing: 6) {
+                AIWrappingRow(spacing: 6) {
                     if let author, !author.isEmpty {
                         Text(author)
                             .font(.caption.weight(.medium))
@@ -225,9 +216,6 @@ public struct AICommit: View {
                         Text(branch)
                             .font(.caption2.monospaced())
                             .foregroundStyle(theme.accent)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(theme.accent.opacity(0.12), in: Capsule())
                     }
                 }
             }
@@ -240,14 +228,8 @@ public struct AICommit: View {
                         Text(isCopied ? "Copied" : shortHash)
                             .font(.caption.monospaced())
                     }
-                    .foregroundStyle(isCopied ? theme.accent : theme.muted)
-                    .padding(.horizontal, 10)
-                    .frame(minHeight: theme.minimumInteractiveSize)
-                    .background(theme.surface, in: Capsule())
-                    .overlay(Capsule().stroke(theme.border, lineWidth: 0.75))
-                    .contentShape(Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.bordered)
                 .accessibilityLabel("Copy commit SHA \(shortHash)")
                 .accessibilityValue(isCopied ? "Copied" : "Not copied")
             }
@@ -259,14 +241,12 @@ public struct AICommit: View {
             isFilesExpanded.toggle()
         } label: {
             VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 8) {
+                AIWrappingRow(spacing: 8) {
                     Text(stats.summaryLabel)
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(theme.muted)
                     Spacer()
-                    AIIcon(.chevronDown, size: chevronSize)
-                        .foregroundStyle(theme.muted)
-                        .rotationEffect(.degrees(isFilesExpanded ? 180 : 0))
+                    AIChevron(isExpanded: isFilesExpanded)
                 }
                 if stats.totalAdditions + stats.totalDeletions > 0 {
                     GeometryReader { proxy in
@@ -299,12 +279,11 @@ public struct AICommit: View {
     private var fileList: some View {
         VStack(alignment: .leading, spacing: 4) {
             ForEach(files) { file in
-                let row = HStack(spacing: 8) {
+                let row = AIWrappingRow(spacing: 8) {
                     Text(file.status.badge)
                         .font(.caption2.weight(.bold).monospaced())
                         .foregroundStyle(tint(for: file.status))
                         .frame(width: 20, height: 20)
-                        .background(tint(for: file.status).opacity(0.14), in: RoundedRectangle(cornerRadius: 5))
                     Text(file.path)
                         .font(.caption.monospaced())
                         .lineLimit(1)
@@ -325,7 +304,6 @@ public struct AICommit: View {
                 .padding(.horizontal, 8)
                 .padding(.vertical, 6)
                 .frame(minHeight: theme.minimumInteractiveSize)
-                .background(theme.surface, in: RoundedRectangle(cornerRadius: 8))
                 .contentShape(Rectangle())
 
                 if let onSelectFile {

@@ -228,14 +228,6 @@ public struct AISpeechInput: View {
         liveTranscript == nil ? (hitTarget + padding * 2) / 2 : theme.glassCornerRadius
     }
 
-    private var strokeColor: Color {
-        switch state {
-        case .listening: theme.accent.opacity(0.55)
-        case .error: Color.red.opacity(0.45)
-        case .idle, .transcribing: theme.border
-        }
-    }
-
     public var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             if let liveTranscript {
@@ -253,13 +245,10 @@ public struct AISpeechInput: View {
             HStack(spacing: 8) {
                 row
             }
+            .aiControlBarTextSize()
         }
         .padding(padding)
         .liquidGlassSurface(style: .interactive, cornerRadius: cornerRadius)
-        .overlay(
-            RoundedRectangle(cornerRadius: cornerRadius)
-                .stroke(strokeColor, lineWidth: state.isListening ? 1.25 : 1)
-        )
         .animation(animate ? .easeInOut(duration: 0.2) : nil, value: state)
         .animation(animate ? .easeInOut(duration: 0.2) : nil, value: liveTranscript)
         .sensoryFeedback(trigger: state) { old, new in
@@ -308,7 +297,7 @@ public struct AISpeechInput: View {
                              hint: "Stops transcribing and discards the recording", prominent: false, action: onCancel)
             }
             ProgressView()
-                .aiSmallControlSize()
+                .controlSize(.small)
                 .accessibilityHidden(true)
             Text(state.title)
                 .font(.callout)
@@ -323,7 +312,6 @@ public struct AISpeechInput: View {
             Text(state.title)
                 .font(.callout)
                 .foregroundStyle(.primary)
-                .lineLimit(2)
             Spacer(minLength: 0)
             circleButton(systemName: "arrow.clockwise", label: "Try again",
                          hint: "Starts recording again", prominent: true, action: onStart)
@@ -360,13 +348,8 @@ public struct AISpeechInput: View {
         Button(action: action) {
             Image(systemName: systemName)
                 .font(.system(size: iconSize, weight: .semibold))
-                .foregroundStyle(prominent ? Color.white : theme.muted)
-                .frame(width: buttonSize, height: buttonSize)
-                .background(prominent ? theme.accent : theme.surface, in: Circle())
-                .frame(minWidth: hitTarget, minHeight: hitTarget)
-                .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .aiCircleButtonStyle(isProminent: prominent)
         .accessibilityLabel(label)
         .accessibilityHint(hint)
     }

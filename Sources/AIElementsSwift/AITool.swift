@@ -47,17 +47,25 @@ public struct AITool: View {
     public var body: some View {
         DisclosureGroup(isExpanded: $isExpanded) {
             VStack(alignment: .leading, spacing: 12) {
-                section("Input", text: input)
+                if let input, !input.isEmpty {
+                    VStack(alignment: .leading, spacing: 6) {
+                        // Labelled rows say what they are.
+                        if AIToolInput.fields(in: input) == nil { heading("Input") }
+                        AIToolInput(input)
+                    }
+                }
                 section("Output", text: output)
                 section("Error", text: error)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, 10)
         } label: {
-            HStack(spacing: 8) {
-                AIIcon(.wrench, size: iconSize).foregroundStyle(theme.muted)
-                Text(title).font(.footnote.weight(.medium))
-                Spacer(minLength: 8)
+            AIAdaptiveRow {
+                HStack(spacing: 8) {
+                    AIIcon(.wrench, scaledSize: iconSize).foregroundStyle(theme.muted)
+                    Text(title).font(.footnote.weight(.medium)).multilineTextAlignment(.leading)
+                }
+            } details: {
                 HStack(spacing: 4) {
                     AIExecutionIndicator(state: state).accessibilityHidden(true)
                     Text(state.label).font(.caption).foregroundStyle(theme.muted)
@@ -65,18 +73,20 @@ public struct AITool: View {
             }
             .accessibilityElement(children: .combine)
         }
-        .disclosureGroupStyle(AIElementsDisclosureStyle())
-        .padding(12)
-        .liquidGlassSurface(cornerRadius: 10)
-        .overlay(RoundedRectangle(cornerRadius: 10).stroke(theme.border, lineWidth: 1))
+        .aiDisclosureStyle()
+        .aiContentGroup()
+    }
+
+    private func heading(_ title: String) -> some View {
+        Text(title).font(.caption.weight(.semibold)).foregroundStyle(theme.muted)
     }
 
     @ViewBuilder private func section(_ title: String, text: String?) -> some View {
         if let text, !text.isEmpty {
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.caption.weight(.semibold)).foregroundStyle(theme.muted)
+                heading(title)
                 Text(verbatim: text).font(.footnote.monospaced())
-                    .aiTextSelectionEnabled()
+                    .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -87,17 +97,18 @@ public struct AITool: View {
 struct AIExecutionIndicator: View {
     let state: AIToolState
     @Environment(\.aiElementsTheme) private var theme
+    @ScaledMetric(relativeTo: .caption) private var size: CGFloat = 14
 
     var body: some View {
         Group {
             switch state {
-            case .pending: AIIcon(.circle, size: 14).foregroundStyle(theme.muted)
-            case .running: AIIcon(.clock, size: 14).foregroundStyle(theme.accent)
-            case .completed: AIIcon(.circleCheckBig, size: 14).foregroundStyle(theme.muted)
-            case .failed: AIIcon(.circleX, size: 14).foregroundStyle(.red)
-            case .cancelled: AIIcon(.circleX, size: 14).foregroundStyle(theme.muted)
+            case .pending: AIIcon(.circle, scaledSize: size).foregroundStyle(theme.muted)
+            case .running: AIIcon(.clock, scaledSize: size).foregroundStyle(theme.accent)
+            case .completed: AIIcon(.circleCheckBig, scaledSize: size).foregroundStyle(theme.muted)
+            case .failed: AIIcon(.circleX, scaledSize: size).foregroundStyle(.red)
+            case .cancelled: AIIcon(.circleX, scaledSize: size).foregroundStyle(theme.muted)
             }
-        }.frame(width: 16, height: 16)
+        }.frame(width: size + 2, height: size + 2)
     }
 }
 

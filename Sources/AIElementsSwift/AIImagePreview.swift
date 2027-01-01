@@ -516,16 +516,11 @@ public struct AIImagePreview<Content: View>: View {
         VStack(alignment: .leading, spacing: 0) {
             mediaCanvas
             if showsFooter {
-                Rectangle().fill(theme.border).frame(height: 1)
+                Divider()
                 footer
             }
         }
-        .background(theme.surface, in: RoundedRectangle(cornerRadius: theme.glassCornerRadius))
-        .clipShape(RoundedRectangle(cornerRadius: theme.glassCornerRadius))
-        .overlay(
-            RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                .stroke(theme.border, lineWidth: 1)
-        )
+        .clipShape(.rect(cornerRadius: theme.glassCornerRadius))
         .animation(
             AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.2) : nil,
             value: state
@@ -620,14 +615,14 @@ public struct AIImagePreview<Content: View>: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(theme.surface)
+        .background(.fill.quaternary)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(state.accessibilityLabel)
     }
 
     private var failedStage: some View {
         VStack(spacing: 10) {
-            AIIcon(.circleAlert, size: statusIconSize)
+            AIIcon(.circleAlert, scaledSize: statusIconSize)
                 .foregroundStyle(theme.muted)
             Text(state.statusLabel)
                 .font(.footnote.weight(.medium))
@@ -640,17 +635,12 @@ public struct AIImagePreview<Content: View>: View {
                     onRetry()
                 } label: {
                     HStack(spacing: 6) {
-                        AIIcon(.rotateCcw, size: iconSize)
+                        AIIcon(.rotateCcw, scaledSize: iconSize)
                         Text("Retry")
                             .font(.caption.weight(.semibold))
                     }
-                    .foregroundStyle(theme.accent)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .liquidGlassSurface(style: .interactive, cornerRadius: 999)
-                    .overlay(Capsule().stroke(theme.border, lineWidth: 1))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.bordered)
                 .frame(minHeight: theme.minimumInteractiveSize)
                 .sensoryFeedback(.selection, trigger: retryTrigger)
                 .accessibilityLabel("Retry image")
@@ -660,7 +650,7 @@ public struct AIImagePreview<Content: View>: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(theme.surface)
+        .background(.fill.quaternary)
     }
 
     private func overlayBadgePill(_ text: String) -> some View {
@@ -669,15 +659,14 @@ public struct AIImagePreview<Content: View>: View {
             .foregroundStyle(.primary)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
-            .liquidGlassSurface(style: .regular, cornerRadius: 999)
-            .overlay(Capsule().stroke(theme.border, lineWidth: 1))
+            .background(.regularMaterial, in: .capsule)
             .padding(10)
             .accessibilityHidden(true)
     }
 
     private func confirmationPill(_ text: String) -> some View {
         HStack(spacing: 4) {
-            AIIcon(.check, size: iconSize - 2)
+            AIIcon(.check, scaledSize: iconSize - 2)
                 .foregroundStyle(theme.accent)
             Text(text)
                 .font(.caption.weight(.semibold))
@@ -685,8 +674,7 @@ public struct AIImagePreview<Content: View>: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
-        .liquidGlassSurface(style: .regular, cornerRadius: 999)
-        .overlay(Capsule().stroke(theme.border, lineWidth: 1))
+        .background(.regularMaterial, in: .capsule)
         .padding(10)
         .transition(.opacity)
         .accessibilityHidden(true)
@@ -707,7 +695,7 @@ public struct AIImagePreview<Content: View>: View {
                     hint: "Copies the image",
                     isActive: didCopy
                 ) {
-                    AIIcon(didCopy ? .check : .copy, size: iconSize)
+                    AIIcon(didCopy ? .check : .copy, scaledSize: iconSize)
                 } action: {
                     performCopy()
                 }
@@ -719,7 +707,7 @@ public struct AIImagePreview<Content: View>: View {
                     hint: "Saves the image",
                     isActive: didSave
                 ) {
-                    AIIcon(didSave ? .check : .download, size: iconSize)
+                    AIIcon(didSave ? .check : .download, scaledSize: iconSize)
                 } action: {
                     performSave()
                 }
@@ -740,7 +728,6 @@ public struct AIImagePreview<Content: View>: View {
             }
         }
         .liquidGlassSurface(style: .interactive, cornerRadius: 999)
-        .overlay(Capsule().stroke(theme.border, lineWidth: 1))
         .padding(10)
         .sensoryFeedback(.success, trigger: copyTrigger)
         .sensoryFeedback(.success, trigger: saveTrigger)
@@ -816,10 +803,10 @@ public struct AIImagePreview<Content: View>: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if metadata.trimmedFileName != nil || metadata.metadataSummary != nil {
-                HStack(spacing: 8) {
+                AIWrappingRow(spacing: 8) {
                     if let fileName = metadata.trimmedFileName {
                         HStack(spacing: 4) {
-                            AIIcon(.image, size: iconSize - 2)
+                            AIIcon(.image, scaledSize: iconSize - 2)
                                 .foregroundStyle(theme.muted)
                             Text(fileName)
                                 .font(.caption.weight(.medium))
@@ -883,7 +870,7 @@ public struct AIImagePreviewContent: View {
                         }
                         .padding(16)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(theme.surface)
+                        .background(.fill.quaternary)
 
                     case .success(let image):
                         image
@@ -894,7 +881,7 @@ public struct AIImagePreviewContent: View {
 
                     case .failure:
                         VStack(spacing: 10) {
-                            AIIcon(.circleAlert, size: statusIconSize)
+                            AIIcon(.circleAlert, scaledSize: statusIconSize)
                                 .foregroundStyle(theme.muted)
                             Text("Failed to load image")
                                 .font(.footnote.weight(.medium))
@@ -904,17 +891,12 @@ public struct AIImagePreviewContent: View {
                                 onRetry?()
                             } label: {
                                 HStack(spacing: 6) {
-                                    AIIcon(.rotateCcw, size: iconSize)
+                                    AIIcon(.rotateCcw, scaledSize: iconSize)
                                     Text("Retry")
                                         .font(.caption.weight(.semibold))
                                 }
-                                .foregroundStyle(theme.accent)
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 6)
-                                .liquidGlassSurface(style: .interactive, cornerRadius: 999)
-                                .overlay(Capsule().stroke(theme.border, lineWidth: 1))
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.bordered)
                             .frame(minHeight: theme.minimumInteractiveSize)
                             .sensoryFeedback(.selection, trigger: localReloadToken)
                             .accessibilityLabel("Retry loading image")
@@ -923,7 +905,7 @@ public struct AIImagePreviewContent: View {
                         }
                         .padding(16)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(theme.surface)
+                        .background(.fill.quaternary)
 
                     @unknown default:
                         EmptyView()
@@ -932,7 +914,7 @@ public struct AIImagePreviewContent: View {
                 .id(localReloadToken)
             } else {
                 VStack(spacing: 10) {
-                    AIIcon(.circleAlert, size: statusIconSize)
+                    AIIcon(.circleAlert, scaledSize: statusIconSize)
                         .foregroundStyle(theme.muted)
                     Text("No image URL")
                         .font(.footnote.weight(.medium))
@@ -940,19 +922,19 @@ public struct AIImagePreviewContent: View {
                 }
                 .padding(16)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(theme.surface)
+                .background(.fill.quaternary)
             }
 
         case .placeholder:
             VStack(spacing: 8) {
-                AIIcon(.image, size: statusIconSize)
+                AIIcon(.image, scaledSize: statusIconSize)
                     .foregroundStyle(theme.muted)
                 Text("Image preview")
                     .font(.footnote)
                     .foregroundStyle(theme.muted)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(theme.surface)
+            .background(.fill.quaternary)
         }
     }
 }

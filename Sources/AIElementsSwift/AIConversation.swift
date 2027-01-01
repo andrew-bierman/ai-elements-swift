@@ -186,10 +186,10 @@ private let aiConversationScrollSpace = "ai-conversation-scroll"
 /// `onScrollGeometryChange`; does nothing on newer ones.
 private struct AIConversationContentFrameReader: ViewModifier {
     func body(content: Content) -> some View {
-        // `onScrollGeometryChange` requires iOS 18 / macOS 15 / tvOS 18 / watchOS 11 / visionOS 2
+        // `onScrollGeometryChange` requires iOS 18 / macOS 15 / visionOS 2
         // (Swift 6.0+ SDK); earlier OSes and toolchains take the preference fallback.
         #if compiler(>=6.0)
-        if #available(iOS 18.0, macOS 15.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *) {
+        if #available(iOS 18.0, macOS 15.0, visionOS 2.0, *) {
             content
         } else {
             publishingFrame(content)
@@ -217,7 +217,7 @@ private struct AIConversationScrollGeometryReader: ViewModifier {
 
     func body(content: Content) -> some View {
         #if compiler(>=6.0)
-        if #available(iOS 18.0, macOS 15.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *) {
+        if #available(iOS 18.0, macOS 15.0, visionOS 2.0, *) {
             content.onScrollGeometryChange(for: AIConversationScrollGeometry.self) { geometry in
                 AIConversationScrollGeometry(
                     contentOffsetY: geometry.contentOffset.y,
@@ -367,7 +367,6 @@ public struct AIConversationScrollButton: View {
     @State private var tapCount = 0
     @Environment(\.aiElementsTheme) private var theme
     @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 13
-    @ScaledMetric(relativeTo: .body) private var horizontalPadding: CGFloat = 14
 
     public init(unreadCount: Int = 0, action: @escaping () -> Void) {
         self.unreadCount = unreadCount
@@ -401,19 +400,12 @@ public struct AIConversationScrollButton: View {
                     Text(badge)
                         .font(.caption.weight(.semibold))
                         .monospacedDigit()
-                        .padding(.horizontal, 6).padding(.vertical, 1)
-                        .background(theme.accent, in: Capsule())
-                        .foregroundStyle(.white)
                 }
             }
-            .padding(.horizontal, horizontalPadding)
-            .frame(minHeight: AIHIG.hitTargetSize(for: 0))
-            .contentShape(Capsule())
+            .frame(minWidth: 22, minHeight: 22)
         }
-        .buttonStyle(.plain)
-        .foregroundStyle(theme.accent)
-        .liquidGlassSurface(style: .interactive, cornerRadius: AIHIG.minimumInteractiveSize / 2)
-        .overlay(Capsule().stroke(theme.border, lineWidth: 1))
+        .aiFloatingButtonStyle()
+        .controlSize(.regular)
         .sensoryFeedback(.selection, trigger: tapCount)
         .accessibilityLabel(Self.accessibilityLabel(for: unreadCount))
         .accessibilityHint("Scrolls to the newest message")
@@ -433,8 +425,6 @@ private struct AIConversationPreview: View {
         VStack(spacing: 8) {
             AIConversation(items: messages) { message in
                 Text(message.text)
-                    .padding(10)
-                    .background(.quaternary, in: RoundedRectangle(cornerRadius: 10))
             }
             Button("Add message") {
                 messages.append(.init(id: messages.count + 1, text: "Message \(messages.count + 1)"))

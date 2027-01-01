@@ -149,61 +149,47 @@ public struct AIAgentCard: View {
     }
 
     public var body: some View {
-        AILiquidGlassContainer(spacing: 0) {
-            VStack(alignment: .leading, spacing: 10) {
-                headerRow
-                if let currentTask, !currentTask.isEmpty {
-                    Text(currentTask)
-                        .font(.footnote)
-                        .foregroundStyle(.primary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if !handoffs.isEmpty {
-                    handoffStrip
-                }
-                if metrics?.summaryText != nil || onInspect != nil || (status.isActive && onStop != nil) {
-                    footerRow
-                }
+        VStack(alignment: .leading, spacing: 10) {
+            headerRow
+            if let currentTask, !currentTask.isEmpty {
+                Text(currentTask)
+                    .font(.footnote)
+                    .foregroundStyle(.primary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                    .stroke(status == .failed ? Color.red.opacity(0.35) : theme.border, lineWidth: 1)
-            )
+            if !handoffs.isEmpty {
+                handoffStrip
+            }
+            if metrics?.summaryText != nil || onInspect != nil || (status.isActive && onStop != nil) {
+                footerRow
+            }
         }
+        .aiContentGroup()
         .sensoryFeedback(.selection, trigger: actionTrigger)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("\(name)\(role.map { ", \($0)" } ?? ""), \(status.label)")
     }
 
     private var headerRow: some View {
-        HStack(alignment: .center, spacing: 10) {
-            AIIcon(.cpu, size: iconSize)
+        AIWrappingRow(alignment: .center, spacing: 10) {
+            AIIcon(.cpu, scaledSize: iconSize)
                 .foregroundStyle(status.isActive ? theme.accent : theme.muted)
                 .frame(width: 30, height: 30)
-                .background(theme.surface, in: RoundedRectangle(cornerRadius: 8))
 
             VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
+                AIWrappingRow(spacing: 6) {
                     Text(name)
                         .font(.subheadline.weight(.semibold))
-                        .lineLimit(1)
                     if let role, !role.isEmpty {
                         Text(role)
                             .font(.caption2.weight(.medium))
                             .foregroundStyle(theme.muted)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(theme.surface, in: Capsule())
                     }
                 }
                 if let modelName, !modelName.isEmpty {
                     Text(modelName)
                         .font(.caption2)
                         .foregroundStyle(theme.muted)
-                        .lineLimit(1)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -224,13 +210,10 @@ public struct AIAgentCard: View {
             }
         }
         .foregroundStyle(statusTint)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background(statusTint.opacity(0.12), in: Capsule())
     }
 
     private var handoffStrip: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
+        AISidewaysScroll(showsIndicators: false) {
             HStack(spacing: 6) {
                 ForEach(handoffs) { handoff in
                     HStack(spacing: 4) {
@@ -244,17 +227,13 @@ public struct AIAgentCard: View {
                                 .foregroundStyle(theme.muted)
                         }
                     }
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(theme.surface, in: Capsule())
-                    .overlay(Capsule().stroke(theme.border, lineWidth: 0.5))
                 }
             }
         }
     }
 
     private var footerRow: some View {
-        HStack(spacing: 8) {
+        AIWrappingRow(spacing: 8) {
             if let summary = metrics?.summaryText {
                 Text(summary)
                     .font(.caption2.monospacedDigit())

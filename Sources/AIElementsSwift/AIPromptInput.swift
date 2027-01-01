@@ -1,21 +1,11 @@
 import SwiftUI
 
-/// Visual chrome variants for `AIPromptInput`.
+/// What `AIPromptInput` sits on.
 public enum AIPromptSurfaceStyle: String, Equatable, Sendable, CaseIterable {
-    /// Default Liquid Glass input bar with subtle focus ring.
+    /// Liquid Glass, for a composer that floats above the conversation.
     case glass
-    /// Flat theme surface with a crisp border.
+    /// A flat system fill, for a composer inside other content.
     case bordered
-    /// Higher-radius floating Liquid Glass dock suited for bottom chat composers.
-    case floating
-
-    public var cornerRadius: CGFloat {
-        switch self {
-        case .glass: 12
-        case .bordered: 12
-        case .floating: 18
-        }
-    }
 }
 
 /// A composition surface, independent of editor technology and request state.
@@ -30,7 +20,6 @@ public struct AIPromptInput<Header: View, Editor: View, Footer: View>: View {
     private let editor: Editor
     private let footer: Footer
 
-    @Environment(\.aiElementsTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .body) private var padding: CGFloat = 10
 
@@ -50,11 +39,6 @@ public struct AIPromptInput<Header: View, Editor: View, Footer: View>: View {
         self.footer = footer()
     }
 
-    private var strokeColor: Color {
-        if isDisabled { return theme.border.opacity(0.6) }
-        return isFocused ? theme.accent.opacity(0.55) : theme.border
-    }
-
     public var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             header
@@ -63,10 +47,6 @@ public struct AIPromptInput<Header: View, Editor: View, Footer: View>: View {
         }
         .padding(padding)
         .modifier(AIPromptInputSurfaceModifier(style: surfaceStyle))
-        .overlay(
-            RoundedRectangle(cornerRadius: surfaceStyle.cornerRadius)
-                .stroke(strokeColor, lineWidth: isFocused && !isDisabled ? 1.25 : 1)
-        )
         .opacity(isDisabled ? 0.65 : 1.0)
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.16) : nil, value: isFocused)
         .accessibilityLabel("Message input")
@@ -94,14 +74,16 @@ public extension AIPromptInput where Header == EmptyView, Footer == EmptyView {
 
 private struct AIPromptInputSurfaceModifier: ViewModifier {
     let style: AIPromptSurfaceStyle
-    @Environment(\.aiElementsTheme) private var theme
+    private let cornerRadius: CGFloat = 22
+
+    init(style: AIPromptSurfaceStyle) { self.style = style }
 
     func body(content: Content) -> some View {
         switch style {
-        case .glass, .floating:
-            content.liquidGlassSurface(cornerRadius: style.cornerRadius)
+        case .glass:
+            content.liquidGlassSurface(style: .interactive, cornerRadius: cornerRadius)
         case .bordered:
-            content.background(theme.surface, in: RoundedRectangle(cornerRadius: style.cornerRadius))
+            content.background(.fill.quaternary, in: .rect(cornerRadius: cornerRadius))
         }
     }
 }
@@ -115,8 +97,8 @@ private struct AIPromptInputSurfaceModifier: ViewModifier {
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-        AIPromptInput(isFocused: false, surfaceStyle: .floating) {
-            Text("Floating dock composer surface")
+        AIPromptInput(isFocused: false, surfaceStyle: .bordered) {
+            Text("A composer inside other content")
                 .font(.body)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)

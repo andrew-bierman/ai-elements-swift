@@ -188,74 +188,65 @@ public struct AIPromptTemplatePicker: View {
     }
 
     public var body: some View {
-        AILiquidGlassContainer(spacing: 10) {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Text(title)
-                        .font(.headline)
-                    Spacer()
-                    Text("\(filteredTemplates.count) of \(templates.count)")
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(theme.muted)
-                }
+        VStack(alignment: .leading, spacing: 10) {
+            AIWrappingRow {
+                Text(title)
+                    .font(.headline)
+                Spacer()
+                Text("\(filteredTemplates.count) of \(templates.count)")
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(theme.muted)
+            }
 
-                HStack(spacing: 8) {
-                    AIIcon(.search, size: 13)
-                        .foregroundStyle(theme.muted)
-                        .accessibilityHidden(true)
-                    TextField("Search templates…", text: $searchQuery)
-                        .aiPlainTextFieldStyle()
-                        .font(.footnote)
-                    if !searchQuery.isEmpty {
-                        Button {
-                            searchQuery = ""
-                        } label: {
-                            AIIcon(.x, size: 12)
-                                .foregroundStyle(theme.muted)
-                                .frame(
-                                    minWidth: theme.minimumInteractiveSize,
-                                    minHeight: theme.minimumInteractiveSize
-                                )
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Clear template search")
+            HStack(spacing: 8) {
+                AIIcon(.search, size: 13)
+                    .foregroundStyle(theme.muted)
+                    .accessibilityHidden(true)
+                TextField("Search templates…", text: $searchQuery)
+                    .textFieldStyle(.plain)
+                    .font(.footnote)
+                if !searchQuery.isEmpty {
+                    Button {
+                        searchQuery = ""
+                    } label: {
+                        AIIcon(.x, size: 12)
+                            .foregroundStyle(theme.muted)
+                            .contentShape(AIHitTarget(minimum: theme.minimumInteractiveSize))
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Clear template search")
                 }
-                .padding(.horizontal, 12)
-                .frame(minHeight: theme.minimumInteractiveSize)
-                .liquidGlassSurface(cornerRadius: 12)
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.border, lineWidth: 1))
+            }
+            .aiContentGroup()
 
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 6) {
-                        categoryChip(title: "All", isSelected: selectedCategory == nil) {
-                            selectedCategory = nil
-                        }
-                        ForEach(AIPromptTemplateCategory.allCases, id: \.self) { category in
-                            categoryChip(title: category.label, isSelected: selectedCategory == category) {
-                                selectedCategory = selectedCategory == category ? nil : category
-                            }
-                        }
+            AISidewaysScroll(showsIndicators: false) {
+                HStack(spacing: 6) {
+                    categoryChip(title: "All", isSelected: selectedCategory == nil) {
+                        selectedCategory = nil
                     }
-                }
-
-                if filteredTemplates.isEmpty {
-                    Text("No matching prompt templates")
-                        .font(.footnote)
-                        .foregroundStyle(theme.muted)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 20)
-                } else {
-                    LazyVStack(spacing: 8) {
-                        ForEach(filteredTemplates) { template in
-                            templateCard(template)
+                    ForEach(AIPromptTemplateCategory.allCases, id: \.self) { category in
+                        categoryChip(title: category.label, isSelected: selectedCategory == category) {
+                            selectedCategory = selectedCategory == category ? nil : category
                         }
                     }
                 }
             }
-            .padding(padding)
+
+            if filteredTemplates.isEmpty {
+                Text("No matching prompt templates")
+                    .font(.footnote)
+                    .foregroundStyle(theme.muted)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 20)
+            } else {
+                LazyVStack(spacing: 8) {
+                    ForEach(filteredTemplates) { template in
+                        templateCard(template)
+                    }
+                }
+            }
         }
+        .padding(padding)
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.2) : nil, value: activeTemplateID)
         .sensoryFeedback(.selection, trigger: selectionTrigger)
         .sensoryFeedback(.success, trigger: copyTrigger)
@@ -269,14 +260,9 @@ public struct AIPromptTemplatePicker: View {
         } label: {
             Text(title)
                 .font(.caption.weight(.medium))
-                .padding(.horizontal, 10)
-                .frame(minHeight: theme.minimumInteractiveSize)
                 .foregroundStyle(isSelected ? theme.accent : theme.muted)
-                .background(isSelected ? theme.accent.opacity(0.14) : theme.surface, in: Capsule())
-                .overlay(Capsule().stroke(isSelected ? theme.accent.opacity(0.45) : theme.border, lineWidth: 1))
-                .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .aiChoiceButtonStyle(isSelected: isSelected)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
 
@@ -304,14 +290,14 @@ public struct AIPromptTemplatePicker: View {
                     slotValues = template.defaultValues
                 }
             } label: {
-                HStack(alignment: .top, spacing: 10) {
+                AIWrappingRow(alignment: .top, spacing: 10) {
                     AIIcon(template.category.icon, size: 14)
                         .foregroundStyle(theme.accent)
                         .padding(.top, 2)
                         .accessibilityHidden(true)
 
                     VStack(alignment: .leading, spacing: 2) {
-                        HStack(spacing: 6) {
+                        AIWrappingRow(spacing: 6) {
                             Text(template.title)
                                 .font(.footnote.weight(.semibold))
                                 .foregroundStyle(.primary)
@@ -319,22 +305,16 @@ public struct AIPromptTemplatePicker: View {
                                 Text("\(variables.count) \(variables.count == 1 ? "field" : "fields")")
                                     .font(.caption2.weight(.medium))
                                     .foregroundStyle(theme.accent)
-                                    .padding(.horizontal, 6)
-                                    .padding(.vertical, 2)
-                                    .background(theme.accent.opacity(0.12), in: Capsule())
                             }
                         }
                         Text(template.summary)
                             .font(.caption)
                             .foregroundStyle(theme.muted)
-                            .lineLimit(2)
                     }
 
                     Spacer(minLength: 6)
 
-                    AIIcon(isExpanded ? .chevronUp : .chevronDown, size: 12)
-                        .foregroundStyle(theme.muted)
-                        .accessibilityHidden(true)
+                    AIChevron(isExpanded: isExpanded)
                 }
                 .frame(minHeight: theme.minimumInteractiveSize)
                 .contentShape(Rectangle())
@@ -342,7 +322,7 @@ public struct AIPromptTemplatePicker: View {
             .buttonStyle(.plain)
 
             if isExpanded {
-                Divider().overlay(theme.border)
+                Divider()
 
                 if !variables.isEmpty {
                     VStack(alignment: .leading, spacing: 6) {
@@ -358,12 +338,8 @@ public struct AIPromptTemplatePicker: View {
                                         set: { slotValues[variable] = $0 }
                                     )
                                 )
-                                .aiPlainTextFieldStyle()
+                                .textFieldStyle(.roundedBorder)
                                 .font(.footnote)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 7)
-                                .background(theme.surface, in: RoundedRectangle(cornerRadius: 8))
-                                .overlay(RoundedRectangle(cornerRadius: 8).stroke(theme.border, lineWidth: 1))
                             }
                         }
                     }
@@ -374,10 +350,9 @@ public struct AIPromptTemplatePicker: View {
                     .foregroundStyle(.primary)
                     .padding(10)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(theme.surface, in: RoundedRectangle(cornerRadius: 8))
-                    .aiTextSelectionEnabled()
+                    .textSelection(.enabled)
 
-                HStack(spacing: 8) {
+                AIWrappingRow(spacing: 8) {
                     Button {
                         selectionTrigger += 1
                         onInsert(template, rendered)
@@ -387,13 +362,8 @@ public struct AIPromptTemplatePicker: View {
                             Text("Insert prompt")
                                 .font(.caption.weight(.semibold))
                         }
-                        .padding(.horizontal, 12)
-                        .frame(minHeight: theme.minimumInteractiveSize)
-                        .foregroundStyle(missing.isEmpty ? theme.accent : theme.muted)
-                        .background(theme.accent.opacity(missing.isEmpty ? 0.14 : 0.06), in: Capsule())
-                        .contentShape(Capsule())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.bordered)
 
                     Button {
                         copyRendered(rendered, id: template.id)
@@ -420,12 +390,7 @@ public struct AIPromptTemplatePicker: View {
                 }
             }
         }
-        .padding(padding)
-        .liquidGlassSurface(cornerRadius: 12)
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(isExpanded ? theme.accent.opacity(0.4) : theme.border, lineWidth: 1)
-        )
+        .aiContentGroup()
     }
 
     private func copyRendered(_ rendered: String, id: String) {

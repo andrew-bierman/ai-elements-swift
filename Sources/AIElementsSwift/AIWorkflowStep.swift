@@ -22,7 +22,6 @@ public struct AIWorkflowStep: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .body) private var indicatorSize: CGFloat = 22
     @ScaledMetric(relativeTo: .caption) private var badgeIconSize: CGFloat = 11
-    @ScaledMetric(relativeTo: .caption) private var chevronSize: CGFloat = 13
     @ScaledMetric(relativeTo: .body) private var connectorHeight: CGFloat = 18
     @ScaledMetric(relativeTo: .body) private var connectorWidth: CGFloat = 2
 
@@ -110,13 +109,7 @@ public struct AIWorkflowStep: View {
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
             }
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-        .overlay(
-            RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                .stroke(theme.border, lineWidth: 1)
-        )
+        .aiContentGroup()
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: isExpanded)
     }
 
@@ -146,10 +139,10 @@ public struct AIWorkflowStep: View {
 
     private var headerContent: some View {
         let tint = statusTint(status)
-        return HStack(alignment: .center, spacing: 10) {
+        return AIWrappingRow(alignment: .center, spacing: 10) {
             ZStack {
                 Circle().fill(tint.opacity(0.14))
-                AIIcon(status.icon, size: badgeIconSize + 2)
+                AIIcon(status.icon, scaledSize: badgeIconSize + 2)
                     .foregroundStyle(tint)
             }
             .frame(width: indicatorSize, height: indicatorSize)
@@ -171,18 +164,15 @@ public struct AIWorkflowStep: View {
 
             VStack(alignment: .trailing, spacing: 4) {
                 HStack(spacing: 4) {
-                    AIIcon(status.icon, size: badgeIconSize)
+                    AIIcon(status.icon, scaledSize: badgeIconSize)
                     Text(status.label)
                 }
                 .font(.caption2.weight(.medium))
                 .foregroundStyle(tint)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 3)
-                .background(tint.opacity(0.12), in: Capsule())
 
                 if let durationText = Self.durationLabel(duration) {
                     HStack(spacing: 3) {
-                        AIIcon(.clock, size: badgeIconSize)
+                        AIIcon(.clock, scaledSize: badgeIconSize)
                         Text(durationText)
                             .font(.caption2.monospacedDigit())
                     }
@@ -192,10 +182,7 @@ public struct AIWorkflowStep: View {
             .accessibilityHidden(true)
 
             if hasDetails {
-                AIIcon(.chevronDown, size: chevronSize)
-                    .foregroundStyle(theme.muted)
-                    .rotationEffect(.degrees(isExpanded ? 180 : 0))
-                    .accessibilityHidden(true)
+                AIChevron(isExpanded: isExpanded)
             }
         }
     }
@@ -221,7 +208,7 @@ public struct AIWorkflowStep: View {
                     .foregroundStyle(theme.muted)
                 Text(verbatim: text)
                     .font(monospaced ? .footnote.monospaced() : .footnote)
-                    .aiTextSelectionEnabled()
+                    .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

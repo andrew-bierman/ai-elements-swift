@@ -231,10 +231,6 @@ public struct AISandboxOutput: View {
 
     @State private var selectedTab: AISandboxTab
     @State private var showFullOutput = false
-    @State private var isCopied = false
-    @State private var copyTrigger = 0
-    @State private var actionTrigger = 0
-    @State private var resetTask: Task<Void, Never>?
 
     @Environment(\.aiElementsTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -300,26 +296,12 @@ public struct AISandboxOutput: View {
     }
 
     public var body: some View {
-        AILiquidGlassContainer(spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                header
-                Divider().overlay(theme.border)
-                tabBar
-                Divider().overlay(theme.border)
-                tabContent
-            }
-            .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                    .stroke(status == .failed || status == .timedOut ? Color.red.opacity(0.35) : theme.border, lineWidth: 1)
-            )
+        VStack(alignment: .leading, spacing: 8) {
+            header
+            if tabs.count > 1 { tabBar }
+            tabContent
         }
-        .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.18) : nil, value: activeTab)
-        .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.18) : nil, value: isCopied)
-        .sensoryFeedback(.selection, trigger: selectedTab)
-        .sensoryFeedback(.success, trigger: copyTrigger)
-        .sensoryFeedback(.selection, trigger: actionTrigger)
-        .onDisappear { resetTask?.cancel() }
+        .aiContentGroup()
         .accessibilityElement(children: .contain)
         .accessibilityLabel("\(title), \(runtime), \(status.label)")
     }
@@ -328,124 +310,67 @@ public struct AISandboxOutput: View {
 
     private var header: some View {
         HStack(spacing: 8) {
-            AIIcon(.monitor, size: iconSize)
-                .foregroundStyle(status.isRunning ? theme.accent : theme.muted)
-
             VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
-                    Text(title)
-                        .font(.footnote.weight(.semibold))
-                        .lineLimit(1)
-                    Text(runtime)
-                        .font(.caption2.weight(.medium))
-                        .foregroundStyle(theme.muted)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(theme.surface, in: Capsule())
+                Label {
+                    Text(title).font(.footnote.weight(.semibold))
+                } icon: {
+                    AIIcon(.monitor, scaledSize: iconSize).foregroundStyle(theme.muted)
                 }
-                HStack(spacing: 6) {
-                    HStack(spacing: 4) {
-                        AIIcon(status.iconName, size: 11)
-                        if status.isRunning && AIHIG.shouldAnimate(reduceMotion: reduceMotion) {
-                            AIShimmer(AISandboxOutputHelper.exitBadgeLabel(exitCode: exitCode, status: status))
-                                .font(.caption2.weight(.medium))
-                        } else {
-                            Text(AISandboxOutputHelper.exitBadgeLabel(exitCode: exitCode, status: status))
-                                .font(.caption2.weight(.medium).monospacedDigit())
-                        }
-                    }
-                    .foregroundStyle(statusTint)
-
-                    if let durationText = AISandboxOutputHelper.durationLabel(duration) {
-                        Text("· \(durationText)")
-                            .font(.caption2.monospacedDigit())
-                            .foregroundStyle(theme.muted)
-                    }
+                AIAdaptiveRow {
+                    statusLabel
+                } details: {
+                    Text([runtime, AISandboxOutputHelper.durationLabel(duration)].compactMap { $0 }.joined(separator: ", "))
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(theme.muted)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            HStack(spacing: 2) {
-                if status.isRunning, let onStop {
-                    headerButton(icon: .square, label: "Stop execution", tint: .red) {
-                        actionTrigger += 1
-                        onStop()
-                    }
-                } else if !status.isRunning, let onRerun {
-                    headerButton(icon: .rotateCcw, label: "Rerun sandbox", tint: theme.muted) {
-                        actionTrigger += 1
-                        onRerun()
-                    }
-                }
-
-                if activeCopyableText != nil {
-                    headerButton(
-                        icon: isCopied ? .check : .copy,
-                        label: isCopied ? "Copied" : "Copy \(activeTab.label.lowercased())",
-                        tint: isCopied ? theme.accent : theme.muted
-                    ) {
-                        copyActiveTab()
-                    }
-                }
+            if status.isRunning, let onStop {
+                headerButton("Stop", icon: .square, role: .destructive, action: onStop)
+            } else if !status.isRunning, let onRerun {
+                headerButton("Run Again", icon: .rotateCcw, action: onRerun)
+            }
+            if let activeCopyableText {
+                AICopyButton(label: "Copy \(activeTab.label)") { activeCopyableText }
             }
         }
-        .padding(.leading, 12)
-        .padding(.trailing, 6)
-        .padding(.vertical, 8)
     }
 
-    private func headerButton(icon: AIIconName, label: String, tint: Color, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            AIIcon(icon, size: iconSize)
-                .foregroundStyle(tint)
+    private var statusLabel: some View {
+        let text = AISandboxOutputHelper.exitBadgeLabel(exitCode: exitCode, status: status)
+        return HStack(spacing: 4) {
+            AIIcon(status.iconName, scaledSize: iconSize)
+            if status.isRunning && AIHIG.shouldAnimate(reduceMotion: reduceMotion) {
+                AIShimmer(text)
+            } else {
+                Text(text)
+            }
+        }
+        .font(.caption.weight(.medium))
+        .foregroundStyle(statusTint)
+    }
+
+    private func headerButton(
+        _ label: String, icon: AIIconName, role: ButtonRole? = nil, action: @escaping () -> Void
+    ) -> some View {
+        Button(role: role, action: action) {
+            Label(label, systemImage: icon.systemName)
+                .labelStyle(.iconOnly)
                 .frame(minWidth: theme.minimumInteractiveSize, minHeight: theme.minimumInteractiveSize)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
+        .buttonStyle(.borderless)
+        .help(label)
     }
 
     // MARK: - Tabs
 
     private var tabBar: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 4) {
-                ForEach(tabs) { tab in
-                    let isSelected = tab == activeTab
-                    Button {
-                        selectedTab = tab
-                        showFullOutput = false
-                    } label: {
-                        HStack(spacing: 5) {
-                            Image(systemName: tab.systemName)
-                                .font(.system(size: 11, weight: .medium))
-                                .accessibilityHidden(true)
-                            Text(tab.label)
-                                .font(.caption.weight(isSelected ? .semibold : .medium))
-                            if tab == .artifacts && !artifacts.isEmpty {
-                                Text("\(artifacts.count)")
-                                    .font(.caption2.monospacedDigit())
-                                    .padding(.horizontal, 5)
-                                    .padding(.vertical, 1)
-                                    .background(theme.surface, in: Capsule())
-                            }
-                        }
-                        .foregroundStyle(isSelected ? (tab == .stderr ? .red : theme.accent) : theme.muted)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .background(
-                            isSelected ? (tab == .stderr ? Color.red.opacity(0.12) : theme.accent.opacity(0.12)) : Color.clear,
-                            in: Capsule()
-                        )
-                        .contentShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : [.isButton])
-                }
-            }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
+        Picker("Output", selection: Binding(get: { activeTab }, set: { selectedTab = $0 })) {
+            ForEach(tabs) { Text($0.label).tag($0) }
         }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .onChange(of: selectedTab) { showFullOutput = false }
     }
 
     // MARK: - Content
@@ -455,7 +380,6 @@ public struct AISandboxOutput: View {
         case .code:
             if let code, !code.isEmpty {
                 AICodeBlock(code, language: language, showsLineNumbers: true)
-                    .padding(10)
             } else {
                 emptyPane("No code supplied")
             }
@@ -478,93 +402,66 @@ public struct AISandboxOutput: View {
             let truncated = AISandboxOutputHelper.truncate(raw, maxLines: maxPreviewLines)
             let displayText = showFullOutput ? raw : truncated.text
 
-            VStack(alignment: .leading, spacing: 6) {
-                ScrollView(.horizontal, showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 4) {
+                AISidewaysScroll {
                     Text(verbatim: displayText)
                         .font(.footnote.monospaced())
                         .foregroundStyle(isError ? .red : .primary)
-                        .aiTextSelectionEnabled()
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(10)
+                        .textSelection(.enabled)
+                        .fixedSize()
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(isError ? Color.red.opacity(0.06) : theme.surface, in: RoundedRectangle(cornerRadius: 8))
-
                 if truncated.isTruncated {
-                    Button {
-                        actionTrigger += 1
+                    Button(showFullOutput ? "Show Less" : "Show \(truncated.hiddenLineCount) More Lines") {
                         showFullOutput.toggle()
-                    } label: {
-                        Text(showFullOutput ? "Show fewer lines" : "Show \(truncated.hiddenLineCount) more lines")
-                            .font(.caption.weight(.medium))
-                            .foregroundStyle(theme.accent)
-                            .frame(minHeight: theme.minimumInteractiveSize)
-                            .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .font(.footnote)
+                    .buttonStyle(.borderless)
+                    .frame(minHeight: theme.minimumInteractiveSize)
                 }
             }
-            .padding(10)
         }
     }
 
-    private var artifactsPane: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if artifacts.isEmpty {
-                emptyPane("No artifacts generated")
-            } else {
-                ForEach(artifacts) { artifact in
-                    Button {
-                        actionTrigger += 1
-                        onSelectArtifact?(artifact)
-                    } label: {
-                        HStack(spacing: 10) {
-                            AIIcon(.fileText, size: 14)
-                                .foregroundStyle(theme.accent)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(artifact.name)
-                                    .font(.footnote.weight(.medium))
-                                    .foregroundStyle(.primary)
-                                if let preview = artifact.preview, !preview.isEmpty {
-                                    Text(preview)
-                                        .font(.caption)
-                                        .foregroundStyle(theme.muted)
-                                        .lineLimit(1)
-                                }
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            if let kind = artifact.kind {
-                                Text(kind)
-                                    .font(.caption2.weight(.medium))
-                                    .foregroundStyle(theme.muted)
-                                    .padding(.horizontal, 6)
-                                    .padding(.vertical, 2)
-                                    .background(theme.surface, in: Capsule())
-                            }
-                            if let size = artifact.formattedSize {
-                                Text(size)
-                                    .font(.caption2.monospacedDigit())
-                                    .foregroundStyle(theme.muted)
-                            }
-                        }
-                        .padding(10)
-                        .frame(minHeight: theme.minimumInteractiveSize)
-                        .background(theme.surface, in: RoundedRectangle(cornerRadius: 8))
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(onSelectArtifact == nil)
+    @ViewBuilder private var artifactsPane: some View {
+        if artifacts.isEmpty {
+            emptyPane("No artifacts generated")
+        } else {
+            ForEach(artifacts) { artifact in
+                if let onSelectArtifact {
+                    Button { onSelectArtifact(artifact) } label: { artifactRow(artifact) }
+                        .buttonStyle(.plain)
+                } else {
+                    artifactRow(artifact)
                 }
             }
         }
-        .padding(10)
+    }
+
+    private func artifactRow(_ artifact: AISandboxArtifact) -> some View {
+        AIAdaptiveRow {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                AIIcon(.fileText, scaledSize: iconSize).foregroundStyle(theme.muted)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(artifact.name).font(.footnote.weight(.medium))
+                    if let preview = artifact.preview, !preview.isEmpty {
+                        Text(preview).font(.caption).foregroundStyle(theme.muted)
+                    }
+                }
+                .multilineTextAlignment(.leading)
+            }
+        } details: {
+            Text([artifact.kind, artifact.formattedSize].compactMap { $0 }.joined(separator: ", "))
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(theme.muted)
+        }
+        .frame(minHeight: theme.minimumInteractiveSize)
+        .contentShape(Rectangle())
     }
 
     private func emptyPane(_ message: String) -> some View {
         Text(message)
             .font(.footnote)
             .foregroundStyle(theme.muted)
-            .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -574,19 +471,6 @@ public struct AISandboxOutput: View {
         case .running: theme.accent
         case .succeeded: .green
         case .failed, .timedOut: .red
-        }
-    }
-
-    private func copyActiveTab() {
-        guard let text = activeCopyableText else { return }
-        AIPasteboard.copy(text)
-        copyTrigger += 1
-        isCopied = true
-        resetTask?.cancel()
-        resetTask = Task { @MainActor in
-            try? await Task.sleep(for: .seconds(2))
-            guard !Task.isCancelled else { return }
-            isCopied = false
         }
     }
 }

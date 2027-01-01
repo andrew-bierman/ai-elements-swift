@@ -124,35 +124,32 @@ public struct AIModelCapabilitySheet: View {
     }
 
     public var body: some View {
-        AILiquidGlassContainer(spacing: 0) {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    Text("Compare models").font(.headline)
-                    Spacer()
-                    if let onDismiss {
-                        Button(action: onDismiss) {
-                            AIIcon(.x, size: 14)
-                                .frame(
-                                    minWidth: theme.minimumInteractiveSize,
-                                    minHeight: theme.minimumInteractiveSize
-                                )
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Close")
+        VStack(alignment: .leading, spacing: 12) {
+            AIWrappingRow {
+                Text("Compare models").font(.headline)
+                Spacer()
+                if let onDismiss {
+                    Button(action: onDismiss) {
+                        AIIcon(.x, size: 14)
+                            .frame(
+                                minWidth: theme.minimumInteractiveSize,
+                                minHeight: theme.minimumInteractiveSize
+                            )
+                            .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Close")
                 }
-                ScrollView {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 12)], spacing: 12) {
-                        ForEach(models) { model in
-                            card(model, comparison: comparison)
-                        }
+            }
+            ScrollView {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 12)], spacing: 12) {
+                    ForEach(models) { model in
+                        card(model, comparison: comparison)
                     }
                 }
             }
-            .padding(16)
-            .liquidGlassSurface(style: .regular, cornerRadius: theme.glassCornerRadius)
         }
+        .aiContentGroup()
         .sensoryFeedback(.selection, trigger: selectedID)
     }
 
@@ -160,7 +157,7 @@ public struct AIModelCapabilitySheet: View {
         let selected = model.id == selectedID
         return Button { onSelect(model) } label: {
             VStack(alignment: .leading, spacing: 8) {
-                HStack {
+                AIWrappingRow {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(model.name).font(.callout.weight(.semibold))
                         Text(model.provider).font(.caption).foregroundStyle(theme.muted)
@@ -168,19 +165,18 @@ public struct AIModelCapabilitySheet: View {
                     Spacer()
                     if selected { AIIcon(.check, size: 12).foregroundStyle(theme.accent) }
                 }
-                HStack(spacing: 6) {
+                AIWrappingRow(spacing: 6) {
                     badge("\(model.contextLabel) context", highlighted: model.id == comparison.largestContextID)
                     if model.id == comparison.cheapestInputID && models.count > 1 {
                         badge("Lowest price", highlighted: true)
                     }
                 }
                 Text(model.priceLabel).font(.caption.monospacedDigit()).foregroundStyle(theme.muted)
-                HStack(spacing: 6) {
+                AIWrappingRow(spacing: 6) {
                     ForEach(model.sortedModalities) { modality in
                         Image(systemName: modality.systemImage)
                             .font(.caption)
-                            .frame(width: 22, height: 22)
-                            .background(theme.surface, in: Circle())
+                            .frame(minWidth: 22, minHeight: 22)
                             .accessibilityLabel(modality.label)
                     }
                     if model.supportsReasoning { badge("Reasoning", highlighted: false) }
@@ -189,10 +185,8 @@ public struct AIModelCapabilitySheet: View {
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(selected ? theme.accent.opacity(0.12) : theme.surface,
-                        in: RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(selected ? theme.accent : theme.border, lineWidth: 1))
-            .contentShape(RoundedRectangle(cornerRadius: 12))
+            .aiSelectionBackground(selected)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
@@ -203,9 +197,7 @@ public struct AIModelCapabilitySheet: View {
     private func badge(_ text: String, highlighted: Bool) -> some View {
         Text(text)
             .font(.caption2.weight(.medium))
-            .padding(.horizontal, 7).padding(.vertical, 3)
-            .background(highlighted ? theme.accent.opacity(0.2) : theme.surface, in: Capsule())
-            .overlay(Capsule().stroke(highlighted ? theme.accent : theme.border, lineWidth: 1))
+            .foregroundStyle(highlighted ? theme.accent : theme.muted)
     }
 }
 

@@ -7,19 +7,16 @@ Native, zero-dependency SwiftUI components for AI chat interfaces, reasoning tra
 `AIElementsSwift` adapts modern AI interaction patterns into idiomatic SwiftUI views with:
 
 - **Zero external dependencies**: bring your own networking, model provider, and persistence.
-- **Native Liquid Glass**: iOS 26 / macOS 26 / tvOS 26 / watchOS 26 glass surfaces via ``View/liquidGlassSurface(style:cornerRadius:)`` and ``AILiquidGlassContainer`` with `.ultraThinMaterial` and Reduce Transparency `.regularMaterial` fallbacks.
+- **Liquid Glass where Apple puts it**: only on controls that float above content, with material fallbacks. Content uses `GroupBox` and standard button styles.
 - **Apple HIG & Accessibility**: Dynamic Type (`@ScaledMetric`), 44 pt interactive hit targets (`AIHIG.minimumInteractiveSize`), VoiceOver labels/values/hints, Reduce Motion gating, and `sensoryFeedback` haptics.
-- **Multi-platform & Swift 6 ready**: compiles cleanly across macOS 14.2+, iOS 17+, iPadOS 17+, visionOS 1+, tvOS 17+, and watchOS 10+ with `Sendable` theme, palette, and domain value types.
+- **Multi-platform & Swift 6 ready**: builds for macOS 14.2+, iOS 17+, iPadOS 17+, and visionOS 26+ with `Sendable` theme and domain value types.
 
 ## Topics
 
 ### Essentials
 
 - <doc:MultiPlatformAndConcurrency>
-- ``AIComponentCatalog``
-- ``AIComponentCatalogRegistry``
 - ``AIElementsTheme``
-- ``AILiquidGlassContainer``
 - ``AIIcon``
 - ``AIIconName``
 - ``AIPasteboard``

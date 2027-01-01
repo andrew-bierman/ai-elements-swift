@@ -208,7 +208,6 @@ public struct AIQuestion: View {
     @Environment(\.aiElementsTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 16
-    @ScaledMetric(relativeTo: .body) private var contentPadding: CGFloat = 14
     @ScaledMetric(relativeTo: .body) private var spacing: CGFloat = 12
 
     public init(
@@ -271,13 +270,7 @@ public struct AIQuestion: View {
                 actionRow
             }
         }
-        .padding(contentPadding)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-        .overlay(
-            RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                .stroke(theme.border, lineWidth: 1)
-        )
+        .aiContentGroup()
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Clarification question: \(title)")
         .animation(
@@ -293,8 +286,8 @@ public struct AIQuestion: View {
     // MARK: - Sections
 
     private var header: some View {
-        HStack(alignment: .top, spacing: 8) {
-            AIIcon(.squarePen, size: iconSize)
+        AIWrappingRow(alignment: .top, spacing: 8) {
+            AIIcon(.squarePen, scaledSize: iconSize)
                 .foregroundStyle(theme.accent)
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 2) {
@@ -316,9 +309,6 @@ public struct AIQuestion: View {
             Text(status.label)
                 .font(.caption.weight(.medium))
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background(theme.surface, in: Capsule())
         .foregroundStyle(statusTint)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Status: \(status.label)")
@@ -344,7 +334,7 @@ public struct AIQuestion: View {
             toggleOption(option.id)
         } label: {
             HStack(alignment: .top, spacing: 10) {
-                AIIcon(indicator, size: iconSize)
+                AIIcon(indicator, scaledSize: iconSize)
                     .foregroundStyle(isSelected ? theme.accent : theme.muted)
                     .padding(.top, 1)
                 VStack(alignment: .leading, spacing: 2) {
@@ -365,14 +355,7 @@ public struct AIQuestion: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 10)
             .frame(minHeight: AIHIG.hitTargetSize(for: 0))
-            .background(
-                isSelected ? theme.accent.opacity(0.10) : theme.surface,
-                in: RoundedRectangle(cornerRadius: 10)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 10)
-                    .stroke(isSelected ? theme.accent.opacity(0.5) : theme.border, lineWidth: 1)
-            )
+            .aiSelectionBackground(isSelected)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -390,15 +373,8 @@ public struct AIQuestion: View {
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(theme.muted)
             TextField(freeformPlaceholder, text: $freeformText, axis: .vertical)
-                .aiPlainTextFieldStyle()
+                .textFieldStyle(.roundedBorder)
                 .font(.subheadline)
-                .padding(10)
-                .frame(minHeight: AIHIG.hitTargetSize(for: 0))
-                .background(theme.surface, in: RoundedRectangle(cornerRadius: 10))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 10)
-                        .stroke(theme.border, lineWidth: 1)
-                )
                 .accessibilityLabel("Additional input")
                 .accessibilityHint("Optional freeform response")
         }
@@ -414,24 +390,21 @@ public struct AIQuestion: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(10)
-        .background(theme.surface, in: RoundedRectangle(cornerRadius: 10))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(status.label): \(summaryText)")
     }
 
     private var actionRow: some View {
-        HStack(spacing: 8) {
+        AIWrappingRow(spacing: 8) {
             Button(action: submit) {
                 HStack(spacing: 6) {
                     AIIcon(.arrowUp, size: 13)
                     Text("Submit")
                         .font(.footnote.weight(.medium))
                 }
-                .frame(maxWidth: .infinity)
-                .frame(minHeight: AIHIG.hitTargetSize(for: 0))
             }
             .buttonStyle(.borderedProminent)
+            .tint(theme.accent)
             .disabled(!canSubmit)
             .sensoryFeedback(.success, trigger: submitFeedbackCount)
             .accessibilityLabel("Submit answer")
@@ -447,16 +420,14 @@ public struct AIQuestion: View {
                         Text("Skip")
                             .font(.footnote.weight(.medium))
                     }
-                    .frame(maxWidth: .infinity)
-                    .frame(minHeight: AIHIG.hitTargetSize(for: 0))
                 }
-                .buttonStyle(.plain)
-                .foregroundStyle(theme.muted)
+                .buttonStyle(.bordered)
                 .sensoryFeedback(.selection, trigger: skipFeedbackCount)
                 .accessibilityLabel("Skip question")
                 .accessibilityHint("Continues without answering")
             }
         }
+        .aiDecisionControlSize()
     }
 
     // MARK: - Actions

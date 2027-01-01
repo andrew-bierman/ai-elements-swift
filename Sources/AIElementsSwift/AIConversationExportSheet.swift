@@ -63,8 +63,7 @@ public struct AIConversationExportSheet: View {
             Divider().opacity(0.35)
             footer(exported: exported)
         }
-        .frame(width: 560, height: 540)
-        .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
+        .frame(maxWidth: 560, maxHeight: 540)
         .onChange(of: format) { _, _ in didCopy = false }
     }
 
@@ -127,9 +126,6 @@ public struct AIConversationExportSheet: View {
                         Text(item.0).font(.caption2).foregroundStyle(theme.muted)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 8)
-                    .background(theme.surface, in: RoundedRectangle(cornerRadius: 10))
                     .accessibilityElement(children: .combine)
                 }
             }
@@ -154,12 +150,10 @@ public struct AIConversationExportSheet: View {
             ScrollView {
                 Text(preview.text)
                     .font(.system(size: 12, design: .monospaced))
-                    .aiTextSelectionEnabled()
+                    .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .frame(maxHeight: 220)
-            .padding(10)
-            .background(theme.surface, in: RoundedRectangle(cornerRadius: 10))
             .accessibilityLabel("Export preview")
             if preview.isTruncated {
                 Text("Preview truncated to \(maximumPreviewCharacters) characters. The copied and shared export contains the full conversation.")
@@ -170,7 +164,7 @@ public struct AIConversationExportSheet: View {
     }
 
     private func footer(exported: String) -> some View {
-        HStack(spacing: 10) {
+        AIWrappingRow(spacing: 10) {
             Button {
                 AIPasteboard.copy(exported)
                 didCopy = true
@@ -182,14 +176,12 @@ public struct AIConversationExportSheet: View {
             .sensoryFeedback(.success, trigger: didCopy)
             .accessibilityLabel(didCopy ? "Copied the export to the clipboard" : "Copy the export to the clipboard")
 
-            #if !os(tvOS)
             ShareLink(item: exported) {
                 Label("Share", systemImage: "square.and.arrow.up")
             }
             .buttonStyle(.bordered)
             .frame(minHeight: minimumButtonHeight)
             .accessibilityLabel("Share the export")
-            #endif
 
             Spacer(minLength: 8)
 
@@ -198,6 +190,7 @@ public struct AIConversationExportSheet: View {
                     onDismiss()
                 }
                 .buttonStyle(.borderedProminent)
+                .tint(theme.accent)
                 .frame(minHeight: minimumButtonHeight)
             }
         }

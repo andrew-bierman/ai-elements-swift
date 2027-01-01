@@ -582,7 +582,6 @@ public struct AIPackageInfo: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 15
     @ScaledMetric(relativeTo: .caption) private var badgeIconSize: CGFloat = 11
-    @ScaledMetric(relativeTo: .caption) private var chevronSize: CGFloat = 12
 
     private struct IndexedNote: Identifiable {
         let id: String
@@ -666,13 +665,6 @@ public struct AIPackageInfo: View {
             || repositoryURL != nil
     }
 
-    private var cardBorderColor: Color {
-        switch highestAdvisorySeverity {
-        case .critical: Color.red.opacity(0.40)
-        case .high: Color.orange.opacity(0.38)
-        default: theme.border
-        }
-    }
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -684,18 +676,12 @@ public struct AIPackageInfo: View {
                 metadataStrip
             }
             if isExpanded && hasDetails {
-                Divider().overlay(theme.border)
+                Divider()
                 detailsBody
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
             }
         }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-        .overlay(
-            RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                .stroke(cardBorderColor, lineWidth: 1)
-        )
+        .aiContentGroup()
         .animation(
             AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.2) : nil,
             value: isExpanded
@@ -719,16 +705,15 @@ public struct AIPackageInfo: View {
     // MARK: - Header
 
     private var header: some View {
-        HStack(alignment: .top, spacing: 10) {
+        AIWrappingRow(alignment: .top, spacing: 10) {
             Image(systemName: ecosystem.systemName)
                 .font(.system(size: iconSize, weight: .medium))
                 .foregroundStyle(ecosystem.tintColor)
                 .frame(width: 30, height: 30)
-                .background(ecosystem.tintColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
+                AIWrappingRow(spacing: 6) {
                     Text(verbatim: name)
                         .font(.footnote.weight(.semibold).monospaced())
                         .lineLimit(1)
@@ -737,16 +722,12 @@ public struct AIPackageInfo: View {
                     Text(ecosystem.label)
                         .font(.caption2.weight(.medium))
                         .foregroundStyle(ecosystem.tintColor)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(ecosystem.tintColor.opacity(0.12), in: Capsule())
                 }
 
                 if let summary, !summary.isEmpty {
                     Text(verbatim: summary)
                         .font(.caption)
                         .foregroundStyle(theme.muted)
-                        .lineLimit(2)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -768,7 +749,7 @@ public struct AIPackageInfo: View {
                 Button {
                     copySpec()
                 } label: {
-                    AIIcon(copiedSpec ? .check : .copy, size: iconSize - 2)
+                    AIIcon(copiedSpec ? .check : .copy, scaledSize: iconSize - 2)
                         .foregroundStyle(copiedSpec ? Color.green : theme.muted)
                         .frame(
                             minWidth: AIHIG.hitTargetSize(for: 28, minimum: theme.minimumInteractiveSize),
@@ -777,7 +758,7 @@ public struct AIPackageInfo: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .aiTooltip(copiedSpec ? "Copied" : "Copy package identifier")
+                .help(copiedSpec ? "Copied" : "Copy package identifier")
                 .accessibilityLabel(copiedSpec ? "Copied package identifier" : "Copy package identifier for \(name)")
 
                 if hasDetails {
@@ -785,9 +766,7 @@ public struct AIPackageInfo: View {
                         toggleTrigger += 1
                         isExpanded.toggle()
                     } label: {
-                        AIIcon(.chevronDown, size: chevronSize)
-                            .foregroundStyle(theme.muted)
-                            .rotationEffect(.degrees(isExpanded ? 180 : 0))
+                        AIChevron(isExpanded: isExpanded)
                             .frame(
                                 minWidth: AIHIG.hitTargetSize(for: 28, minimum: theme.minimumInteractiveSize),
                                 minHeight: AIHIG.hitTargetSize(for: 28, minimum: theme.minimumInteractiveSize)
@@ -795,7 +774,7 @@ public struct AIPackageInfo: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .aiTooltip(isExpanded ? "Hide details" : "Show details")
+                    .help(isExpanded ? "Hide details" : "Show details")
                     .accessibilityLabel("Toggle package details for \(name)")
                     .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
                     .accessibilityHint("Shows dependencies, changelog notes, and advisories")
@@ -807,12 +786,12 @@ public struct AIPackageInfo: View {
     // MARK: - Version & Upgrade Row
 
     private var versionRow: some View {
-        HStack(spacing: 8) {
+        AIWrappingRow(spacing: 8) {
             if let currentVersion, hasNonEmpty(currentVersion),
                let targetVersion, hasNonEmpty(targetVersion)
             {
                 versionTag(currentVersion, muted: versionDiff?.bump != .unchanged)
-                AIIcon(.arrowRight, size: badgeIconSize)
+                AIIcon(.arrowRight, scaledSize: badgeIconSize)
                     .foregroundStyle(theme.muted)
                 versionTag(targetVersion, muted: false)
 
@@ -831,18 +810,13 @@ public struct AIPackageInfo: View {
                     onUpdate()
                 } label: {
                     HStack(spacing: 4) {
-                        AIIcon(.download, size: badgeIconSize)
+                        AIIcon(.download, scaledSize: badgeIconSize)
                         Text("Update")
                             .font(.caption.weight(.semibold))
                     }
-                    .foregroundStyle(theme.accent)
-                    .padding(.horizontal, 10)
-                    .frame(minHeight: AIHIG.hitTargetSize(for: 28, minimum: theme.minimumInteractiveSize))
-                    .liquidGlassSurface(style: .interactive, cornerRadius: 10)
-                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(theme.accent.opacity(0.35), lineWidth: 0.75))
-                    .contentShape(Rectangle())
+                    .fixedSize()
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.bordered)
                 .accessibilityLabel("Update \(name)")
             }
         }
@@ -861,10 +835,6 @@ public struct AIPackageInfo: View {
             .font(.caption.monospaced().weight(.medium))
             .foregroundStyle(muted ? theme.muted : .primary)
             .lineLimit(1)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 3)
-            .background(theme.surface, in: RoundedRectangle(cornerRadius: 6))
-            .overlay(RoundedRectangle(cornerRadius: 6).stroke(theme.border, lineWidth: 0.75))
     }
 
     private func bumpBadge(_ diff: AIPackageVersionDiff) -> some View {
@@ -878,9 +848,6 @@ public struct AIPackageInfo: View {
                 .lineLimit(1)
         }
         .foregroundStyle(tint)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 3)
-        .background(tint.opacity(0.12), in: Capsule())
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Version change: \(diff.badgeLabel)")
     }
@@ -899,38 +866,36 @@ public struct AIPackageInfo: View {
     // MARK: - Metadata Pills
 
     private var metadataStrip: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            AILiquidGlassContainer(spacing: 6) {
-                HStack(spacing: 6) {
-                    if let license, !license.isEmpty {
-                        metadataPill(systemName: "checkmark.seal", text: license, tint: theme.muted)
-                    }
+        AISidewaysScroll(showsIndicators: false) {
+            HStack(spacing: 6) {
+                if let license, !license.isEmpty {
+                    metadataPill(systemName: "checkmark.seal", text: license, tint: theme.muted)
+                }
 
-                    if let sizeText = AIPackageInfoFormatter.formatByteSize(sizeBytes) {
-                        metadataPill(systemName: "internaldrive", text: sizeText, tint: theme.muted)
-                    }
+                if let sizeText = AIPackageInfoFormatter.formatByteSize(sizeBytes) {
+                    metadataPill(systemName: "internaldrive", text: sizeText, tint: theme.muted)
+                }
 
-                    if let advisoryLabel = AIPackageInfoFormatter.advisoryPillLabel(for: advisories),
-                       let highest = highestAdvisorySeverity
-                    {
-                        metadataPill(
-                            systemName: highest.systemName,
-                            text: advisoryLabel,
-                            tint: highest.color,
-                            emphasized: true
-                        )
-                    }
+                if let advisoryLabel = AIPackageInfoFormatter.advisoryPillLabel(for: advisories),
+                   let highest = highestAdvisorySeverity
+                {
+                    metadataPill(
+                        systemName: highest.systemName,
+                        text: advisoryLabel,
+                        tint: highest.color,
+                        emphasized: true
+                    )
+                }
 
-                    if !dependencies.isEmpty {
-                        let depLabel = dependencies.count == 1
-                            ? "1 dependency"
-                            : "\(dependencies.count) dependencies"
-                        metadataPill(systemName: "shippingbox", text: depLabel, tint: theme.muted)
-                    }
+                if !dependencies.isEmpty {
+                    let depLabel = dependencies.count == 1
+                        ? "1 dependency"
+                        : "\(dependencies.count) dependencies"
+                    metadataPill(systemName: "shippingbox", text: depLabel, tint: theme.muted)
+                }
 
-                    if let url = repositoryURL {
-                        repositoryLink(url)
-                    }
+                if let url = repositoryURL {
+                    repositoryLink(url)
                 }
             }
         }
@@ -950,18 +915,6 @@ public struct AIPackageInfo: View {
                 .font(.caption2.weight(emphasized ? .semibold : .medium))
         }
         .foregroundStyle(tint)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background(
-            emphasized ? tint.opacity(0.12) : theme.surface,
-            in: Capsule()
-        )
-        .overlay(
-            Capsule().stroke(
-                emphasized ? tint.opacity(0.35) : theme.border,
-                lineWidth: 0.75
-            )
-        )
         .accessibilityElement(children: .combine)
         .accessibilityLabel(text)
     }
@@ -989,13 +942,9 @@ public struct AIPackageInfo: View {
         HStack(spacing: 4) {
             Text("Repo")
                 .font(.caption2.weight(.medium))
-            AIIcon(.arrowUpRight, size: max(9, badgeIconSize - 1))
+            AIIcon(.arrowUpRight, scaledSize: max(9, badgeIconSize - 1))
         }
         .foregroundStyle(theme.accent)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background(theme.accent.opacity(0.10), in: Capsule())
-        .overlay(Capsule().stroke(theme.accent.opacity(0.30), lineWidth: 0.75))
     }
 
     // MARK: - Expandable Details
@@ -1025,7 +974,7 @@ public struct AIPackageInfo: View {
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(advisories) { advisory in
                     VStack(alignment: .leading, spacing: 4) {
-                        HStack(spacing: 6) {
+                        AIWrappingRow(spacing: 6) {
                             Image(systemName: advisory.severity.systemName)
                                 .font(.system(size: badgeIconSize, weight: .semibold))
                                 .foregroundStyle(advisory.severity.color)
@@ -1058,13 +1007,7 @@ public struct AIPackageInfo: View {
                                 .foregroundStyle(theme.muted)
                         }
                     }
-                    .padding(10)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(advisory.severity.color.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 8)
-                            .stroke(advisory.severity.color.opacity(0.28), lineWidth: 0.75)
-                    )
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel("\(advisory.severity.label) advisory \(advisory.id): \(advisory.title)")
                 }
@@ -1095,8 +1038,6 @@ public struct AIPackageInfo: View {
             }
             .padding(10)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(theme.surface, in: RoundedRectangle(cornerRadius: 8))
-            .overlay(RoundedRectangle(cornerRadius: 8).stroke(theme.border, lineWidth: 0.75))
         }
     }
 
@@ -1109,7 +1050,7 @@ public struct AIPackageInfo: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(dependencies) { dependency in
-                    HStack(spacing: 8) {
+                    AIWrappingRow(spacing: 8) {
                         Text(verbatim: dependency.name)
                             .font(.footnote.monospaced())
                             .foregroundStyle(.primary)
@@ -1120,9 +1061,6 @@ public struct AIPackageInfo: View {
                             Text(dependency.scope.label)
                                 .font(.caption2.weight(.medium))
                                 .foregroundStyle(theme.muted)
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 1)
-                                .background(theme.border.opacity(0.45), in: Capsule())
                         }
 
                         Spacer(minLength: 8)
@@ -1137,8 +1075,6 @@ public struct AIPackageInfo: View {
             }
             .padding(10)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(theme.surface, in: RoundedRectangle(cornerRadius: 8))
-            .overlay(RoundedRectangle(cornerRadius: 8).stroke(theme.border, lineWidth: 0.75))
         }
     }
 

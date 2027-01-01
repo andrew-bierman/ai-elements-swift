@@ -444,22 +444,16 @@ public struct AIJSONInspector: View {
     }
 
     public var body: some View {
-        AILiquidGlassContainer(spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                header
-                if parsedRoot != nil {
-                    Divider().overlay(theme.border)
-                    searchBar
-                }
-                Divider().overlay(theme.border)
-                treeContent
+        VStack(alignment: .leading, spacing: 0) {
+            header
+            if parsedRoot != nil {
+                Divider()
+                searchBar
             }
-            .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                    .stroke(theme.border, lineWidth: 1)
-            )
+            Divider()
+            treeContent
         }
+        .aiContentGroup()
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.16) : nil, value: copiedLabel)
         .sensoryFeedback(.selection, trigger: interactionTrigger)
         .sensoryFeedback(.success, trigger: copyTrigger)
@@ -469,7 +463,7 @@ public struct AIJSONInspector: View {
     }
 
     private var header: some View {
-        HStack(spacing: 8) {
+        AIWrappingRow(spacing: 8) {
             Image(systemName: "curlybraces")
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(theme.accent)
@@ -478,7 +472,6 @@ public struct AIJSONInspector: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(title)
                     .font(.footnote.weight(.semibold))
-                    .lineLimit(1)
                 if let stats {
                     Text("\(stats.totalNodes) nodes · depth \(stats.maxDepth)")
                         .font(.caption2.monospacedDigit())
@@ -538,7 +531,7 @@ public struct AIJSONInspector: View {
                 .foregroundStyle(theme.muted)
                 .accessibilityHidden(true)
             TextField("Filter keys, paths, or values…", text: $searchQuery)
-                .aiPlainTextFieldStyle()
+                .textFieldStyle(.plain)
                 .font(.footnote)
             if !searchQuery.isEmpty {
                 Button {
@@ -571,7 +564,7 @@ public struct AIJSONInspector: View {
                     .font(.caption.monospaced())
                     .foregroundStyle(theme.muted)
                     .lineLimit(6)
-                    .aiTextSelectionEnabled()
+                    .textSelection(.enabled)
             }
             .padding(padding)
         } else if rows.isEmpty {
@@ -592,7 +585,7 @@ public struct AIJSONInspector: View {
     }
 
     private func jsonRow(_ row: AIJSONTreeRow) -> some View {
-        HStack(spacing: 6) {
+        AIWrappingRow(spacing: 6) {
             if row.isExpandable {
                 Button {
                     interactionTrigger += 1
@@ -602,8 +595,7 @@ public struct AIJSONInspector: View {
                         expandedPaths.insert(row.path)
                     }
                 } label: {
-                    AIIcon(row.isExpanded ? .chevronDown : .chevronRight, size: 11)
-                        .foregroundStyle(theme.muted)
+                    AIChevron(isExpanded: row.isExpanded)
                         .frame(minWidth: 24, minHeight: theme.minimumInteractiveSize)
                         .contentShape(Rectangle())
                 }
@@ -614,12 +606,13 @@ public struct AIJSONInspector: View {
             }
 
             if let keyLabel = row.keyLabel {
-                Text(keyLabel)
-                    .font(.caption.monospaced().weight(.semibold))
-                    .foregroundStyle(.primary)
-                Text(":")
-                    .font(.caption.monospaced())
-                    .foregroundStyle(theme.muted)
+                HStack(spacing: 6) {
+                    Text(keyLabel)
+                        .fontWeight(.semibold)
+                    Text(":")
+                        .foregroundStyle(theme.muted)
+                }
+                .font(.caption.monospaced())
             } else {
                 Text("$")
                     .font(.caption.monospaced().weight(.semibold))
@@ -640,9 +633,6 @@ public struct AIJSONInspector: View {
                 Text(row.kind.label)
                     .font(.caption2.weight(.medium))
                     .foregroundStyle(theme.muted)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(theme.surface, in: Capsule())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Copy JSON path \(row.path)")

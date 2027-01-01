@@ -27,6 +27,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build for iOS Simulator
         run: xcodebuild -scheme AIElementsSwift -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+      - name: Build for visionOS Simulator
+        run: xcodebuild -scheme AIElementsSwift -destination 'generic/platform=visionOS Simulator' CODE_SIGNING_ALLOWED=NO build
 
   demo-build:
     # Same-repository runs use the Mac mini; fork pull requests stay on GitHub's Macs.

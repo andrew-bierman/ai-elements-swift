@@ -19,14 +19,6 @@ public enum AISnippetTruncationStyle: String, Equatable, Hashable, Sendable, Cas
     }
 }
 
-/// Container silhouette for `AISnippet`.
-public enum AISnippetStyle: String, Equatable, Hashable, Sendable, CaseIterable {
-    /// Compact capsule pill suited to inline commands, flags, and short tokens.
-    case pill
-    /// Rounded-rectangle card suited to longer commands or wider rows.
-    case card
-}
-
 /// Pure, unit-testable formatting, truncation, redaction, and copy-payload
 /// helpers for `AISnippet`.
 public enum AISnippetFormatting {
@@ -157,7 +149,7 @@ public enum AISnippetFormatting {
     }
 }
 
-/// A compact Liquid Glass copyable command or token snippet pill.
+/// A compact, copyable command or token snippet pill.
 ///
 /// Renders an optional leading prompt prefix (`"$ "` by default), monospaced
 /// text with optional truncation or token redaction, and an accessible copy
@@ -166,7 +158,6 @@ public struct AISnippet: View {
     private let text: String
     private let prefix: String?
     private let label: String?
-    private let style: AISnippetStyle
     private let maxDisplayLength: Int?
     private let truncation: AISnippetTruncationStyle
     private let isRedacted: Bool
@@ -180,14 +171,11 @@ public struct AISnippet: View {
     @Environment(\.aiElementsTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .footnote) private var iconSize: CGFloat = 13
-    @ScaledMetric(relativeTo: .footnote) private var leadingPadding: CGFloat = 12
-    @ScaledMetric(relativeTo: .footnote) private var trailingPadding: CGFloat = 4
 
     public init(
         _ text: String,
         prefix: String? = AISnippetFormatting.defaultPrefix,
         label: String? = nil,
-        style: AISnippetStyle = .pill,
         maxDisplayLength: Int? = nil,
         truncation: AISnippetTruncationStyle = .middle,
         isRedacted: Bool = false,
@@ -197,7 +185,6 @@ public struct AISnippet: View {
         self.text = text
         self.prefix = prefix
         self.label = label
-        self.style = style
         self.maxDisplayLength = maxDisplayLength
         self.truncation = truncation
         self.isRedacted = isRedacted
@@ -217,17 +204,8 @@ public struct AISnippet: View {
             }
             copyButton
         }
-        .padding(.leading, leadingPadding)
-        .padding(.trailing, trailingPadding)
         .frame(minHeight: theme.minimumInteractiveSize)
-        .liquidGlassSurface(style: .regular, cornerRadius: cornerRadius)
-        .overlay {
-            if style == .pill {
-                Capsule().stroke(theme.border, lineWidth: 1)
-            } else {
-                RoundedRectangle(cornerRadius: 10).stroke(theme.border, lineWidth: 1)
-            }
-        }
+        .aiContentGroup(fillsWidth: false)
         .animation(
             AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.2) : nil,
             value: isCopied
@@ -248,9 +226,6 @@ public struct AISnippet: View {
 
     // MARK: - Content
 
-    private var cornerRadius: CGFloat {
-        style == .pill ? 999 : 10
-    }
 
     private var cleanedText: String {
         AISnippetFormatting.sanitizedText(text)
@@ -279,9 +254,11 @@ public struct AISnippet: View {
     @ViewBuilder
     private var snippetContent: some View {
         if truncation == .none && maxDisplayLength == nil && !isRedacted {
-            ScrollView(.horizontal, showsIndicators: false) {
+            ViewThatFits(in: .horizontal) {
                 inlineRow
-                    .fixedSize(horizontal: true, vertical: false)
+                AISidewaysScroll(showsIndicators: false) {
+                    inlineRow.fixedSize(horizontal: true, vertical: false)
+                }
             }
         } else {
             inlineRow
@@ -305,14 +282,13 @@ public struct AISnippet: View {
                     isRedacted ? "Redacted value" : (cleanedText.isEmpty ? "Empty" : cleanedText)
                 )
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     // MARK: - Copy Control
 
     private var copyButton: some View {
         Button(action: copy) {
-            AIIcon(isCopied ? .check : .copy, size: iconSize)
+            AIIcon(isCopied ? .check : .copy, scaledSize: iconSize)
                 .foregroundStyle(isCopied ? theme.accent : theme.muted)
                 .frame(minWidth: theme.minimumInteractiveSize, minHeight: theme.minimumInteractiveSize)
                 .contentShape(Rectangle())
@@ -346,7 +322,7 @@ public struct AISnippet: View {
 #Preview("Snippets") {
     VStack(alignment: .leading, spacing: 14) {
         AISnippet("swift package resolve")
-        AISnippet("npm install @ai-sdk/openai", prefix: "$ ", style: .card)
+        AISnippet("npm install @ai-sdk/openai", prefix: "$ ")
         AISnippet(
             "sk-live-9876543210abcdef9876",
             prefix: nil,

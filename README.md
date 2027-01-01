@@ -4,12 +4,12 @@ Native SwiftUI components for AI chat interfaces, maintained by [andrew-bierman]
 
 The library adapts component patterns from [Vercel AI Elements](https://github.com/vercel/ai-elements) and renders icons as SF Symbols. It is an independent community project, with no affiliation with Vercel.
 
-- **Native UI:** 79 curated SwiftUI components across 89 source files, with no web view or JavaScript runtime.
+- **Native UI:** More than 70 SwiftUI components, with no web view or JavaScript runtime.
 - **Zero package dependencies:** bring your own model provider, networking, and persistence.
 - **47 SF Symbols:** verified coverage of the upstream Chatbot component scope described below.
-- **Liquid Glass:** iOS 26 / macOS 26 / tvOS 26 / watchOS 26 glass surfaces with visionOS and earlier-OS material fallbacks plus Reduce Transparency support.
-- **Apple HIG:** Dynamic Type (`@ScaledMetric`), VoiceOver labels and hints, Reduce Motion, 44 pt hit targets, and `sensoryFeedback` haptics on interactive elements.
-- **All Apple platforms & Swift 6:** targets macOS 14.2+, iOS 17+, iPadOS 17+, visionOS 1+, tvOS 17+, and watchOS 10+ with `Sendable` value types, `AIElementsSwift.docc` documentation, and CI verification across all 44 Swift Testing suites (`swift test`) alongside iOS Simulator builds (`xcodebuild`).
+- **Liquid Glass:** only on controls that float above content, as Apple asks, with material fallbacks for earlier systems and Reduce Transparency. Content uses `GroupBox` and standard button styles.
+- **Apple HIG:** Dynamic Type (`@ScaledMetric`), VoiceOver labels and hints, Reduce Motion, 44 pt touch areas on icon buttons and rows, and `sensoryFeedback` haptics on interactive elements.
+- **Mac, iPhone, iPad and Vision Pro, Swift 6:** macOS 14.2+, iOS 17+, iPadOS 17+ and visionOS 26+, with `Sendable` value types, `AIElementsSwift.docc` documentation, and CI that runs the tests on the Mac and builds for the iOS Simulator.
 
 ## Install
 
@@ -28,13 +28,13 @@ Add the product to your target:
 .product(name: "AIElementsSwift", package: "ai-elements-swift")
 ```
 
-This README documents the 1.0 release, including the SF Symbols / Liquid Glass foundation, the 5-lane component expansion (Lanes A–E), and the flagship component upgrades.
+Upgrading from 1.x? Read [Migrating to 2.0](docs/MIGRATING_TO_2.md).
 
 ## Demo app
 
-`Demo/` contains **AI Elements Demo**, a native iOS and macOS SwiftUI app built entirely from the package. It has four tabs: a scripted **Chat** that streams a canned assistant reply (reasoning, tool timeline, streaming Markdown, sources, feedback), a searchable **Gallery** of all 79 components with live previews, a **Workbench** showcasing flagship components with host-supplied data, and **Appearance** with live theme preset, density, and light/dark switching.
+`Demo/` contains **AI Elements Demo**, a native iOS and macOS SwiftUI app built entirely from the package. **Chat** streams a scripted reply with reasoning, tools, tables, code and sources. **Components** lists every component with sample content, searchable and grouped. Switch between light and dark from the Options menu. On the Mac both live in one sidebar.
 
-![AI Elements Demo tabs: Chat, Gallery, Workbench, and Appearance](docs/demo/screenshots/overview.png)
+![AI Elements Demo on iPhone](docs/demo/screenshots/overview.png)
 
 The Xcode project is generated from `Demo/project.yml` with [XcodeGen](https://github.com/yonaskolb/XcodeGen) and is not committed:
 
@@ -104,16 +104,16 @@ All 75+ public SwiftUI views and their pure supporting state/formatting modules 
 
 | Area | Components & Supporting Types | What they provide |
 | --- | --- | --- |
-| Conversation & messages | `AIConversation`, `AIConversationScrollButton`, `AIConversationSearchBar`, `AIConversationExportSheet`, `AIMessage`, `AIMessageActionBar`, `AIMessageToolbar`, `AIFeedbackControl`, `AIBranch`, `AICheckpoint`, `AIOpenInChat`, `AISystemBanner` | Auto-scrolling message list with unread counter and jump-to-bottom pill; in-conversation search bar; Markdown/JSON/transcript export sheet; Liquid Glass role-aware messages, action bars, hover toolbars, thumbs + reason controls, branch pagination, checkpoints, safe deep-link handoff, and live rate-limit/quota status banners |
+| Conversation & messages | `AIConversation`, `AIConversationScrollButton`, `AIConversationSearchBar`, `AIConversationExportSheet`, `AIMessage`, `AIMessageActionBar`, `AIMessageToolbar`, `AIFeedbackControl`, `AIBranch`, `AICheckpoint`, `AIOpenInChat`, `AISystemBanner` | Auto-scrolling message list with unread counter and jump-to-latest button; in-conversation search bar; Markdown/JSON/transcript export sheet; role-aware messages, action bars, hover toolbars, thumbs + reason controls, branch pagination, checkpoints, safe deep-link handoff, and live rate-limit/quota status banners |
 | Responses & streaming | `AIResponse`, `AIStreamingText`, `AIStreamingMarkdown`, `AIStreamingIndicator`, `AIShimmer`, `AIMarkdownBlock` | Native Markdown renderer and zero-dependency streaming-safe parser with live `AICodeBlock` fences, partial-syntax stabilization, pulsing cursor, active-only elapsed phase indicator, and Reduce-Motion-aware shimmer |
-| Composer, commands & templates | `AIPromptComposer`, `AIPromptInput`, `AIPromptTemplatePicker` (`AIPromptTemplateEngine`), `AICommandPalette` (`AICommandTriggerParser`), `AICommandMenu`, `AIAttachment`, `AIAttachmentGallery`, `AISuggestions`, `AIQuestion` | Flagship Liquid Glass composer with submission lifecycle, budget, and attachment strip; `{{variable}}` prompt template picker; slash-command and `@`-mention palettes with fuzzy ranking; removable chips, grid/list attachment galleries with upload progress, suggestion chips, and single/multi-select structured question cards |
+| Composer, commands & templates | `AIPromptComposer`, `AIPromptInput`, `AIPromptTemplatePicker` (`AIPromptTemplateEngine`), `AICommandPalette` (`AICommandTriggerParser`), `AICommandMenu`, `AIAttachment`, `AIAttachmentGallery`, `AISuggestions`, `AIQuestion` | Composer with submission lifecycle, budget, and attachment strip; `{{variable}}` prompt template picker; slash-command and `@`-mention palettes with fuzzy ranking; removable chips, grid/list attachment galleries with upload progress, suggestion chips, and single/multi-select structured question cards |
 | Models & telemetry | `AIModelPicker` (`AIModelPickerCatalog`, `AIModelCatalog`), `AIModelCapabilitySheet` (`AIModelCapabilityProfile`), `AIModelSelector`, `AIThinkingSlider`, `AIContextMeter`, `AITokenUsageCard` (`AITokenUsageAggregator`) | Searchable provider-grouped model picker with capability badges; side-by-side model capability/pricing comparison sheet; discrete thinking-level slider; circular context-window utilization ring; expandable token, prompt-cache hit ratio, TTFT/throughput latency, and cost telemetry card |
 | Reasoning, sources & memory | `AIReasoning` (`AIReasoningTrace`), `AIChainOfThought`, `AICitation`, `AISources`, `AISourcePassage`, `AIMemoryCard`, `AIMemoryList` (`AIMemoryFilter`), `AIDisclosure` | Controlled/uncontrolled provider reasoning disclosures; structured research chain-of-thought timelines; inline citation pills and grouped domain-filtered sources accordions; searchable, pinnable AI memory cards and lists; progressive disclosure containers |
 | Tools, approvals & MCP | `AIToolCall`, `AIToolCallGroup`, `AIToolCallTimeline`, `AITool`, `AIActivityRow`, `AIConfirmation`, `AIQueue`, `AIMCPServerCard`, `AIMCPServerList` (`AIMCPFleetHelper`) | Flagship structured tool cards and groups with JSON pretty-printing and masking; active-only multi-step timelines; risk-labeled approval cards; reorderable task queues; expandable Model Context Protocol (MCP) server health cards and attention-first fleet lists with tool risk badges |
-| Code, artifacts & developer views | `AICodeBlock` (`AICodeTokenizer`), `AIArtifact`, `AIFileTree`, `AITestResults`, `AITerminalOutput` (`AIANSIParser`), `AISandboxOutput`, `AIWebPreview`, `AICommit`, `AISchemaDisplay`, `AIJSONInspector` (`AIJSONInspectorEngine`), `AIStackTrace`, `AIDiffView`, `AIImagePreview`, `AISnippet`, `AIEnvironmentVariables`, `AIPackageInfo` | Pre-tokenized lazy syntax-highlighted code blocks across 20 languages; tabbed artifacts; hierarchical file explorer; filterable test suites; Liquid Glass ANSI terminal and tabbed sandbox outputs; responsive web preview chrome; Git commit cards; JSON Schema and interactive collapsible JSONPath tree inspectors; multi-language stack traces; unified/split diff views; media image previews; CLI snippets; masked env-var tables; SemVer package info cards |
-| Plans, agents & workflows | `AIPlan`, `AITaskList`, `AIWorkflowStep`, `AIWorkflowCanvas` (`AIWorkflowLayoutEngine`), `AIAgentCard` | Multi-step execution plans; nested hierarchical task checklists; workflow step cards; interactive pan/zoom topological DAG canvas with cycle detection; sub-agent status cards |
-| Audio & voice | `AIMicSelector` (`AIMicLevelMeter`), `AIAudioPlayer`, `AISpeechInput`, `AIAudioWaveform`, `AIVoiceInputBar`, `AITranscription`, `AIVoiceSelector`, `AIPersona` | Microphone device picker with permission banner and live VU meter; audio playback bar; speech dictation control; waveform visualizer and recording bar; timestamped multi-speaker transcript viewer with search/export; voice catalog picker; Liquid Glass animated voice persona orb |
-| Foundation & catalog | `AIComponentCatalog` (`AIComponentCatalogRegistry`), `AIElementsTheme` (`AIHIG`), `AIElementsDesignTokens` (`AIWCAGContrast`), `AIIcon` (`AIIconName`), `AILiquidGlassContainer`, `.liquidGlassSurface(...)`, `AIPasteboard` | Searchable interactive component catalog gallery; semantic light/dark/high-contrast theme presets and WCAG 2.1 contrast auditor; 47 `Equatable` SF Symbols; Liquid Glass surfaces with material and Reduce Transparency fallbacks; cross-platform clipboard helper |
+| Code, artifacts & developer views | `AICodeBlock` (`AICodeTokenizer`), `AIArtifact`, `AIFileTree`, `AITestResults`, `AITerminalOutput` (`AIANSIParser`), `AISandboxOutput`, `AIWebPreview`, `AICommit`, `AISchemaDisplay`, `AIJSONInspector` (`AIJSONInspectorEngine`), `AIStackTrace`, `AIDiffView`, `AIImagePreview`, `AISnippet`, `AIEnvironmentVariables`, `AIPackageInfo` | Pre-tokenized lazy syntax-highlighted code blocks across 20 languages; tabbed artifacts; hierarchical file explorer; filterable test suites; ANSI terminal and tabbed sandbox outputs; responsive web preview chrome; Git commit cards; JSON Schema and interactive collapsible JSONPath tree inspectors; multi-language stack traces; unified/split diff views; media image previews; CLI snippets; masked env-var tables; SemVer package info cards |
+| Plans, agents & workflows | `AIPlan`, `AITaskList`, `AIWorkflowStep`, `AIWorkflowCanvas` (`AIWorkflowLayoutEngine`), `AIAgentCard` | Multi-step execution plans; nested hierarchical task checklists; workflow step cards; a workflow graph that scrolls and zooms, with cycle detection; sub-agent status cards |
+| Audio & voice | `AIMicSelector` (`AIMicLevelMeter`), `AIAudioPlayer`, `AISpeechInput`, `AIAudioWaveform`, `AIVoiceInputBar`, `AITranscription`, `AIVoiceSelector`, `AIPersona` | Microphone device picker with permission banner and live VU meter; audio playback bar; speech dictation control; waveform visualizer and recording bar; timestamped multi-speaker transcript viewer with search/export; voice catalog picker; animated voice persona |
+| Foundation | `AIElementsTheme` (`AIHIG`), `AIIcon` (`AIIconName`), `.liquidGlassSurface(...)`, `AIPasteboard` | Shared colour and size tokens; SF Symbols; Liquid Glass for floating controls with material and Reduce Transparency fallbacks; cross-platform clipboard helper |
 
 ### Design boundaries
 
@@ -181,7 +181,7 @@ Icons inherit foreground styling and scale with Dynamic Type. They are decorativ
 
 ## Liquid Glass
 
-Surfaces opt into Liquid Glass with `.liquidGlassSurface(...)` and sibling glass views group with `AILiquidGlassContainer`. Both are gated on `#if compiler(>=6.2)` and `#available(iOS 26.0, macOS 26.0, *)`, so they use `.glassEffect(...)` / `GlassEffectContainer` only where available. On older platforms they fall back to `.ultraThinMaterial`, and when `@Environment(\.accessibilityReduceTransparency)` is `true` they use `.regularMaterial` instead. `AIElementsTheme` carries the shared `glassCornerRadius`, `glassSpacing`, and `minimumInteractiveSize` (44 pt) tokens.
+Apple keeps Liquid Glass for controls that float above content, so the library does too: the composer, the voice bar, the jump-to-latest button and controls over an image. Messages, tool runs, code and cards are flat or sit in a system `GroupBox`, which you can restyle everywhere at once with `.groupBoxStyle(...)`. Details: [Liquid Glass and the HIG](docs/LIQUID_GLASS_AND_HIG.md).
 
 ## Develop and contribute
 

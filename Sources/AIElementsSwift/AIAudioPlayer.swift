@@ -259,7 +259,6 @@ public struct AIAudioPlayer: View {
                 if let displayTitle {
                     Text(displayTitle)
                         .font(.callout.weight(.semibold))
-                        .lineLimit(1)
                 }
                 scrubber
                 HStack {
@@ -275,12 +274,8 @@ public struct AIAudioPlayer: View {
                 speedSelector
             }
         }
-        .padding(padding)
-        .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-        .overlay(
-            RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                .stroke(theme.border, lineWidth: 1)
-        )
+        .aiControlBarTextSize()
+        .aiContentGroup()
         .animation(animate ? .easeInOut(duration: 0.16) : nil, value: isPlaying)
         .animation(animate ? .easeInOut(duration: 0.16) : nil, value: isLoading)
         .sensoryFeedback(.selection, trigger: isPlaying)
@@ -298,7 +293,7 @@ public struct AIAudioPlayer: View {
                 Circle().fill(theme.accent)
                 if isLoading {
                     ProgressView()
-                        .aiSmallControlSize()
+                        .controlSize(.small)
                         .tint(.white)
                 } else {
                     Image(systemName: isPlaying ? "pause.fill" : "play.fill")
@@ -409,10 +404,6 @@ public struct AIAudioPlayer: View {
         } label: {
             Text(speed.label)
                 .font(.caption.weight(.semibold).monospacedDigit())
-                .padding(.horizontal, 8)
-                .padding(.vertical, 4)
-                .background(theme.surface, in: Capsule())
-                .overlay(Capsule().stroke(theme.border, lineWidth: 1))
                 .frame(minWidth: hitTarget, minHeight: hitTarget)
                 .contentShape(Rectangle())
         }

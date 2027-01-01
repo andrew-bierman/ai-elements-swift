@@ -148,7 +148,7 @@ public struct AIConversationSearchBar: View {
             HStack(spacing: 8) {
                 AIIcon(.search, size: 14).foregroundStyle(theme.muted).accessibilityHidden(true)
                 TextField("Search conversation", text: $query)
-                    .aiPlainTextFieldStyle()
+                    .textFieldStyle(.plain)
                     .focused($fieldFocused)
                     .onSubmit(onNext)
                     .accessibilityLabel("Search conversation")
@@ -165,15 +165,15 @@ public struct AIConversationSearchBar: View {
                     navButton(.x, label: "Close search", enabled: true, action: onClose)
                 }
             }
-            HStack(spacing: 6) {
+            .aiControlBarTextSize()
+            AIWrappingRow(spacing: 6) {
                 ForEach(AIConversationSearchFilter.allCases) { option in
                     pill(option)
                 }
                 Spacer(minLength: 0)
             }
         }
-        .padding(12)
-        .liquidGlassSurface(style: .regular, cornerRadius: theme.glassCornerRadius)
+        .aiContentGroup()
         .onAppear { fieldFocused = true }
     }
 
@@ -194,11 +194,8 @@ public struct AIConversationSearchBar: View {
         return Button { filter = option } label: {
             Text(option.label)
                 .font(.caption.weight(selected ? .semibold : .regular))
-                .padding(.horizontal, 10).padding(.vertical, 4)
-                .background(selected ? theme.accent.opacity(0.2) : theme.surface, in: Capsule())
-                .overlay(Capsule().stroke(selected ? theme.accent : theme.border, lineWidth: 1))
         }
-        .buttonStyle(.plain)
+        .aiChoiceButtonStyle(isSelected: selected)
         .accessibilityAddTraits(selected ? [.isSelected, .isButton] : [.isButton])
         .accessibilityLabel("Filter: \(option.label)")
     }

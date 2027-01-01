@@ -312,22 +312,16 @@ public struct AITestResults: View {
     }
 
     public var body: some View {
-        AILiquidGlassContainer(spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                header
-                if summary.total > 0 {
-                    progressBar
-                    filterBar
-                }
-                Rectangle().fill(theme.border).frame(height: 1)
-                suiteList
+        VStack(alignment: .leading, spacing: 0) {
+            header
+            if summary.total > 0 {
+                progressBar
+                filterBar
             }
-            .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                    .stroke(theme.border, lineWidth: 1)
-            )
+            Divider()
+            suiteList
         }
+        .aiContentGroup()
         .sensoryFeedback(.selection, trigger: filterTrigger)
         .sensoryFeedback(.selection, trigger: toggleTrigger)
         .sensoryFeedback(.success, trigger: copyTrigger)
@@ -336,7 +330,7 @@ public struct AITestResults: View {
     // MARK: - Header & Progress
 
     private var header: some View {
-        HStack(spacing: 8) {
+        AIWrappingRow(spacing: 8) {
             Image(systemName: summary.overallStatus.systemName)
                 .font(.system(size: iconSize + 1, weight: .semibold))
                 .foregroundStyle(summary.overallStatus.color)
@@ -345,7 +339,6 @@ public struct AITestResults: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(title)
                     .font(.footnote.weight(.semibold))
-                    .lineLimit(1)
                 Text(summary.headline)
                     .font(.caption)
                     .foregroundStyle(theme.muted)
@@ -357,9 +350,6 @@ public struct AITestResults: View {
                 Text(duration)
                     .font(.caption2.monospacedDigit().weight(.medium))
                     .foregroundStyle(theme.muted)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .background(theme.border.opacity(0.6), in: Capsule())
             }
         }
         .padding(.horizontal, 12)
@@ -388,13 +378,13 @@ public struct AITestResults: View {
                 Spacer(minLength: 0)
             }
         }
-        .frame(height: 3)
-        .background(theme.border)
+        .frame(height: 4)
+        .clipShape(.capsule)
         .accessibilityHidden(true)
     }
 
     private var filterBar: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
+        AISidewaysScroll(showsIndicators: false) {
             HStack(spacing: 6) {
                 ForEach(AITestFilter.allCases, id: \.self) { filter in
                     filterChip(filter)
@@ -420,16 +410,8 @@ public struct AITestResults: View {
                     .foregroundStyle(isSelected ? theme.accent : theme.muted)
             }
             .font(.caption.weight(.medium))
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .frame(minHeight: AIHIG.hitTargetSize(for: 28, minimum: theme.minimumInteractiveSize))
-            .background(
-                isSelected ? theme.accent.opacity(0.14) : theme.border.opacity(0.35),
-                in: Capsule()
-            )
-            .foregroundStyle(isSelected ? theme.accent : .primary)
         }
-        .buttonStyle(.plain)
+        .aiChoiceButtonStyle(isSelected: isSelected)
         .accessibilityLabel("\(filter.label) tests, \(count)")
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : [.isButton])
     }
@@ -461,7 +443,7 @@ public struct AITestResults: View {
             LazyVStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(filteredSuites.enumerated()), id: \.element.id) { index, suite in
                     if index > 0 {
-                        Rectangle().fill(theme.border).frame(height: 1)
+                        Divider()
                     }
                     suiteSection(suite)
                 }
@@ -477,12 +459,8 @@ public struct AITestResults: View {
             Button {
                 toggleSuite(suite.id)
             } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: max(10, iconSize - 3), weight: .semibold))
-                        .foregroundStyle(theme.muted)
-                        .rotationEffect(.degrees(isExpanded ? 90 : 0))
-                        .frame(width: 12)
+                AIWrappingRow(spacing: 8) {
+                    AIChevron(isExpanded: isExpanded)
 
                     Image(systemName: suiteSummary.overallStatus.systemName)
                         .font(.system(size: iconSize, weight: .medium))
@@ -492,7 +470,7 @@ public struct AITestResults: View {
                     Text(suite.name)
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(.primary)
-                        .lineLimit(1)
+                        .multilineTextAlignment(.leading)
 
                     Spacer(minLength: 8)
 
@@ -535,7 +513,7 @@ public struct AITestResults: View {
         let isFailureExpanded = expandedFailureIDs.contains(testCase.id)
 
         return VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) {
+            AIWrappingRow(spacing: 8) {
                 Image(systemName: testCase.status.systemName)
                     .font(.system(size: iconSize - 1, weight: .medium))
                     .foregroundStyle(testCase.status.color)
@@ -545,13 +523,11 @@ public struct AITestResults: View {
                     Text(testCase.name)
                         .font(.footnote)
                         .foregroundStyle(.primary)
-                        .lineLimit(2)
 
                     if let location = testCase.fileLocation, !location.isEmpty {
                         Text(location)
                             .font(.caption2.monospaced())
                             .foregroundStyle(theme.muted)
-                            .lineLimit(1)
                     }
                 }
 
@@ -567,10 +543,7 @@ public struct AITestResults: View {
                     Button {
                         toggleFailure(testCase.id)
                     } label: {
-                        Image(systemName: "chevron.down")
-                            .font(.system(size: max(10, iconSize - 3), weight: .semibold))
-                            .foregroundStyle(theme.muted)
-                            .rotationEffect(.degrees(isFailureExpanded ? 180 : 0))
+                        AIChevron(isExpanded: isFailureExpanded)
                             .frame(
                                 minWidth: AIHIG.hitTargetSize(for: 28, minimum: theme.minimumInteractiveSize),
                                 minHeight: AIHIG.hitTargetSize(for: 28, minimum: theme.minimumInteractiveSize)
@@ -598,18 +571,18 @@ public struct AITestResults: View {
     }
 
     private func failureBox(_ message: String) -> some View {
-        HStack(alignment: .top, spacing: 8) {
+        AIWrappingRow(alignment: .top, spacing: 8) {
             Text(message)
                 .font(.caption.monospaced())
                 .foregroundStyle(.red)
-                .aiTextSelectionEnabled()
+                .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             Button {
                 AIPasteboard.copy(message)
                 copyTrigger += 1
             } label: {
-                AIIcon(.copy, size: iconSize - 1)
+                AIIcon(.copy, scaledSize: iconSize - 1)
                     .foregroundStyle(theme.muted)
                     .frame(
                         minWidth: AIHIG.hitTargetSize(for: 28, minimum: theme.minimumInteractiveSize),
@@ -620,9 +593,6 @@ public struct AITestResults: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Copy failure message")
         }
-        .padding(10)
-        .background(Color.red.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.red.opacity(0.25), lineWidth: 1))
     }
 
     // MARK: - Actions & Accessibility

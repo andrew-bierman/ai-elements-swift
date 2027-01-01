@@ -66,7 +66,6 @@ public struct AIToolCall: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 15
     @ScaledMetric(relativeTo: .caption) private var badgeIconSize: CGFloat = 11
-    @ScaledMetric(relativeTo: .caption) private var chevronSize: CGFloat = 13
 
     public init(
         name: String,
@@ -127,13 +126,7 @@ public struct AIToolCall: View {
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
             }
         }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-        .overlay(
-            RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                .stroke(status == .failed ? Color.red.opacity(0.35) : theme.border, lineWidth: 1)
-        )
+        .aiContentGroup()
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.2) : nil, value: isExpanded)
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.18) : nil, value: copiedSection)
         .sensoryFeedback(.selection, trigger: isExpanded)
@@ -174,21 +167,18 @@ public struct AIToolCall: View {
     }
 
     private func headerRow(showsChevron: Bool) -> some View {
-        HStack(spacing: 10) {
-            AIIcon(category.iconName, size: iconSize)
+        AIWrappingRow(spacing: 10) {
+            AIIcon(category.iconName, scaledSize: iconSize)
                 .foregroundStyle(status == .running ? theme.accent : theme.muted)
                 .frame(width: 28, height: 28)
-                .background(theme.surface, in: RoundedRectangle(cornerRadius: 8))
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(name)
                     .font(.footnote.weight(.semibold))
-                    .lineLimit(1)
                 if let summary, !summary.isEmpty {
                     Text(summary)
                         .font(.caption)
                         .foregroundStyle(theme.muted)
-                        .lineLimit(1)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -202,9 +192,7 @@ public struct AIToolCall: View {
             statusPill
 
             if showsChevron {
-                AIIcon(.chevronDown, size: chevronSize)
-                    .foregroundStyle(theme.muted)
-                    .rotationEffect(.degrees(isExpanded ? 180 : 0))
+                AIChevron(isExpanded: isExpanded)
             }
         }
         .frame(minHeight: theme.minimumInteractiveSize)
@@ -213,7 +201,7 @@ public struct AIToolCall: View {
 
     private var statusPill: some View {
         HStack(spacing: 4) {
-            AIIcon(status.iconName, size: badgeIconSize)
+            AIIcon(status.iconName, scaledSize: badgeIconSize)
             if status == .running && AIHIG.shouldAnimate(reduceMotion: reduceMotion) {
                 AIShimmer(status.label)
                     .font(.caption2.weight(.medium))
@@ -223,9 +211,6 @@ public struct AIToolCall: View {
             }
         }
         .foregroundStyle(statusTint)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background(statusTint.opacity(0.12), in: Capsule())
     }
 
     // MARK: - Details
@@ -236,10 +221,10 @@ public struct AIToolCall: View {
                 argumentsSection
             }
             if let rawInput, hasNonEmpty(rawInput) {
-                payloadSection(id: "input", title: "Input", raw: rawInput, truncatable: false)
+                inputSection(rawInput)
             }
             if let output, hasNonEmpty(output) {
-                payloadSection(id: "output", title: "Output", raw: output, truncatable: true)
+                payloadSection(id: "output", title: "Output", raw: output)
             }
             if let error, hasNonEmpty(error) {
                 errorSection(error)
@@ -258,30 +243,42 @@ public struct AIToolCall: View {
                 .foregroundStyle(theme.muted)
             VStack(alignment: .leading, spacing: 4) {
                 ForEach(arguments) { argument in
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    let value = AIToolInput.revealingHiddenCharacters(in: argument.displayValue)
+                    AIWrappingRow(alignment: .firstTextBaseline, spacing: 8) {
                         Text(argument.name)
                             .font(.caption.weight(.medium))
                             .foregroundStyle(theme.muted)
-                        Text(verbatim: argument.displayValue)
+                        Text(verbatim: value)
                             .font(.footnote.monospaced())
-                            .aiTextSelectionEnabled()
+                            .textSelection(.enabled)
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 0)
                     }
                     .accessibilityElement(children: .combine)
-                    .accessibilityLabel("\(argument.name): \(argument.displayValue)")
+                    .accessibilityLabel("\(argument.name): \(value)")
                 }
             }
-            .padding(10)
-            .background(theme.surface, in: RoundedRectangle(cornerRadius: 8))
-            .overlay(RoundedRectangle(cornerRadius: 8).stroke(theme.border, lineWidth: 0.75))
         }
     }
 
-    private func payloadSection(id: String, title: String, raw: String, truncatable: Bool) -> some View {
+    /// Shows and copies the input exactly as it was sent: reformatted JSON can lose repeated names.
+    private func inputSection(_ rawInput: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text("Input")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(theme.muted)
+                Spacer()
+                AICopyButton(label: "Copy Input") { rawInput }
+            }
+            AIToolInput(rawInput)
+        }
+    }
+
+    private func payloadSection(id: String, title: String, raw: String) -> some View {
         let formatted = AIToolCallFormatter.prettyPrintedJSON(raw) ?? raw
         let isJSON = AIToolCallFormatter.detectLanguage(for: raw) == .json
-        let preview = truncatable && !showFullOutput
+        let preview = !showFullOutput
             ? AIToolCallFormatter.truncatedPreview(formatted, maxLines: maxPreviewLines)
             : AIToolCallPreview(text: formatted, isTruncated: false, hiddenLineCount: 0, totalLineCount: 0)
 
@@ -311,19 +308,17 @@ public struct AIToolCall: View {
             if isJSON && !preview.isTruncated {
                 AICodeBlock(preview.text, language: .json, title: title, showsLineNumbers: false)
             } else {
-                ScrollView(.horizontal, showsIndicators: false) {
+                AISidewaysScroll(showsIndicators: false) {
                     Text(verbatim: preview.text)
                         .font(.footnote.monospaced())
-                        .aiTextSelectionEnabled()
+                        .textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(10)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(theme.surface, in: RoundedRectangle(cornerRadius: 8))
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(theme.border, lineWidth: 0.75))
             }
 
-            if truncatable && (preview.isTruncated || showFullOutput) {
+            if preview.isTruncated || showFullOutput {
                 let totalPreview = AIToolCallFormatter.truncatedPreview(formatted, maxLines: maxPreviewLines)
                 if totalPreview.isTruncated {
                     Button {
@@ -355,20 +350,17 @@ public struct AIToolCall: View {
                 Text(verbatim: message)
                     .font(.footnote.monospaced())
                     .foregroundStyle(.primary)
-                    .aiTextSelectionEnabled()
+                    .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
         }
-        .padding(10)
-        .background(Color.red.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.red.opacity(0.28), lineWidth: 1))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Tool error: \(message)")
     }
 
     private var actionRow: some View {
-        HStack(spacing: 8) {
+        AIWrappingRow(spacing: 8) {
             if canRetry, let onRetry {
                 Button {
                     actionTrigger += 1
@@ -379,12 +371,8 @@ public struct AIToolCall: View {
                         Text("Retry")
                             .font(.footnote.weight(.medium))
                     }
-                    .padding(.horizontal, 12)
-                    .frame(minHeight: theme.minimumInteractiveSize)
-                    .liquidGlassSurface(style: .interactive, cornerRadius: 10)
-                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(theme.border, lineWidth: 0.75))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.bordered)
                 .accessibilityLabel("Retry \(name)")
             }
 
@@ -398,13 +386,8 @@ public struct AIToolCall: View {
                         Text("Cancel")
                             .font(.footnote.weight(.medium))
                     }
-                    .foregroundStyle(.red)
-                    .padding(.horizontal, 12)
-                    .frame(minHeight: theme.minimumInteractiveSize)
-                    .liquidGlassSurface(style: .interactive, cornerRadius: 10)
-                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.red.opacity(0.3), lineWidth: 0.75))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.bordered)
                 .accessibilityLabel("Cancel \(name)")
             }
         }
@@ -451,7 +434,6 @@ public struct AIToolCallGroup: View {
     @State private var isExpanded: Bool
     @Environment(\.aiElementsTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @ScaledMetric(relativeTo: .caption) private var chevronSize: CGFloat = 13
 
     public init(
         title: String? = nil,
@@ -472,66 +454,56 @@ public struct AIToolCallGroup: View {
     }
 
     public var body: some View {
-        AILiquidGlassContainer(spacing: 8) {
-            VStack(alignment: .leading, spacing: 8) {
-                Button {
-                    isExpanded.toggle()
-                } label: {
-                    HStack(spacing: 8) {
-                        AIIcon(.wrench, size: 14)
-                            .foregroundStyle(groupSummary.runningCount > 0 ? theme.accent : theme.muted)
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(title ?? groupSummary.headline)
-                                .font(.footnote.weight(.semibold))
-                            Text(groupSummary.statusSummary)
-                                .font(.caption2)
-                                .foregroundStyle(theme.muted)
-                        }
-                        Spacer(minLength: 8)
-                        if let durationText = AIToolCallFormatter.durationLabel(groupSummary.totalDuration) {
-                            Text(durationText)
-                                .font(.caption2.monospacedDigit())
-                                .foregroundStyle(theme.muted)
-                        }
-                        AIIcon(.chevronDown, size: chevronSize)
+        VStack(alignment: .leading, spacing: 8) {
+            Button {
+                isExpanded.toggle()
+            } label: {
+                AIWrappingRow(spacing: 8) {
+                    AIIcon(.wrench, size: 14)
+                        .foregroundStyle(groupSummary.runningCount > 0 ? theme.accent : theme.muted)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(title ?? groupSummary.headline)
+                            .font(.footnote.weight(.semibold))
+                        Text(groupSummary.statusSummary)
+                            .font(.caption2)
                             .foregroundStyle(theme.muted)
-                            .rotationEffect(.degrees(isExpanded ? 180 : 0))
                     }
-                    .padding(.horizontal, 12)
-                    .frame(minHeight: theme.minimumInteractiveSize)
-                    .liquidGlassSurface(style: .interactive, cornerRadius: theme.glassCornerRadius)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                            .stroke(theme.border, lineWidth: 1)
-                    )
-                    .contentShape(Rectangle())
+                    Spacer(minLength: 8)
+                    if let durationText = AIToolCallFormatter.durationLabel(groupSummary.totalDuration) {
+                        Text(durationText)
+                            .font(.caption2.monospacedDigit())
+                            .foregroundStyle(theme.muted)
+                    }
+                    AIChevron(isExpanded: isExpanded)
                 }
-                .buttonStyle(.plain)
-                .sensoryFeedback(.selection, trigger: isExpanded)
-                .accessibilityLabel("\(title ?? groupSummary.headline), \(groupSummary.statusSummary)")
-                .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
-                .accessibilityHint("Toggle grouped tool calls")
+                .frame(minHeight: theme.minimumInteractiveSize)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .sensoryFeedback(.selection, trigger: isExpanded)
+            .accessibilityLabel("\(title ?? groupSummary.headline), \(groupSummary.statusSummary)")
+            .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
+            .accessibilityHint("Toggle grouped tool calls")
 
-                if isExpanded {
-                    VStack(alignment: .leading, spacing: 8) {
-                        ForEach(items) { item in
-                            AIToolCall(
-                                name: item.name,
-                                status: item.status,
-                                category: item.category,
-                                summary: item.summary,
-                                duration: item.duration,
-                                arguments: item.arguments,
-                                rawInput: item.rawInput,
-                                output: item.output,
-                                error: item.error,
-                                onRetry: onRetry.map { handler in { handler(item) } },
-                                onCancel: onCancel.map { handler in { handler(item) } }
-                            )
-                        }
+            if isExpanded {
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(items) { item in
+                        AIToolCall(
+                            name: item.name,
+                            status: item.status,
+                            category: item.category,
+                            summary: item.summary,
+                            duration: item.duration,
+                            arguments: item.arguments,
+                            rawInput: item.rawInput,
+                            output: item.output,
+                            error: item.error,
+                            onRetry: onRetry.map { handler in { handler(item) } },
+                            onCancel: onCancel.map { handler in { handler(item) } }
+                        )
                     }
-                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
                 }
+                .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
             }
         }
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.2) : nil, value: isExpanded)

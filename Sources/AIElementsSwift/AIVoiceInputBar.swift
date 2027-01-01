@@ -56,11 +56,8 @@ public struct AIVoiceInputBar: View {
     private var idleButton: some View {
         Button(action: onStart) {
             Image(systemName: "mic.fill")
-                .frame(width: theme.minimumInteractiveSize, height: theme.minimumInteractiveSize)
-                .contentShape(Circle())
         }
-        .buttonStyle(.plain)
-        .liquidGlassSurface(style: .interactive, cornerRadius: theme.minimumInteractiveSize / 2)
+        .aiCircleButtonStyle(isProminent: false)
         .accessibilityLabel("Start voice input")
     }
 
@@ -69,10 +66,8 @@ public struct AIVoiceInputBar: View {
         return HStack(spacing: 10) {
             Button(action: onCancel) {
                 AIIcon(.x, size: 14)
-                    .frame(width: 32, height: 32)
-                    .contentShape(Circle())
             }
-            .buttonStyle(.plain)
+            .aiCircleButtonStyle(isProminent: false)
             .accessibilityLabel("Cancel recording")
             AIAudioWaveform(levels: levels, barCount: 28, isActive: state.isRecording, height: 24)
             Text(AIVoiceInputFormat.elapsed(elapsed))
@@ -82,17 +77,14 @@ public struct AIVoiceInputBar: View {
                 .accessibilityValue(AIVoiceInputFormat.elapsed(elapsed))
             Button(action: onSend) {
                 AIIcon(.arrowUp, size: 14)
-                    .foregroundStyle(.white)
-                    .frame(width: 32, height: 32)
-                    .background(theme.accent, in: Circle())
-                    .opacity(busy ? 0.5 : 1)
             }
-            .buttonStyle(.plain)
+            .aiCircleButtonStyle(isProminent: true)
             .disabled(busy)
             .accessibilityLabel(busy ? "Transcribing" : "Send recording")
         }
-        .padding(.horizontal, 10).padding(.vertical, 6)
-        .liquidGlassSurface(style: .regular, cornerRadius: 24)
+        .aiControlBarTextSize()
+        .padding(6)
+        .liquidGlassSurface(cornerRadius: 28)
     }
 }
 
@@ -112,7 +104,7 @@ private struct AIVoiceInputBarPreviewHost: View {
             AIPromptInput {
                 EmptyView()
             } editor: {
-                TextField("Ask anything…", text: .constant("")).aiPlainTextFieldStyle()
+                TextField("Ask anything…", text: .constant("")).textFieldStyle(.plain)
             } footer: {
                 HStack { Spacer(); AIVoiceInputBar(state: .idle, onStart: {}, onCancel: {}, onSend: {}) }
             }

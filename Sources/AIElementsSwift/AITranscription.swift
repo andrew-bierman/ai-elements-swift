@@ -228,22 +228,16 @@ public struct AITranscription: View {
     }
 
     public var body: some View {
-        AILiquidGlassContainer(spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                header
-                if showsSearch || speakers.count > 1 {
-                    Divider().overlay(theme.border)
-                    controlsBar
-                }
-                Divider().overlay(theme.border)
-                transcriptList
+        VStack(alignment: .leading, spacing: 0) {
+            header
+            if showsSearch || speakers.count > 1 {
+                Divider()
+                controlsBar
             }
-            .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                    .stroke(theme.border, lineWidth: 1)
-            )
+            Divider()
+            transcriptList
         }
+        .aiContentGroup()
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.16) : nil, value: isCopied)
         .sensoryFeedback(.success, trigger: copyTrigger)
         .sensoryFeedback(.selection, trigger: selectTrigger)
@@ -253,7 +247,7 @@ public struct AITranscription: View {
     }
 
     private var header: some View {
-        HStack(spacing: 8) {
+        AIWrappingRow(spacing: 8) {
             AIIcon(.fileText, size: 13)
                 .foregroundStyle(theme.accent)
             Text(title)
@@ -261,9 +255,6 @@ public struct AITranscription: View {
             Text("\(filteredSegments.count)")
                 .font(.caption2.monospacedDigit())
                 .foregroundStyle(theme.muted)
-                .padding(.horizontal, 6)
-                .padding(.vertical, 2)
-                .background(theme.surface, in: Capsule())
             Spacer(minLength: 8)
             if !segments.isEmpty {
                 Button(action: copyExport) {
@@ -293,7 +284,7 @@ public struct AITranscription: View {
                     AIIcon(.search, size: 12)
                         .foregroundStyle(theme.muted)
                     TextField("Search transcript…", text: $query)
-                        .aiPlainTextFieldStyle()
+                        .textFieldStyle(.plain)
                         .font(.footnote)
                         .accessibilityLabel("Search transcript")
                     if !query.isEmpty {
@@ -302,20 +293,17 @@ public struct AITranscription: View {
                         } label: {
                             AIIcon(.x, size: 11)
                                 .foregroundStyle(theme.muted)
-                                .frame(width: 28, height: 28)
+                                .frame(minWidth: 28, minHeight: 28)
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("Clear transcript search")
                     }
                 }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .background(theme.surface, in: RoundedRectangle(cornerRadius: 8))
             }
 
             if speakers.count > 1 {
-                ScrollView(.horizontal, showsIndicators: false) {
+                AISidewaysScroll(showsIndicators: false) {
                     HStack(spacing: 6) {
                         speakerChip(title: "All speakers", isSelected: selectedSpeaker == nil) {
                             selectTrigger += 1
@@ -339,11 +327,8 @@ public struct AITranscription: View {
             Text(title)
                 .font(.caption2.weight(isSelected ? .semibold : .medium))
                 .foregroundStyle(isSelected ? theme.accent : theme.muted)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
-                .background(isSelected ? theme.accent.opacity(0.14) : theme.surface, in: Capsule())
         }
-        .buttonStyle(.plain)
+        .aiChoiceButtonStyle(isSelected: isSelected)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : [.isButton])
     }
 
@@ -368,7 +353,7 @@ public struct AITranscription: View {
 
     private func segmentRow(_ segment: AITranscriptSegment, isActive: Bool) -> some View {
         let timestamp = AITranscriptionFormatter.displayTimestamp(segment.startTime)
-        let rowContent = HStack(alignment: .top, spacing: 10) {
+        let rowContent = AIWrappingRow(alignment: .top, spacing: 10) {
             Text(timestamp)
                 .font(.caption2.monospacedDigit())
                 .foregroundStyle(isActive ? theme.accent : theme.muted)
@@ -382,21 +367,14 @@ public struct AITranscription: View {
                 Text(segment.text)
                     .font(.footnote)
                     .foregroundStyle(.primary)
-                    .aiTextSelectionEnabled()
+                    .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(10)
         .frame(minHeight: theme.minimumInteractiveSize)
-        .background(
-            isActive ? theme.accent.opacity(0.12) : theme.surface,
-            in: RoundedRectangle(cornerRadius: 10)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 10)
-                .stroke(isActive ? theme.accent.opacity(0.4) : Color.clear, lineWidth: 1)
-        )
+        .aiSelectionBackground(isActive)
         .contentShape(Rectangle())
 
         return Group {

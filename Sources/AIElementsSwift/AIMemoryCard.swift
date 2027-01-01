@@ -150,10 +150,9 @@ public struct AIMemoryCard: View {
     private let onEdit: ((AIMemoryItem) -> Void)?
     private let onForget: ((AIMemoryItem) -> Void)?
 
-    @State private var isCopied = false
     @State private var actionTrigger = 0
     @State private var copyTrigger = 0
-    @State private var resetTask: Task<Void, Never>?
+    @State private var isCopied = false
 
     @Environment(\.aiElementsTheme) private var theme
     @ScaledMetric(relativeTo: .body) private var padding: CGFloat = 12
@@ -173,7 +172,7 @@ public struct AIMemoryCard: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .top, spacing: 8) {
+            AIWrappingRow(alignment: .top, spacing: 8) {
                 Image(systemName: item.category.systemImage)
                     .font(.system(size: iconSize, weight: .medium))
                     .foregroundStyle(theme.accent)
@@ -181,11 +180,11 @@ public struct AIMemoryCard: View {
                     .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 6) {
+                    AIWrappingRow(spacing: 6) {
                         Text(item.title)
                             .font(.footnote.weight(.semibold))
                             .foregroundStyle(.primary)
-                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
                         if item.isPinned {
                             Image(systemName: "pin.fill")
                                 .font(.caption2)
@@ -194,13 +193,10 @@ public struct AIMemoryCard: View {
                         }
                     }
 
-                    HStack(spacing: 6) {
+                    AIFlowLayout(spacing: 6) {
                         Text(item.category.label)
                             .font(.caption2.weight(.medium))
                             .foregroundStyle(theme.accent)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(theme.accent.opacity(0.12), in: Capsule())
 
                         if item.confidence != .high {
                             Text(item.confidence.label)
@@ -218,17 +214,20 @@ public struct AIMemoryCard: View {
 
                 Spacer(minLength: 4)
 
-                actionButtons
+                if isCopied {
+                    Text("Copied").font(.caption.weight(.medium)).foregroundStyle(theme.accent)
+                }
+                actionMenu
             }
 
             Text(item.content)
                 .font(.footnote)
                 .foregroundStyle(.primary)
                 .fixedSize(horizontal: false, vertical: true)
-                .aiTextSelectionEnabled()
+                .textSelection(.enabled)
 
             if !item.tags.isEmpty || (item.source != nil && !(item.source?.isEmpty ?? true)) {
-                HStack(spacing: 6) {
+                AIWrappingRow(spacing: 6) {
                     if let source = item.source, !source.isEmpty {
                         Text(source)
                             .font(.caption2)
@@ -240,90 +239,42 @@ public struct AIMemoryCard: View {
                         Text("#\(tag)")
                             .font(.caption2.weight(.medium))
                             .foregroundStyle(theme.muted)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(theme.surface, in: Capsule())
                     }
                 }
             }
         }
-        .padding(padding)
-        .liquidGlassSurface(cornerRadius: 12)
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(item.isPinned ? theme.accent.opacity(0.35) : theme.border, lineWidth: 1)
-        )
+        .aiContentGroup()
         .sensoryFeedback(.selection, trigger: actionTrigger)
         .sensoryFeedback(.success, trigger: copyTrigger)
-        .onDisappear { resetTask?.cancel() }
+        .task(id: copyTrigger) {
+            guard copyTrigger > 0 else { return }
+            try? await Task.sleep(for: .seconds(2))
+            if !Task.isCancelled { isCopied = false }
+        }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("\(item.category.label): \(item.title)")
     }
 
-    private var actionButtons: some View {
-        HStack(spacing: 0) {
+    private var actionMenu: some View {
+        AIMoreMenu(label: "Memory Actions") {
             if let onTogglePin {
-                Button {
+                Button(item.isPinned ? "Unpin" : "Pin", systemImage: item.isPinned ? "pin.slash" : "pin") {
                     actionTrigger += 1
                     onTogglePin(item)
-                } label: {
-                    Image(systemName: item.isPinned ? "pin.slash" : "pin")
-                        .font(.system(size: iconSize, weight: .medium))
-                        .foregroundStyle(item.isPinned ? theme.accent : theme.muted)
-                        .frame(
-                            minWidth: theme.minimumInteractiveSize,
-                            minHeight: theme.minimumInteractiveSize
-                        )
-                        .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(item.isPinned ? "Unpin memory" : "Pin memory")
             }
-
             if let onEdit {
-                Button {
+                Button("Edit", systemImage: "square.and.pencil") {
                     actionTrigger += 1
                     onEdit(item)
-                } label: {
-                    AIIcon(.squarePen, size: iconSize)
-                        .foregroundStyle(theme.muted)
-                        .frame(
-                            minWidth: theme.minimumInteractiveSize,
-                            minHeight: theme.minimumInteractiveSize
-                        )
-                        .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Edit memory")
             }
-
-            Button(action: copyMemory) {
-                AIIcon(isCopied ? .check : .copy, size: iconSize)
-                    .foregroundStyle(isCopied ? .green : theme.muted)
-                    .frame(
-                        minWidth: theme.minimumInteractiveSize,
-                        minHeight: theme.minimumInteractiveSize
-                    )
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(isCopied ? "Memory copied" : "Copy memory")
-
+            Button("Copy", systemImage: "doc.on.doc", action: copyMemory)
             if let onForget {
-                Button {
+                Button("Forget", systemImage: "trash", role: .destructive) {
                     actionTrigger += 1
                     onForget(item)
-                } label: {
-                    AIIcon(.trash, size: iconSize)
-                        .foregroundStyle(.red.opacity(0.85))
-                        .frame(
-                            minWidth: theme.minimumInteractiveSize,
-                            minHeight: theme.minimumInteractiveSize
-                        )
-                        .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Forget memory")
             }
         }
     }
@@ -332,12 +283,7 @@ public struct AIMemoryCard: View {
         AIPasteboard.copy("\(item.title): \(item.content)")
         copyTrigger += 1
         isCopied = true
-        resetTask?.cancel()
-        resetTask = Task { @MainActor in
-            try? await Task.sleep(for: .seconds(2))
-            guard !Task.isCancelled else { return }
-            isCopied = false
-        }
+        AccessibilityNotification.Announcement("Copied").post()
     }
 }
 
@@ -383,91 +329,82 @@ public struct AIMemoryList: View {
     }
 
     public var body: some View {
-        AILiquidGlassContainer(spacing: 10) {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Text(title)
-                        .font(.headline)
-                    Spacer()
-                    Text("\(summary.total) saved")
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(theme.muted)
-                }
+        VStack(alignment: .leading, spacing: 10) {
+            AIWrappingRow {
+                Text(title)
+                    .font(.headline)
+                Spacer()
+                Text("\(summary.total) saved")
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(theme.muted)
+            }
 
-                HStack(spacing: 8) {
-                    AIIcon(.search, size: 13)
-                        .foregroundStyle(theme.muted)
-                        .accessibilityHidden(true)
-                    TextField("Search memories…", text: $searchQuery)
-                        .aiPlainTextFieldStyle()
-                        .font(.footnote)
-                    if !searchQuery.isEmpty {
-                        Button {
-                            searchQuery = ""
-                        } label: {
-                            AIIcon(.x, size: 12)
-                                .foregroundStyle(theme.muted)
-                                .frame(
-                                    minWidth: theme.minimumInteractiveSize,
-                                    minHeight: theme.minimumInteractiveSize
-                                )
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Clear search")
+            HStack(spacing: 8) {
+                AIIcon(.search, size: 13)
+                    .foregroundStyle(theme.muted)
+                    .accessibilityHidden(true)
+                TextField("Search memories…", text: $searchQuery)
+                    .textFieldStyle(.plain)
+                    .font(.footnote)
+                if !searchQuery.isEmpty {
+                    Button {
+                        searchQuery = ""
+                    } label: {
+                        AIIcon(.x, size: 12)
+                            .foregroundStyle(theme.muted)
+                            .contentShape(AIHitTarget(minimum: theme.minimumInteractiveSize))
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Clear search")
                 }
-                .padding(.horizontal, 12)
-                .frame(minHeight: theme.minimumInteractiveSize)
-                .liquidGlassSurface(cornerRadius: 12)
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.border, lineWidth: 1))
+            }
+            .aiContentGroup()
 
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 6) {
-                        filterPill(label: "All (\(summary.total))", isSelected: selectedCategory == nil && !pinnedOnly) {
-                            selectedCategory = nil
-                            pinnedOnly = false
-                        }
-                        if summary.pinned > 0 {
-                            filterPill(label: "Pinned (\(summary.pinned))", isSelected: pinnedOnly) {
-                                pinnedOnly.toggle()
-                            }
-                        }
-                        ForEach(AIMemoryCategory.allCases, id: \.self) { category in
-                            let count = summary.count(for: category)
-                            if count > 0 {
-                                filterPill(
-                                    label: "\(category.label) (\(count))",
-                                    isSelected: selectedCategory == category
-                                ) {
-                                    selectedCategory = selectedCategory == category ? nil : category
-                                }
-                            }
+            AISidewaysScroll(showsIndicators: false) {
+                HStack(spacing: 6) {
+                    filterPill(label: "All (\(summary.total))", isSelected: selectedCategory == nil && !pinnedOnly) {
+                        selectedCategory = nil
+                        pinnedOnly = false
+                    }
+                    if summary.pinned > 0 {
+                        filterPill(label: "Pinned (\(summary.pinned))", isSelected: pinnedOnly) {
+                            pinnedOnly.toggle()
                         }
                     }
-                }
-
-                if filteredItems.isEmpty {
-                    Text(items.isEmpty ? "No saved memories" : "No memories match this filter")
-                        .font(.footnote)
-                        .foregroundStyle(theme.muted)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 20)
-                } else {
-                    LazyVStack(spacing: 8) {
-                        ForEach(filteredItems) { item in
-                            AIMemoryCard(
-                                item,
-                                onTogglePin: onTogglePin,
-                                onEdit: onEdit,
-                                onForget: onForget
-                            )
+                    ForEach(AIMemoryCategory.allCases, id: \.self) { category in
+                        let count = summary.count(for: category)
+                        if count > 0 {
+                            filterPill(
+                                label: "\(category.label) (\(count))",
+                                isSelected: selectedCategory == category
+                            ) {
+                                selectedCategory = selectedCategory == category ? nil : category
+                            }
                         }
                     }
                 }
             }
-            .padding(padding)
+
+            if filteredItems.isEmpty {
+                Text(items.isEmpty ? "No saved memories" : "No memories match this filter")
+                    .font(.footnote)
+                    .foregroundStyle(theme.muted)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 20)
+            } else {
+                LazyVStack(spacing: 8) {
+                    ForEach(filteredItems) { item in
+                        AIMemoryCard(
+                            item,
+                            onTogglePin: onTogglePin,
+                            onEdit: onEdit,
+                            onForget: onForget
+                        )
+                    }
+                }
+            }
         }
+        .padding(padding)
         .sensoryFeedback(.selection, trigger: filterTrigger)
     }
 
@@ -478,19 +415,9 @@ public struct AIMemoryList: View {
         } label: {
             Text(label)
                 .font(.caption.weight(.medium))
-                .padding(.horizontal, 10)
-                .frame(minHeight: theme.minimumInteractiveSize)
                 .foregroundStyle(isSelected ? theme.accent : theme.muted)
-                .background(
-                    isSelected ? theme.accent.opacity(0.14) : theme.surface,
-                    in: Capsule()
-                )
-                .overlay(
-                    Capsule().stroke(isSelected ? theme.accent.opacity(0.45) : theme.border, lineWidth: 1)
-                )
-                .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .aiChoiceButtonStyle(isSelected: isSelected)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
 }

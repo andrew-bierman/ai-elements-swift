@@ -272,28 +272,22 @@ public struct AIMCPServerCard: View {
     }
 
     public var body: some View {
-        AILiquidGlassContainer(spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                header
-                if let detail = server.statusDetail, !detail.isEmpty {
-                    Divider().overlay(theme.border)
-                    Text(detail)
-                        .font(.caption)
-                        .foregroundStyle(server.state.needsAttention ? .orange : theme.muted)
-                        .padding(.horizontal, padding)
-                        .padding(.vertical, 8)
-                }
-                if isExpanded && !server.tools.isEmpty {
-                    Divider().overlay(theme.border)
-                    toolsSection
-                }
+        VStack(alignment: .leading, spacing: 0) {
+            header
+            if let detail = server.statusDetail, !detail.isEmpty {
+                Divider()
+                Text(detail)
+                    .font(.caption)
+                    .foregroundStyle(server.state.needsAttention ? .orange : theme.muted)
+                    .padding(.horizontal, padding)
+                    .padding(.vertical, 8)
             }
-            .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                    .stroke(server.state.needsAttention ? Color.orange.opacity(0.45) : theme.border, lineWidth: 1)
-            )
+            if isExpanded && !server.tools.isEmpty {
+                Divider()
+                toolsSection
+            }
         }
+        .aiContentGroup()
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.2) : nil, value: isExpanded)
         .sensoryFeedback(.selection, trigger: interactionTrigger)
         .accessibilityElement(children: .contain)
@@ -307,24 +301,20 @@ public struct AIMCPServerCard: View {
                 interactionTrigger += 1
                 isExpanded.toggle()
             } label: {
-                HStack(spacing: 10) {
+                AIWrappingRow(spacing: 10) {
                     Image(systemName: server.state.systemImage)
                         .font(.system(size: iconSize + 1, weight: .semibold))
                         .foregroundStyle(stateColor)
                         .accessibilityHidden(true)
 
                     VStack(alignment: .leading, spacing: 2) {
-                        HStack(spacing: 6) {
+                        AIWrappingRow(spacing: 6) {
                             Text(server.name)
                                 .font(.footnote.weight(.semibold))
                                 .foregroundStyle(.primary)
-                                .lineLimit(1)
                             Text(server.transport.label)
                                 .font(.caption2.weight(.medium))
                                 .foregroundStyle(theme.muted)
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 2)
-                                .background(theme.surface, in: Capsule())
                         }
                         Text(server.endpoint)
                             .font(.caption2.monospaced())
@@ -347,9 +337,7 @@ public struct AIMCPServerCard: View {
                     }
 
                     if !server.tools.isEmpty {
-                        AIIcon(isExpanded ? .chevronUp : .chevronDown, size: 12)
-                            .foregroundStyle(theme.muted)
-                            .accessibilityHidden(true)
+                        AIChevron(isExpanded: isExpanded)
                     }
                 }
                 .frame(minHeight: theme.minimumInteractiveSize)
@@ -364,7 +352,7 @@ public struct AIMCPServerCard: View {
                     interactionTrigger += 1
                     onReconnect(server)
                 } label: {
-                    AIIcon(.rotateCcw, size: iconSize)
+                    AIIcon(.rotateCcw, scaledSize: iconSize)
                         .foregroundStyle(server.state.needsAttention ? theme.accent : theme.muted)
                         .frame(
                             minWidth: theme.minimumInteractiveSize,
@@ -387,12 +375,9 @@ public struct AIMCPServerCard: View {
                     AIIcon(.search, size: 12)
                         .foregroundStyle(theme.muted)
                     TextField("Filter tools…", text: $toolQuery)
-                        .aiPlainTextFieldStyle()
+                        .textFieldStyle(.plain)
                         .font(.caption)
                 }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .background(theme.surface, in: RoundedRectangle(cornerRadius: 8))
             }
 
             LazyVStack(spacing: 4) {
@@ -405,25 +390,20 @@ public struct AIMCPServerCard: View {
     }
 
     private func toolRow(_ tool: AIMCPToolDescriptor) -> some View {
-        HStack(spacing: 8) {
+        AIWrappingRow(spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
+                AIWrappingRow(spacing: 6) {
                     Text(tool.name)
                         .font(.caption.monospaced().weight(.medium))
                         .foregroundStyle(tool.isEnabled ? .primary : theme.muted)
-                        .lineLimit(1)
                     Text(tool.risk.label)
                         .font(.caption2.weight(.medium))
                         .foregroundStyle(riskColor(tool.risk))
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 1)
-                        .background(riskColor(tool.risk).opacity(0.12), in: Capsule())
                 }
                 if let summary = tool.summary, !summary.isEmpty {
                     Text(summary)
                         .font(.caption2)
                         .foregroundStyle(theme.muted)
-                        .lineLimit(2)
                 }
             }
 
@@ -445,9 +425,6 @@ public struct AIMCPServerCard: View {
                 .accessibilityLabel("\(tool.isEnabled ? "Disable" : "Enable") \(tool.name)")
             }
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background(theme.surface.opacity(0.6), in: RoundedRectangle(cornerRadius: 8))
     }
 
     private var stateColor: Color {
@@ -501,7 +478,7 @@ public struct AIMCPServerList: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack {
+            AIWrappingRow {
                 Text(title)
                     .font(.headline)
                 Spacer()
@@ -510,7 +487,7 @@ public struct AIMCPServerList: View {
                     .foregroundStyle(theme.muted)
             }
 
-            HStack(spacing: 6) {
+            AIWrappingRow(spacing: 6) {
                 ForEach(AIMCPServerFilterMode.allCases, id: \.self) { option in
                     let isSelected = mode == option
                     Button {
@@ -519,19 +496,9 @@ public struct AIMCPServerList: View {
                     } label: {
                         Text(label(for: option))
                             .font(.caption.weight(.medium))
-                            .padding(.horizontal, 10)
-                            .frame(minHeight: theme.minimumInteractiveSize)
                             .foregroundStyle(isSelected ? theme.accent : theme.muted)
-                            .background(
-                                isSelected ? theme.accent.opacity(0.14) : theme.surface,
-                                in: Capsule()
-                            )
-                            .overlay(
-                                Capsule().stroke(isSelected ? theme.accent.opacity(0.45) : theme.border, lineWidth: 1)
-                            )
-                            .contentShape(Capsule())
                     }
-                    .buttonStyle(.plain)
+                    .aiChoiceButtonStyle(isSelected: isSelected)
                     .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
                 }
             }
@@ -541,13 +508,12 @@ public struct AIMCPServerList: View {
                     AIIcon(.search, size: 13)
                         .foregroundStyle(theme.muted)
                     TextField("Search servers or tools…", text: $searchQuery)
-                        .aiPlainTextFieldStyle()
+                        .textFieldStyle(.plain)
                         .font(.footnote)
                 }
                 .padding(.horizontal, 12)
                 .frame(minHeight: theme.minimumInteractiveSize)
-                .liquidGlassSurface(cornerRadius: 12)
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.border, lineWidth: 1))
+                .aiContentGroup()
             }
 
             if filteredServers.isEmpty {

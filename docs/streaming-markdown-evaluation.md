@@ -150,7 +150,7 @@ Because `AIMessage` takes any SwiftUI `@ViewBuilder` body, host apps can adopt e
 
 ```swift
 // Example: pairing AIElementsSwift chrome with Textual on iOS 18+ / macOS 15+
-AIMessage(role: .assistant, surfaceStyle: .standard) {
+AIMessage(role: .assistant) {
     VStack(alignment: .leading, spacing: 12) {
         if !reasoningSummary.isEmpty {
             AIReasoning(summary: reasoningSummary, state: reasoningState)
@@ -168,7 +168,7 @@ AIMessage(role: .assistant, surfaceStyle: .standard) {
 
 ```swift
 // Example: pairing AIElementsSwift chrome with Microsoft SwiftStreamingMarkdown
-AIMessage(role: .assistant, surfaceStyle: .standard) {
+AIMessage(role: .assistant) {
     StreamedMarkdownView(source: chatResponseSource)
 }
 ```

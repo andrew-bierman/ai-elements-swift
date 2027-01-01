@@ -339,22 +339,16 @@ public struct AITokenUsageCard: View {
     }
 
     public var body: some View {
-        AILiquidGlassContainer(spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                header
-                Divider().overlay(theme.border)
-                summarySection
-                if isExpanded {
-                    Divider().overlay(theme.border)
-                    detailsSection
-                }
+        VStack(alignment: .leading, spacing: 0) {
+            header
+            Divider()
+            summarySection
+            if isExpanded {
+                Divider()
+                detailsSection
             }
-            .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                    .stroke(theme.border, lineWidth: 1)
-            )
         }
+        .aiContentGroup()
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.2) : nil, value: isExpanded)
         .sensoryFeedback(.selection, trigger: expandTrigger)
         .sensoryFeedback(.success, trigger: copyTrigger)
@@ -369,8 +363,8 @@ public struct AITokenUsageCard: View {
                 expandTrigger += 1
                 isExpanded.toggle()
             } label: {
-                HStack(spacing: 8) {
-                    AIIcon(.cpu, size: iconSize)
+                AIWrappingRow(spacing: 8) {
+                    AIIcon(.cpu, scaledSize: iconSize)
                         .foregroundStyle(theme.accent)
                         .accessibilityHidden(true)
 
@@ -382,7 +376,6 @@ public struct AITokenUsageCard: View {
                             Text(modelName)
                                 .font(.caption2)
                                 .foregroundStyle(theme.muted)
-                                .lineLimit(1)
                         }
                     }
 
@@ -396,14 +389,9 @@ public struct AITokenUsageCard: View {
                         Text(AITokenUsageAggregator.formatCost(cost))
                             .font(.caption.weight(.medium).monospacedDigit())
                             .foregroundStyle(theme.accent)
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 3)
-                            .background(theme.accent.opacity(0.12), in: Capsule())
                     }
 
-                    AIIcon(isExpanded ? .chevronUp : .chevronDown, size: 12)
-                        .foregroundStyle(theme.muted)
-                        .accessibilityHidden(true)
+                    AIChevron(isExpanded: isExpanded)
                 }
                 .frame(minHeight: theme.minimumInteractiveSize)
                 .contentShape(Rectangle())
@@ -414,7 +402,7 @@ public struct AITokenUsageCard: View {
             .accessibilityHint("Shows or hides detailed token and latency breakdown")
 
             Button(action: copyTelemetry) {
-                AIIcon(isCopied ? .check : .copy, size: iconSize)
+                AIIcon(isCopied ? .check : .copy, scaledSize: iconSize)
                     .foregroundStyle(isCopied ? .green : theme.muted)
                     .frame(
                         minWidth: theme.minimumInteractiveSize,
@@ -447,7 +435,7 @@ public struct AITokenUsageCard: View {
                 .accessibilityHidden(true)
             }
 
-            HStack(spacing: 8) {
+            AIWrappingRow(spacing: 8) {
                 if breakdown.cachedInputTokens > 0 {
                     metricPill(
                         label: "Cache \(AITokenUsageAggregator.formatPercentage(breakdown.cacheHitRatio))",
@@ -492,23 +480,21 @@ public struct AITokenUsageCard: View {
             }
 
             if !entries.isEmpty {
-                Divider().overlay(theme.border)
+                Divider()
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Breakdown")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(theme.muted)
 
                     ForEach(entries) { entry in
-                        HStack(spacing: 8) {
+                        AIWrappingRow(spacing: 8) {
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(entry.label)
                                     .font(.caption.weight(.medium))
-                                    .lineLimit(1)
                                 if let model = entry.modelName, !model.isEmpty {
                                     Text(model)
                                         .font(.caption2)
                                         .foregroundStyle(theme.muted)
-                                        .lineLimit(1)
                                 }
                             }
                             Spacer(minLength: 8)
@@ -534,7 +520,7 @@ public struct AITokenUsageCard: View {
         tokens: Int,
         note: String? = nil
     ) -> some View {
-        HStack(spacing: 8) {
+        AIWrappingRow(spacing: 8) {
             Circle()
                 .fill(color(for: kind))
                 .frame(width: 8, height: 8)
@@ -560,9 +546,6 @@ public struct AITokenUsageCard: View {
         Text(label)
             .font(.caption2.weight(.medium).monospacedDigit())
             .foregroundStyle(tint)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 3)
-            .background(tint.opacity(0.12), in: Capsule())
     }
 
     private func color(for kind: AITokenUsageSegmentKind) -> Color {

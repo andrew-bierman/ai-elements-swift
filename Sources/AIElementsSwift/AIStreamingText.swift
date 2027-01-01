@@ -80,7 +80,7 @@ public struct AIStreamingText: View {
             }
         }
         .lineSpacing(4)
-        .aiTextSelectionEnabled()
+        .textSelection(.enabled)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
         .accessibilityValue(state.label)
@@ -129,10 +129,6 @@ public struct AIStreamingText: View {
                 .font(.caption2.monospacedDigit())
                 .foregroundStyle(theme.muted)
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 4)
-        .liquidGlassSurface(style: .clear, cornerRadius: 10)
-        .overlay(RoundedRectangle(cornerRadius: 10).stroke(theme.border, lineWidth: 0.5))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Streaming metrics: \(summary)")
     }
@@ -153,7 +149,6 @@ struct AIStreamingBlockRow: View, Equatable {
 
     @Environment(\.aiElementsTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @ScaledMetric(relativeTo: .body) private var cellPadding: CGFloat = 10
 
     init(
         block: AIStreamingBlock,
@@ -271,33 +266,15 @@ struct AIStreamingBlockRow: View, Equatable {
                     }
                 }
             } else {
-                ScrollView(.horizontal) {
+                AISidewaysScroll {
                     Text(verbatim: code)
                         .font(.footnote.monospaced())
                         .padding(12)
                 }
-                .background(theme.surface, in: RoundedRectangle(cornerRadius: 8))
             }
 
         case .table(let rows):
-            ScrollView(.horizontal) {
-                Grid(alignment: .topLeading, horizontalSpacing: 0, verticalSpacing: 0) {
-                    ForEach(Array(rows.enumerated()), id: \.offset) { index, cells in
-                        GridRow {
-                            ForEach(Array(cells.enumerated()), id: \.offset) { _, cell in
-                                Text(attributed(cell, stabilize: stabilize))
-                                    .font(.callout.weight(index == 0 ? .semibold : .regular))
-                                    .frame(minWidth: 120, maxWidth: 240, alignment: .leading)
-                                    .padding(cellPadding)
-                                    .background(index == 0 ? theme.surface.opacity(0.7) : theme.surface)
-                                    .overlay(Rectangle().stroke(theme.border, lineWidth: 0.5))
-                            }
-                        }
-                    }
-                }
-                .clipShape(RoundedRectangle(cornerRadius: 8))
-            }
-            .padding(.vertical, 4)
+            AIMarkdownTable(rows: rows.map { $0.map { attributed($0, stabilize: stabilize) } })
         }
     }
 

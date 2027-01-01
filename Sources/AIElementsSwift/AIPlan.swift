@@ -62,7 +62,6 @@ public struct AIPlan: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .headline) private var iconSize: CGFloat = 17
     @ScaledMetric(relativeTo: .subheadline) private var indicatorSize: CGFloat = 18
-    @ScaledMetric(relativeTo: .caption) private var chevronSize: CGFloat = 13
 
     public init(
         title: String = "Plan",
@@ -108,13 +107,7 @@ public struct AIPlan: View {
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
             }
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-        .overlay(
-            RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                .stroke(theme.border, lineWidth: 1)
-        )
+        .aiContentGroup()
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: isExpanded)
     }
 
@@ -123,8 +116,8 @@ public struct AIPlan: View {
             isExpanded.toggle()
         } label: {
             VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 8) {
-                    AIIcon(.bookOpen, size: iconSize)
+                AIWrappingRow(spacing: 8) {
+                    AIIcon(.bookOpen, scaledSize: iconSize)
                         .foregroundStyle(theme.accent)
                     Text(title)
                         .font(.headline)
@@ -133,9 +126,7 @@ public struct AIPlan: View {
                     Text(progressSummary)
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(theme.muted)
-                    AIIcon(.chevronDown, size: chevronSize)
-                        .foregroundStyle(theme.muted)
-                        .rotationEffect(.degrees(isExpanded ? 180 : 0))
+                    AIChevron(isExpanded: isExpanded)
                 }
                 if !steps.isEmpty {
                     ProgressView(value: Self.completionFraction(in: steps))
@@ -170,8 +161,8 @@ public struct AIPlan: View {
 
     private func stepRow(_ step: AIPlanStep) -> some View {
         let tint = statusTint(step.status)
-        return HStack(alignment: .top, spacing: 10) {
-            AIIcon(step.status.icon, size: indicatorSize)
+        return AIWrappingRow(alignment: .top, spacing: 10) {
+            AIIcon(step.status.icon, scaledSize: indicatorSize)
                 .foregroundStyle(tint)
                 .frame(width: indicatorSize, height: indicatorSize)
                 .accessibilityHidden(true)

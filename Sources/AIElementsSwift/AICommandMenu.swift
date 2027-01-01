@@ -48,8 +48,8 @@ public struct AICommandMenu: View {
             Divider().opacity(0.35)
             content(sections: currentSections)
         }
-        .frame(width: 320)
-        .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
+        .frame(maxWidth: 320)
+        .aiContentGroup(fillsWidth: false)
         .onAppear { syncSelection() }
         .onChange(of: query) { _, _ in syncSelection() }
         .aiNavigationKeyHandlers(
@@ -72,7 +72,7 @@ public struct AICommandMenu: View {
     // MARK: - Sections
 
     private func header(matchCount: Int) -> some View {
-        HStack(spacing: 8) {
+        AIWrappingRow(spacing: 8) {
             AIIcon(kind.symbol, size: 14)
             Text(kind.label).font(.headline)
             Spacer(minLength: 8)
@@ -89,7 +89,7 @@ public struct AICommandMenu: View {
         HStack(spacing: 6) {
             AIIcon(.search, size: 13)
             TextField("Search \(kind.label.lowercased())", text: $query)
-                .aiPlainTextFieldStyle()
+                .textFieldStyle(.plain)
                 .font(.callout)
                 .autocorrectionDisabled()
                 .onSubmit { selectHighlighted() }
@@ -105,7 +105,6 @@ public struct AICommandMenu: View {
         }
         .padding(.horizontal, 10)
         .frame(minHeight: 34)
-        .background(theme.surface, in: RoundedRectangle(cornerRadius: 10))
         .padding(.horizontal, 10)
         .padding(.bottom, 8)
     }
@@ -147,7 +146,6 @@ public struct AICommandMenu: View {
             Text(category.title)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(theme.muted)
-                .textCase(.uppercase)
         }
         .padding(.horizontal, 10)
         .padding(.top, 6)
@@ -161,7 +159,7 @@ public struct AICommandMenu: View {
             guard item.isEnabled else { return }
             onSelect(item)
         } label: {
-            HStack(spacing: 10) {
+            AIWrappingRow(spacing: 10) {
                 if let symbol = item.symbol {
                     AIIcon(symbol, size: 15)
                 }
@@ -176,18 +174,12 @@ public struct AICommandMenu: View {
                     Text(shortcut)
                         .font(.caption.monospaced())
                         .foregroundStyle(theme.muted)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(theme.surface, in: RoundedRectangle(cornerRadius: 6))
                 }
             }
             .padding(.horizontal, 10)
             .frame(minHeight: minimumRowHeight)
             .contentShape(Rectangle())
-            .background(
-                isHighlighted ? theme.surface : Color.clear,
-                in: RoundedRectangle(cornerRadius: 10)
-            )
+            .aiSelectionBackground(isHighlighted)
         }
         .buttonStyle(.plain)
         .disabled(!item.isEnabled)

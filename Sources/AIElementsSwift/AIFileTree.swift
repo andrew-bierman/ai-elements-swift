@@ -346,22 +346,16 @@ public struct AIFileTree: View {
     }
 
     public var body: some View {
-        AILiquidGlassContainer(spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                header
-                if showsSearch {
-                    Rectangle().fill(theme.border).frame(height: 1)
-                    searchBar
-                }
-                Rectangle().fill(theme.border).frame(height: 1)
-                treeContent
+        VStack(alignment: .leading, spacing: 0) {
+            header
+            if showsSearch {
+                Divider()
+                searchBar
             }
-            .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                    .stroke(theme.border, lineWidth: 1)
-            )
+            Divider()
+            treeContent
         }
+        .aiContentGroup()
         .sensoryFeedback(.selection, trigger: interactionTrigger)
     }
 
@@ -369,7 +363,7 @@ public struct AIFileTree: View {
 
     private var header: some View {
         let counts = nodeCounts
-        return HStack(spacing: 8) {
+        return AIWrappingRow(spacing: 8) {
             Image(systemName: "folder")
                 .font(.system(size: iconSize, weight: .medium))
                 .foregroundStyle(theme.muted)
@@ -377,14 +371,10 @@ public struct AIFileTree: View {
 
             Text(title)
                 .font(.footnote.weight(.semibold))
-                .lineLimit(1)
 
             Text("\(counts.files) \(counts.files == 1 ? "file" : "files")")
                 .font(.caption2.monospacedDigit())
                 .foregroundStyle(theme.muted)
-                .padding(.horizontal, 6)
-                .padding(.vertical, 2)
-                .background(theme.border.opacity(0.6), in: Capsule())
 
             Spacer(minLength: 8)
 
@@ -412,18 +402,18 @@ public struct AIFileTree: View {
 
     private var searchBar: some View {
         HStack(spacing: 8) {
-            AIIcon(.search, size: iconSize)
+            AIIcon(.search, scaledSize: iconSize)
                 .foregroundStyle(theme.muted)
             TextField("Filter files…", text: $searchQuery)
                 .font(.footnote)
-                .aiPlainTextFieldStyle()
+                .textFieldStyle(.plain)
                 .accessibilityLabel("Filter files")
             if !searchQuery.isEmpty {
                 Button {
                     searchQuery = ""
                     interactionTrigger += 1
                 } label: {
-                    AIIcon(.circleX, size: iconSize)
+                    AIIcon(.circleX, scaledSize: iconSize)
                         .foregroundStyle(theme.muted)
                         .frame(
                             minWidth: AIHIG.hitTargetSize(for: 24, minimum: theme.minimumInteractiveSize),
@@ -479,11 +469,7 @@ public struct AIFileTree: View {
                 }
 
                 if row.node.isDirectory {
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: max(10, iconSize - 3), weight: .semibold))
-                        .foregroundStyle(theme.muted)
-                        .rotationEffect(.degrees(row.isExpanded ? 90 : 0))
-                        .frame(width: 12)
+                    AIChevron(isExpanded: row.isExpanded)
                 } else {
                     Color.clear.frame(width: 12, height: 1)
                 }
@@ -506,14 +492,11 @@ public struct AIFileTree: View {
                     Text(badge)
                         .font(.caption2.weight(.semibold).monospaced())
                         .foregroundStyle(theme.muted)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(theme.border.opacity(0.6), in: Capsule())
                 }
             }
             .padding(.horizontal, 12)
             .frame(minHeight: AIHIG.hitTargetSize(for: 32, minimum: theme.minimumInteractiveSize))
-            .background(isSelected ? theme.accent.opacity(0.14) : Color.clear)
+            .aiSelectionBackground(isSelected)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

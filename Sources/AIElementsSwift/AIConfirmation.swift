@@ -130,7 +130,8 @@ public struct AIConfirmationParameter: Identifiable, Equatable, Sendable {
 /// A card asking the user to approve, deny, or edit a proposed tool call.
 ///
 /// The view never executes anything: it reports the user's intent through
-/// callbacks and renders the approval state supplied by the host.
+/// callbacks and renders the approval state supplied by the host. Give it `.id(callID)` when one place on screen
+/// shows several requests in turn, so a decision or an edit never carries over to the next one.
 public struct AIConfirmation: View {
     private let toolName: String
     private let parameters: [AIConfirmationParameter]
@@ -145,14 +146,15 @@ public struct AIConfirmation: View {
 
     @State private var state: AIApprovalState
     @State private var isEditing: Bool
-    @State private var editedInput: String
+    /// What the person changed the input to, or `nil` while it is still what was proposed.
+    @State private var editedInput: String?
+    @State private var didDiscardEdit = false
     @State private var approveCount: Int = 0
     @State private var denyCount: Int = 0
     @State private var editCount: Int = 0
     @Environment(\.aiElementsTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 16
-    @ScaledMetric(relativeTo: .body) private var contentPadding: CGFloat = 12
     @ScaledMetric(relativeTo: .body) private var spacing: CGFloat = 10
 
     public init(
@@ -180,7 +182,6 @@ public struct AIConfirmation: View {
         self.onStateChange = onStateChange
         _state = State(initialValue: initialState)
         _isEditing = State(initialValue: false)
-        _editedInput = State(initialValue: proposedInput ?? "")
     }
 
     public var body: some View {
@@ -188,12 +189,26 @@ public struct AIConfirmation: View {
             header
             if !parameters.isEmpty { parameterList }
             riskRow
-            if isEditing { editor }
+            if isEditing {
+                editor
+            } else if !input.isEmpty || approvedEdit != nil {
+                inputSection
+            }
+            if didDiscardEdit, editedInput == nil {
+                Text("The request changed, so your edit was discarded.")
+                    .font(.footnote)
+                    .foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             actionRow
         }
-        .padding(contentPadding)
-        .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-        .overlay(RoundedRectangle(cornerRadius: theme.glassCornerRadius).stroke(theme.border, lineWidth: 1))
+        .aiContentGroup()
+        .onChange(of: proposedInput) { old, _ in
+            // An edit of the earlier proposal must not be sent as an answer to this one.
+            if state == .pending, approvedEdit(of: old) != nil, editedInput != proposedInput { didDiscardEdit = true }
+            editedInput = nil
+            isEditing = false
+        }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Approval request for \(toolName)")
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.2) : nil, value: state)
@@ -203,8 +218,8 @@ public struct AIConfirmation: View {
     // MARK: - Sections
 
     private var header: some View {
-        HStack(alignment: .top, spacing: 8) {
-            AIIcon(.wrench, size: iconSize).foregroundStyle(theme.accent)
+        AIWrappingRow(alignment: .top, spacing: 8) {
+            AIIcon(.wrench, scaledSize: iconSize).foregroundStyle(theme.accent)
             VStack(alignment: .leading, spacing: 2) {
                 Text(toolName).font(.headline).fixedSize(horizontal: false, vertical: true)
                 Text(state.label).font(.caption).foregroundStyle(theme.muted)
@@ -219,8 +234,6 @@ public struct AIConfirmation: View {
             AIIcon(state.iconName, size: 12)
             Text(state.label).font(.caption.weight(.medium))
         }
-        .padding(.horizontal, 8).padding(.vertical, 4)
-        .background(theme.surface, in: Capsule())
         .foregroundStyle(stateTint)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Status: \(state.label)")
@@ -228,17 +241,18 @@ public struct AIConfirmation: View {
 
     private var parameterList: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Parameters").font(.caption.weight(.semibold)).foregroundStyle(theme.muted)
+            Text(approvedEdit == nil ? "Parameters" : "Original parameters").font(.caption.weight(.semibold)).foregroundStyle(theme.muted)
             ForEach(parameters) { parameter in
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                let value = AIToolInput.revealingHiddenCharacters(in: parameter.displayValue)
+                AIWrappingRow(alignment: .firstTextBaseline, spacing: 6) {
                     Text(parameter.name).font(.footnote).foregroundStyle(theme.muted)
-                    Text(parameter.displayValue).font(.footnote.monospaced())
-                        .aiTextSelectionEnabled()
+                    Text(verbatim: value).font(.footnote.monospaced())
+                        .textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                 }
                 .accessibilityElement(children: .combine)
-                .accessibilityLabel("\(parameter.name): \(parameter.displayValue)")
+                .accessibilityLabel("\(parameter.name): \(value)")
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -259,27 +273,66 @@ public struct AIConfirmation: View {
         .accessibilityLabel("Risk: \(risk.label). \(riskSummary ?? risk.summary)")
     }
 
+    private var inputSection: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(approvedEdit == nil ? "Input" : "Input (edited)")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(theme.muted)
+            if input.isEmpty {
+                Text("Empty").font(.footnote).foregroundStyle(theme.muted)
+            } else if let shown = Self.masking(parameters, in: input) {
+                AIToolInput(shown)
+            } else {
+                Label("Hidden, because protected values can't be told apart from the rest. You can't see all of what "
+                      + "you would approve.", systemImage: "eye.slash")
+                    .font(.footnote)
+                    .foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var input: String { editedInput ?? proposedInput ?? "" }
+
+    private var approvedEdit: String? { approvedEdit(of: proposedInput) }
+
+    private func approvedEdit(of proposed: String?) -> String? {
+        editedInput.flatMap { Self.edit($0, of: proposed) }
+    }
+
+    /// The edited input, or `nil` when it is still what was proposed.
+    static func edit(_ input: String, of proposed: String?) -> String? {
+        input.utf8.elementsEqual((proposed ?? "").utf8) ? nil : input
+    }
+
+    /// Hides the values of sensitive parameters wherever the input repeats them.
+    static func masking(_ parameters: [AIConfirmationParameter], in input: String) -> String? {
+        let sensitive = parameters.filter(\.isSensitive)
+        guard !sensitive.isEmpty else { return input }
+        return AIToolInput.masking(
+            names: Set(sensitive.map(\.name)), values: sensitive.map(\.value).filter { !$0.isEmpty }, in: input)
+    }
+
     @ViewBuilder private var editor: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Edit input").font(.caption.weight(.semibold)).foregroundStyle(theme.muted)
-            TextField("Input", text: $editedInput, axis: .vertical)
-                .aiPlainTextFieldStyle()
+            TextField("Input", text: Binding(get: { input }, set: { editedInput = $0 }), axis: .vertical)
+                .textFieldStyle(.roundedBorder)
                 .font(.footnote.monospaced())
-                .padding(8)
-                .background(theme.surface, in: RoundedRectangle(cornerRadius: 8))
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(theme.border, lineWidth: 1))
                 .accessibilityLabel("Input")
                 .accessibilityHint("Edit the value before sending it back")
         }
     }
 
     private var actionRow: some View {
-        HStack(spacing: 8) {
+        AIFlowLayout(spacing: 8) {
             if state == .pending {
                 Button(action: approve) {
                     controlLabel("Approve", icon: .check)
                 }
                 .buttonStyle(.borderedProminent)
+                .tint(theme.accent)
                 .sensoryFeedback(.success, trigger: approveCount)
                 .accessibilityLabel("Approve")
                 .accessibilityHint("Allows \(toolName) to run")
@@ -287,8 +340,8 @@ public struct AIConfirmation: View {
                 Button(action: deny) {
                     controlLabel("Deny", icon: .x)
                 }
-                .buttonStyle(.plain)
-                .foregroundStyle(.red)
+                .buttonStyle(.bordered)
+                .tint(.red)
                 .sensoryFeedback(.warning, trigger: denyCount)
                 .accessibilityLabel("Deny")
                 .accessibilityHint("Refuses the request")
@@ -298,8 +351,7 @@ public struct AIConfirmation: View {
                 Button(action: toggleEditor) {
                     controlLabel(isEditing ? "Done" : "Edit input", icon: .squarePen)
                 }
-                .buttonStyle(.plain)
-                .foregroundStyle(theme.muted)
+                .buttonStyle(.bordered)
                 .sensoryFeedback(.selection, trigger: editCount)
                 .accessibilityLabel(isEditing ? "Done editing" : "Edit input")
                 .accessibilityHint("Change the input before sending it back")
@@ -310,10 +362,12 @@ public struct AIConfirmation: View {
                     controlLabel("Send", icon: .arrowUp)
                 }
                 .buttonStyle(.borderedProminent)
+                .tint(theme.accent)
                 .accessibilityLabel("Send response")
                 .accessibilityHint("Sends the edited input back")
             }
         }
+        .aiDecisionControlSize()
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -324,15 +378,14 @@ public struct AIConfirmation: View {
             AIIcon(icon, size: 13)
             Text(title).font(.footnote.weight(.medium))
         }
-        .frame(maxWidth: .infinity)
-        .frame(minHeight: AIHIG.hitTargetSize(for: 0))
     }
 
     private func approve() {
         guard let next = state.transition(.approve) else { return }
         state = next
         approveCount += 1
-        onApprove(isEditing ? editedInput : nil)
+        isEditing = false
+        onApprove(approvedEdit)
         onStateChange(next)
     }
 
@@ -353,7 +406,7 @@ public struct AIConfirmation: View {
         guard let next = state.transition(.respond) else { return }
         state = next
         isEditing = false
-        onRespond(editedInput)
+        onRespond(input)
         onStateChange(next)
     }
 
