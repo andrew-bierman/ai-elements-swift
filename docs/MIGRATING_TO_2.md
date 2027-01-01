@@ -37,3 +37,4 @@ tvOS and watchOS are no longer listed, and visionOS now starts at 26. 1.0.0 name
 ## New
 
 - `AIMarkdownTable` shows a table that wraps long cells and scrolls sideways when it is still too wide.
+- `AIWrappingRow` is an `HStack` whose parts move onto further lines at accessibility text sizes.

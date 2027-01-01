@@ -2,13 +2,21 @@ import SwiftUI
 
 /// A row whose parts move onto further lines at accessibility text sizes, so none of them is squeezed to a few
 /// letters or cut off. At the other sizes it is an `HStack`.
-struct AIWrappingRow<Content: View>: View {
-    var alignment: VerticalAlignment = .center
-    var spacing: CGFloat?
-    @ViewBuilder let content: Content
+public struct AIWrappingRow<Content: View>: View {
+    private let alignment: VerticalAlignment
+    private let spacing: CGFloat?
+    private let content: Content
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    var body: some View {
+    public init(
+        alignment: VerticalAlignment = .center, spacing: CGFloat? = nil, @ViewBuilder content: () -> Content
+    ) {
+        self.alignment = alignment
+        self.spacing = spacing
+        self.content = content()
+    }
+
+    public var body: some View {
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(AIWrappingRowLayout(spacing: max(spacing ?? 8, 8)))
             : AnyLayout(HStackLayout(alignment: alignment, spacing: spacing))
