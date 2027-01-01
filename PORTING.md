@@ -20,7 +20,7 @@ All planned PRs and follow-up component issues (`#23`–`#30`, `#35`–`#38`) ha
 | Streaming, composer, commands & templates | #9, #10, #13, #14, #15, #39, #43, #48, #64 | `AIStreamingText`, `AIStreamingMarkdown`, `AIMarkdownLineRules`, `AIStreamingIndicator`, `AIMessage`, `AIMessageActionBar`, `AIToolCall`, `AIToolCallGroup`, `AIToolCallTimeline`, `AIModelPicker`, `AIModelCapabilitySheet`, `AIReasoning`, `AIPromptComposer`, `AIPromptTemplatePicker`, `AICommandPalette`, `AICommandMenu` |
 | Developer, telemetry, memory & MCP views | #11, #21, #22, #34, #45, #51, #52, #53, #59, #62, #66 | `AITerminalOutput`, `AIWebPreview`, `AIQuestion`, `AICheckpoint`, `AIFileTree`, `AITestResults`, `AIStackTrace`, `AIDiffView`, `AISandboxOutput`, `AITaskList`, `AICommit`, `AISchemaDisplay`, `AIImagePreview`, `AISnippet`, `AIEnvironmentVariables`, `AIPackageInfo`, `AITokenUsageCard`, `AIMemoryCard`/`AIMemoryList`, `AIMCPServerCard`/`AIMCPServerList`, `AIJSONInspector` |
 | Audio & voice | #49, #54, #59, #68 | `AIAudioPlayer`, `AISpeechInput`, `AIAudioWaveform`, `AIVoiceInputBar`, `AIMicSelector`, `AITranscription`, `AIVoiceSelector`, `AIPersona` |
-| Catalog, performance, multi-platform & DocC | #20, #55, #57, #60, #61, #63, #65, #67, #69, #70, #71, #72 | `AIComponentCatalog`, pre-tokenized/precomputed init caching, idle 1 Hz timer fixes, clipboard `Task` cancellation, Apple multi-platform guards (`macOS`/`iOS`/`tvOS`/`watchOS`/`visionOS`), Swift 6 `Sendable` guarantees, `AIElementsSwift.docc` |
+| Catalog, performance, multi-platform & DocC | #20, #55, #57, #60, #61, #63, #65, #67, #69, #70, #71, #72 | Pre-tokenized/precomputed init caching, idle 1 Hz timer fixes, clipboard `Task` cancellation, Apple multi-platform guards (`macOS`/`iOS`/`tvOS`/`watchOS`/`visionOS`), Swift 6 `Sendable` guarantees, `AIElementsSwift.docc` |
 
 ## Component coverage matrix
 
@@ -122,8 +122,8 @@ All planned PRs and follow-up component issues (`#23`–`#30`, `#35`–`#38`) ha
 
 | Area | SwiftUI implementation | Status | Notes |
 | --- | --- | --- | --- |
-| Interactive catalog & DocC | `AIComponentCatalog`, `AIComponentCatalogRegistry`, `AIElementsSwift.docc` | Native | Searchable 79-component gallery across 10 categories plus Apple DocC catalog |
-| Theme, tokens & HIG | `AIElementsTheme`, `AIHIG`, `AIElementsDesignTokens`, `AIWCAGContrast` | Ported | `Sendable` light/dark/high-contrast presets, 44 pt interactive targets, and WCAG 2.1 contrast auditing |
+| Gallery & DocC | `Demo/`, `AIElementsSwift.docc` | Native | The demo app shows every component with sample content, plus an Apple DocC catalog |
+| Theme & HIG | `AIElementsTheme`, `AIHIG` | Ported | A few shared colours and sizes, 44 pt interactive targets |
 | Icons | `AIIcon` (`Equatable`), `AIIconName` (47 cases) | Ported | Semantic SF Symbols covering all 33 audited Chatbot/dependency Lucide imports plus 14 supporting icons |
 | Liquid Glass & multi-platform | `.liquidGlassSurface(...)`, `AIPlatformModifiers`, `AIPlatformCapabilities`, `AIPasteboard` | Ported | Native iOS/macOS/tvOS/watchOS 26 `.glassEffect`, visionOS & older-OS material fallbacks, Reduce Transparency `.regularMaterial`, and compile-time platform guards across macOS/iOS/iPadOS/visionOS/tvOS/watchOS |
 

@@ -9,7 +9,7 @@ Most apps need to change only the lines the compiler points at. Nothing about th
 | `AIMessageSurfaceStyle`, `AIMessage(surfaceStyle:)` | Nothing. User messages have a plain bubble; assistant messages have no surface. |
 | `AIReasoningSurfaceStyle`, `AIReasoning(surfaceStyle:)` | Nothing. It is a standard disclosure group. |
 | `AIPromptSurfaceStyle.floating` and `.cornerRadius` | `.glass`, the default |
-| `AISources(maxDomainBadges:)`, `AISourcesSummary.overflowDomains` | Nothing. The header wraps and the list shows every domain. |
+| `AISources(maxDomainBadges:)`, `AISourcesGrouper.overflowDomains(_:limit:)` | Nothing. The header wraps and the list shows every domain. |
 | `AILiquidGlassContainer` | SwiftUI's `GlassEffectContainer` |
 | `AIWorkflowViewport.offset` | Nothing. The canvas scrolls. |
 | `AIThemePreset`, `AIDensity`, `.aiElementsPreset(_:density:)`, `.aiElementsDensity(_:)`, spacing and radius scales | `.aiElementsTheme(AIElementsTheme(...))`, `.tint(_:)`, `.controlSize(_:)` |
