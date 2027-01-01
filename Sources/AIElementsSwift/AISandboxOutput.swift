@@ -365,7 +365,7 @@ public struct AISandboxOutput: View {
     // MARK: - Tabs
 
     private var tabBar: some View {
-        Picker("Output", selection: $selectedTab) {
+        Picker("Output", selection: Binding(get: { activeTab }, set: { selectedTab = $0 })) {
             ForEach(tabs) { Text($0.label).tag($0) }
         }
         .aiSegmentedPickerStyle()
@@ -403,7 +403,7 @@ public struct AISandboxOutput: View {
             let displayText = showFullOutput ? raw : truncated.text
 
             VStack(alignment: .leading, spacing: 4) {
-                ScrollView(.horizontal) {
+                AISidewaysScroll {
                     Text(verbatim: displayText)
                         .font(.footnote.monospaced())
                         .foregroundStyle(isError ? .red : .primary)

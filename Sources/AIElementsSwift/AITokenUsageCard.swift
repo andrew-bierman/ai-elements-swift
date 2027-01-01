@@ -392,9 +392,7 @@ public struct AITokenUsageCard: View {
                             .foregroundStyle(theme.accent)
                     }
 
-                    AIIcon(isExpanded ? .chevronUp : .chevronDown, size: 12)
-                        .foregroundStyle(theme.muted)
-                        .accessibilityHidden(true)
+                    AIChevron(isExpanded: isExpanded)
                 }
                 .frame(minHeight: theme.minimumInteractiveSize)
                 .contentShape(Rectangle())

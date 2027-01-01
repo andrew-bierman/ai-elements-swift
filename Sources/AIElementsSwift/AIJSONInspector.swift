@@ -596,8 +596,7 @@ public struct AIJSONInspector: View {
                         expandedPaths.insert(row.path)
                     }
                 } label: {
-                    AIIcon(row.isExpanded ? .chevronDown : .chevronRight, size: 11)
-                        .foregroundStyle(theme.muted)
+                    AIChevron(isExpanded: row.isExpanded)
                         .frame(minWidth: 24, minHeight: theme.minimumInteractiveSize)
                         .contentShape(Rectangle())
                 }

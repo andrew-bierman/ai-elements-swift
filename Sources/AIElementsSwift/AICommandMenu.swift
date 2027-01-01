@@ -49,7 +49,7 @@ public struct AICommandMenu: View {
             content(sections: currentSections)
         }
         .frame(maxWidth: 320)
-        .aiContentGroup()
+        .aiContentGroup(fillsWidth: false)
         .onAppear { syncSelection() }
         .onChange(of: query) { _, _ in syncSelection() }
         .aiNavigationKeyHandlers(

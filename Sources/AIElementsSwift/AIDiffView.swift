@@ -748,6 +748,7 @@ public struct AIDiffView: View {
                 }
             }
         }
+        .aiContentGroup()
         .animation(
             AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.2) : nil,
             value: collapsedFileIDs
@@ -776,11 +777,7 @@ public struct AIDiffView: View {
                 toggleFile(file.id)
             } label: {
                 HStack(spacing: 8) {
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(theme.muted)
-                        .rotationEffect(.degrees(isCollapsed ? 0 : 90))
-                        .accessibilityHidden(true)
+                    AIChevron(isExpanded: !isCollapsed)
 
                     Image(systemName: file.status.systemName)
                         .font(.system(size: iconSize, weight: .medium))
@@ -805,7 +802,7 @@ public struct AIDiffView: View {
             deltaBadges(additions: file.additions, deletions: file.deletions)
             toolbarControls
         }
-        .aiContentGroup()
+        .padding(.bottom, 8)
     }
 
     private var multiFileHeader: some View {
@@ -824,7 +821,7 @@ public struct AIDiffView: View {
             deltaBadges(additions: summary.additions, deletions: summary.deletions)
             toolbarControls
         }
-        .aiContentGroup()
+        .padding(.bottom, 8)
     }
 
     private func fileSectionSubheader(_ file: AIDiffFile) -> some View {
@@ -833,11 +830,7 @@ public struct AIDiffView: View {
             toggleFile(file.id)
         } label: {
             HStack(spacing: 8) {
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(theme.muted)
-                    .rotationEffect(.degrees(isCollapsed ? 0 : 90))
-                    .accessibilityHidden(true)
+                AIChevron(isExpanded: !isCollapsed)
 
                 Image(systemName: file.status.systemName)
                     .font(.system(size: iconSize, weight: .medium))

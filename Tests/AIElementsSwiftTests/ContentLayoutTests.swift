@@ -40,5 +40,29 @@ struct ContentLayoutTests {
         #expect(size.width <= 120)
         #expect(size.height > line.height * 2)
     }
+
+    @Test("An approval card at a narrow width keeps long values inside")
+    func toolInput() {
+        let input = "{\"channel\": \"\(longWord)\", \"text\": \"\(longWord)\"}"
+        #expect(width(of: AIToolInput(input), offered: 300) <= 300)
+    }
 }
 #endif
+
+@Suite("Tool input rows")
+struct ToolInputTests {
+    @Test("A flat object becomes labelled rows with every value whole")
+    func flatObject() {
+        let long = String(repeating: "word ", count: 400)
+        let fields = AIToolInput.fields(in: "{\"text\": \"\(long)\", \"channel_id\": 7, \"notifyAll\": true, \"note\": \"\", \"cc\": null}")
+        #expect(fields?.map(\.label) == ["Cc", "Channel id", "Note", "Notify all", "Text"])
+        #expect(fields?.map(\.value) == [nil, "7", nil, "Yes", long])
+    }
+
+    @Test("Nested, plain and ambiguous input stays raw", arguments: [
+        "{\"to\": [\"a\"]}", "{\"a\": {\"b\": 1}}", "[1]", "hello", "", "{}", "{\"a_b\": 1, \"a-b\": 2}"
+    ])
+    func raw(text: String) {
+        #expect(AIToolInput.fields(in: text) == nil)
+    }
+}

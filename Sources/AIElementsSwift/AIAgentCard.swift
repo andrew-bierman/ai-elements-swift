@@ -180,7 +180,6 @@ public struct AIAgentCard: View {
                 HStack(spacing: 6) {
                     Text(name)
                         .font(.subheadline.weight(.semibold))
-                        .lineLimit(1)
                     if let role, !role.isEmpty {
                         Text(role)
                             .font(.caption2.weight(.medium))

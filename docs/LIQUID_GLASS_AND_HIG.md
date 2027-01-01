@@ -10,7 +10,7 @@ Apple keeps Liquid Glass for controls and navigation that float above content, a
 | --- | --- |
 | Messages, tool runs, code, sources, cards | Flat, or one system `GroupBox`. A group inside a group stays flat. |
 | Buttons inside content | `.bordered`, `.borderedProminent` or `.borderless` |
-| Filters | Small bordered capsules; the selected one takes the tint colour |
+| Filters | Small bordered capsules; the selected one takes the theme's accent |
 | Jump-to-latest button | `.buttonStyle(.glass)` on iOS 26 and macOS 26, `.bordered` before |
 | Composer, voice bar, hover toolbar, controls over an image | `liquidGlassSurface(...)`: `glassEffect`, or a material on older systems and with Reduce Transparency |
 | Toolbars, sheets, popovers, menus | Nothing added. The system draws them. |
@@ -23,7 +23,7 @@ ChatView().groupBoxStyle(MyGroupBoxStyle())
 
 ### Content sets its own size
 
-Text wraps. Code, terminal output, wide tables and the workflow graph scroll sideways inside their own box. Nothing is cut off at accessibility text sizes: a title and its details stack when they no longer fit side by side.
+Text wraps. Code, terminal output, wide tables and the workflow graph scroll sideways inside their own box. A title and its details stack when they no longer fit side by side. Only file paths, addresses, hashes and the labels inside a workflow graph are shortened.
 
 ## 2. Accessibility & Apple HIG Invariants
 

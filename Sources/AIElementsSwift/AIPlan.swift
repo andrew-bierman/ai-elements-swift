@@ -62,7 +62,6 @@ public struct AIPlan: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .headline) private var iconSize: CGFloat = 17
     @ScaledMetric(relativeTo: .subheadline) private var indicatorSize: CGFloat = 18
-    @ScaledMetric(relativeTo: .caption) private var chevronSize: CGFloat = 13
 
     public init(
         title: String = "Plan",
@@ -127,9 +126,7 @@ public struct AIPlan: View {
                     Text(progressSummary)
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(theme.muted)
-                    AIIcon(.chevronDown, size: chevronSize)
-                        .foregroundStyle(theme.muted)
-                        .rotationEffect(.degrees(isExpanded ? 180 : 0))
+                    AIChevron(isExpanded: isExpanded)
                 }
                 if !steps.isEmpty {
                     ProgressView(value: Self.completionFraction(in: steps))

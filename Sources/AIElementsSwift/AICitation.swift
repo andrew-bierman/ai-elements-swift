@@ -132,7 +132,7 @@ public struct AICitation: View {
             Text(source.url.absoluteString).font(.caption2).foregroundStyle(theme.muted)
                 .lineLimit(1).truncationMode(.middle)
         }
-        .aiContentGroup()
+        .padding()
         .frame(maxWidth: 340)
         .accessibilityElement(children: .contain)
     }

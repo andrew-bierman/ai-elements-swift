@@ -280,17 +280,9 @@ public struct AITaskList: View {
     }
 
     private var progressBar: some View {
-        GeometryReader { proxy in
-            ZStack(alignment: .leading) {
-                Capsule()
-                    .fill(theme.surface)
-                Capsule()
-                    .fill(rollup.failedCount > 0 ? Color.orange : theme.accent)
-                    .frame(width: proxy.size.width * rollup.fractionCompleted)
-            }
-        }
-        .frame(height: 5)
-        .accessibilityHidden(true)
+        ProgressView(value: rollup.fractionCompleted)
+            .tint(rollup.failedCount > 0 ? Color.orange : theme.accent)
+            .accessibilityHidden(true)
     }
 
     private var filterBar: some View {

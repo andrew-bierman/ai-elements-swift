@@ -41,6 +41,7 @@ public struct AICodeBlock: View {
     @State private var showsLineNumbers: Bool
 
     @Environment(\.aiElementsTheme) private var theme
+    @ScaledMetric(relativeTo: .body) private var menuIconSize: CGFloat = 20
     @ScaledMetric(relativeTo: .footnote) private var iconSize: CGFloat = 13
 
     public init(
@@ -61,7 +62,7 @@ public struct AICodeBlock: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 10) {
             header
             content
         }
@@ -92,7 +93,7 @@ public struct AICodeBlock: View {
 
     /// Copy stays in reach; the two display options live in a menu.
     private var controls: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: 24) {
             AICopyButton(label: "Copy Code") { code }
             Menu {
                 Toggle("Wrap Lines", systemImage: "text.justify.left", isOn: $isWrapped)
@@ -105,6 +106,8 @@ public struct AICodeBlock: View {
             }
             .aiBorderlessMenuStyle()
             .fixedSize()
+            // A menu ignores a larger content shape, so give back the space its touch area adds.
+            .padding(-max(0, (theme.minimumInteractiveSize - menuIconSize) / 2))
         }
     }
 
@@ -125,7 +128,7 @@ public struct AICodeBlock: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             } else {
-                ScrollView(.horizontal) {
+                AISidewaysScroll {
                     LazyVStack(alignment: .leading, spacing: 2) {
                         ForEach(Array(tokenizedLines.enumerated()), id: \.offset) { index, tokens in
                             lineRow(index: index, tokens: tokens)

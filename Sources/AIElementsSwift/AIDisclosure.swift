@@ -31,8 +31,10 @@ public struct AIDisclosure<Content: View>: View {
             HStack(spacing: 6) {
                 if let icon { AIIcon(icon, size: iconSize) }
                 Text(title).font(.footnote.weight(.medium)).multilineTextAlignment(.leading)
-            }.foregroundStyle(theme.muted)
+            }
+            .foregroundStyle(theme.muted)
         }
+        .aiDisclosureStyle()
     }
 }
 

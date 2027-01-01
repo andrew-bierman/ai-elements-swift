@@ -66,7 +66,6 @@ public struct AIToolCall: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 15
     @ScaledMetric(relativeTo: .caption) private var badgeIconSize: CGFloat = 11
-    @ScaledMetric(relativeTo: .caption) private var chevronSize: CGFloat = 13
 
     public init(
         name: String,
@@ -176,12 +175,11 @@ public struct AIToolCall: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(name)
                     .font(.footnote.weight(.semibold))
-                    .lineLimit(1)
                 if let summary, !summary.isEmpty {
                     Text(summary)
                         .font(.caption)
                         .foregroundStyle(theme.muted)
-                        .lineLimit(1)
+                        .lineLimit(2)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -195,9 +193,7 @@ public struct AIToolCall: View {
             statusPill
 
             if showsChevron {
-                AIIcon(.chevronDown, size: chevronSize)
-                    .foregroundStyle(theme.muted)
-                    .rotationEffect(.degrees(isExpanded ? 180 : 0))
+                AIChevron(isExpanded: isExpanded)
             }
         }
         .frame(minHeight: theme.minimumInteractiveSize)
@@ -424,7 +420,6 @@ public struct AIToolCallGroup: View {
     @State private var isExpanded: Bool
     @Environment(\.aiElementsTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @ScaledMetric(relativeTo: .caption) private var chevronSize: CGFloat = 13
 
     public init(
         title: String? = nil,
@@ -465,10 +460,10 @@ public struct AIToolCallGroup: View {
                             .font(.caption2.monospacedDigit())
                             .foregroundStyle(theme.muted)
                     }
-                    AIIcon(.chevronDown, size: chevronSize)
-                        .foregroundStyle(theme.muted)
-                        .rotationEffect(.degrees(isExpanded ? 180 : 0))
+                    AIChevron(isExpanded: isExpanded)
                 }
+                .frame(minHeight: theme.minimumInteractiveSize)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .sensoryFeedback(.selection, trigger: isExpanded)

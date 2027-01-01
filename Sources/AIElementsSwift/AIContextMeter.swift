@@ -211,13 +211,12 @@ public struct AIContextMeter: View {
                             .foregroundStyle(levelColor)
                     }
                 }
-                Spacer(minLength: 0)
                 AIIcon(.chevronDown, size: iconSize)
                     .rotationEffect(.degrees(isPresented ? 180 : 0))
                     .foregroundStyle(theme.muted)
             }
             .contentShape(Rectangle())
-            .aiContentGroup()
+            .aiContentGroup(fillsWidth: false)
         }
         .buttonStyle(.plain)
         .sensoryFeedback(.selection, trigger: isPresented)

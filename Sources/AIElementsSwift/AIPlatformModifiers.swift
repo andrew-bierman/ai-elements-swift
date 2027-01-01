@@ -106,22 +106,14 @@ extension View {
         #endif
     }
 
-    /// A small capsule button for one choice in a row of filters. The selected one takes the tint colour.
+    /// A small capsule button for one choice in a row of filters. The selected one takes the theme's accent.
     func aiChoiceButtonStyle(isSelected: Bool) -> some View {
-        buttonStyle(.bordered)
-            .buttonBorderShape(.capsule)
-            .tint(isSelected ? Color.accentColor : Color.secondary)
-            .aiSmallControlSize()
+        modifier(AIChoiceButtonModifier(isSelected: isSelected))
     }
 
-    /// A round icon button: filled for the main action, bordered for the others.
-    @ViewBuilder
-    func aiCircleButtonStyle(isProminent: Bool) -> some View {
-        if isProminent {
-            buttonStyle(.borderedProminent).buttonBorderShape(.circle)
-        } else {
-            buttonStyle(.bordered).buttonBorderShape(.circle)
-        }
+    /// A round icon button: filled with the theme's accent, or `tint`, for the main action; bordered for the others.
+    func aiCircleButtonStyle(isProminent: Bool, tint: Color? = nil) -> some View {
+        modifier(AICircleButtonModifier(isProminent: isProminent, tint: tint))
     }
 
     /// A control that floats above scrolling content: the system glass button where there is one.
@@ -215,9 +207,9 @@ extension View {
         @ViewBuilder content: @escaping () -> Content
     ) -> some View {
         #if !os(tvOS) && !os(watchOS)
-        popover(isPresented: isPresented, content: content)
+        popover(isPresented: isPresented) { content().aiPopoverContent() }
         #else
-        sheet(isPresented: isPresented, content: content)
+        sheet(isPresented: isPresented) { content().aiPopoverContent() }
         #endif
     }
 
@@ -229,9 +221,9 @@ extension View {
         @ViewBuilder content: @escaping () -> Content
     ) -> some View {
         #if !os(tvOS) && !os(watchOS)
-        popover(isPresented: isPresented, arrowEdge: arrowEdge, content: content)
+        popover(isPresented: isPresented, arrowEdge: arrowEdge) { content().aiPopoverContent() }
         #else
-        sheet(isPresented: isPresented, content: content)
+        sheet(isPresented: isPresented) { content().aiPopoverContent() }
         #endif
     }
 
@@ -242,9 +234,9 @@ extension View {
         @ViewBuilder content: @escaping () -> Content
     ) -> some View {
         #if !os(tvOS) && !os(watchOS)
-        popover(isPresented: isPresented, attachmentAnchor: .rect(.bounds), content: content)
+        popover(isPresented: isPresented, attachmentAnchor: .rect(.bounds)) { content().aiPopoverContent() }
         #else
-        sheet(isPresented: isPresented, content: content)
+        sheet(isPresented: isPresented) { content().aiPopoverContent() }
         #endif
     }
 
@@ -270,6 +262,40 @@ extension View {
         }
         #else
         self
+        #endif
+    }
+}
+
+private struct AIChoiceButtonModifier: ViewModifier {
+    let isSelected: Bool
+    @Environment(\.aiElementsTheme) private var theme
+
+    func body(content: Content) -> some View {
+        content
+            .buttonStyle(.bordered)
+            .buttonBorderShape(.capsule)
+            .tint(isSelected ? theme.accent : theme.muted)
+            .aiSmallControlSize()
+    }
+}
+
+private struct AICircleButtonModifier: ViewModifier {
+    let isProminent: Bool
+    let tint: Color?
+    @Environment(\.aiElementsTheme) private var theme
+
+    func body(content: Content) -> some View {
+        Group {
+            if isProminent {
+                content.buttonStyle(.borderedProminent).tint(tint ?? theme.accent)
+            } else {
+                content.buttonStyle(.bordered)
+            }
+        }
+        .buttonBorderShape(.circle)
+        #if os(iOS)
+        // The regular size is smaller than a fingertip.
+        .controlSize(.large)
         #endif
     }
 }

@@ -180,9 +180,7 @@ public struct AIQueue: View {
                         .lineLimit(1)
                         .accessibilityHidden(true)
                 }
-                AIIcon(.chevronDown, size: 13)
-                    .rotationEffect(.degrees(isExpanded ? 180 : 0))
-                    .foregroundStyle(theme.muted)
+                AIChevron(isExpanded: isExpanded)
             }
             .contentShape(Rectangle())
             .frame(minHeight: AIHIG.hitTargetSize(for: 0))

@@ -8,19 +8,25 @@ Most apps need to change only the lines the compiler points at. Nothing about th
 | --- | --- |
 | `AIMessageSurfaceStyle`, `AIMessage(surfaceStyle:)` | Nothing. User messages have a plain bubble; assistant messages have no surface. |
 | `AIReasoningSurfaceStyle`, `AIReasoning(surfaceStyle:)` | Nothing. It is a standard disclosure group. |
-| `AIPromptSurfaceStyle.floating` and `.cornerRadius` | `.glass`, the default |
+| `AIPromptSurfaceStyle.floating` and `.cornerRadius` | `.glass`, now also the default of `AIPromptComposer` |
+| `AISnippetStyle`, `AISnippet(style:)` | Nothing. A snippet is as wide as its command. |
+| `AIElementsTheme.surface` | `.groupBoxStyle(_:)` |
 | `AISources(maxDomainBadges:)`, `AISourcesGrouper.overflowDomains(_:limit:)` | Nothing. The header wraps and the list shows every domain. |
 | `AILiquidGlassContainer` | SwiftUI's `GlassEffectContainer` |
 | `AIWorkflowViewport.offset` | Nothing. The canvas scrolls. |
-| `AIThemePreset`, `AIDensity`, `.aiElementsPreset(_:density:)`, `.aiElementsDensity(_:)`, spacing and radius scales | `.aiElementsTheme(AIElementsTheme(...))`, `.tint(_:)`, `.controlSize(_:)` |
+| `AIThemePreset`, `AIElementsTheme.preset(_:density:)`, `.aiElementsPreset(_:density:)` | `.aiElementsTheme(AIElementsTheme(...))`, `.groupBoxStyle(_:)` |
+| `AIDensity`, `AIElementsTheme.withDensity(_:)`, `.aiElementsDensity(_:)`, `EnvironmentValues.aiElementsDensity`, `AISpacingScale`, `AIRadiusScale` | `.controlSize(_:)` |
 | `AIElementsTheme.glassSpacing` | Nothing. It had no effect. |
-| `AISRGBColor`, `AIWCAGContrast`, `AIElementsThemeAudit` | Nothing. Colours are the system's, which follow Increase Contrast. |
-| `AIComponentCatalog`, `AIComponentCatalogRegistry` | The demo app in `Demo/` |
+| `AISRGBColor`, `AIWCAGContrast`, `AIWCAGLevel`, `AIContrastCheckResult`, `AIElementsThemeAudit` | Nothing. Colours are the system's, which follow Increase Contrast. |
+| `AIComponentCatalog`, `AIComponentCatalogRegistry`, `AIComponentCatalogSection`, `AIComponentCategory`, `AIComponentDescriptor` | The demo app in `Demo/` |
 
 ## Look
 
 - Cards use `GroupBox`. To change them all, set one `GroupBoxStyle`: `.groupBoxStyle(MyGroupBoxStyle())`.
-- Buttons use the system bordered styles and follow `.tint(_:)`.
+- `AITool` shows a flat JSON input as labelled rows, with the JSON under Raw Input. `AIToolInput` is that view on its own.
+- Everything that opens in place uses the same arrow: right when closed, down when open. `.disclosureGroupStyle(.aiElements)` gives your own groups the same look.
+- Buttons use the system bordered styles with `AIElementsTheme.accent`, which is the app's accent colour unless you set it.
+- The rest of the theme: `muted` colours secondary text, `border` colours rules and tracks, and `glassCornerRadius` shapes floating controls.
 - `liquidGlassSurface(style:cornerRadius:)` is still there, for your own controls that float above content.
 
 ## New

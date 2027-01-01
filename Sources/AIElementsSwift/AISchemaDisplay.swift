@@ -206,7 +206,6 @@ public struct AISchemaDisplay: View {
     private let allRows: [AISchemaFlatField]
     private let requiredRows: [AISchemaFlatField]
 
-    @ScaledMetric(relativeTo: .caption) private var chevronSize: CGFloat = 12
 
     public init(
         title: String = "Parameters",
@@ -270,9 +269,7 @@ public struct AISchemaDisplay: View {
                     .font(.caption2)
                     .foregroundStyle(theme.muted)
                 Spacer(minLength: 8)
-                AIIcon(.chevronDown, size: chevronSize)
-                    .foregroundStyle(theme.muted)
-                    .rotationEffect(.degrees(isExpanded ? 180 : 0))
+                AIChevron(isExpanded: isExpanded)
             }
             .padding(.horizontal, 12)
             .frame(minHeight: theme.minimumInteractiveSize)

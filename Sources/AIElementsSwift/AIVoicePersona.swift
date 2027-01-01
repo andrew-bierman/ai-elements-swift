@@ -312,7 +312,7 @@ public struct AIPersona: View {
                 Circle()
                     .fill(
                         RadialGradient(
-                            colors: [orbTint.opacity(0.85), orbTint.opacity(0.35), theme.surface],
+                            colors: [orbTint.opacity(0.85), orbTint.opacity(0.35), orbTint.opacity(0.05)],
                             center: .center,
                             startRadius: size * 0.08,
                             endRadius: size * 0.55

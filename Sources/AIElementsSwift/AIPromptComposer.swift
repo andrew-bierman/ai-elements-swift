@@ -342,8 +342,7 @@ public struct AIPromptComposer<LeadingTools: View, TrailingTools: View>: View {
             } label: {
                 AIIcon(.square, size: 12)
             }
-            .aiCircleButtonStyle(isProminent: true)
-            .tint(.red)
+            .aiCircleButtonStyle(isProminent: true, tint: .red)
             .accessibilityLabel(AIPromptSubmissionPolicy.primaryActionAccessibilityLabel(for: primaryAction))
             .accessibilityHint("Stops the active response")
 

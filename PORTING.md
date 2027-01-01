@@ -106,7 +106,7 @@ All planned PRs and follow-up component issues (`#23`–`#30`, `#35`–`#38`) ha
 | `plan` | `AIPlan`, `AIPlanStep` | Ported | Multi-step execution plan card with progress summary |
 | `task` | `AITaskList`, `AIWorkflowStep` | Ported | Nested hierarchical task checklist and stackable workflow step cards |
 | `agent` | `AIAgentCard` | Ported | Sub-agent status card with role badge, active tool, progress, and control hooks |
-| `canvas` / `node` / `edge` / `controls` | `AIWorkflowCanvas`, `AIWorkflowLayoutEngine`, `AIWorkflowViewport` | Ported | Interactive pan/zoom topological DAG canvas with precomputed layout, cycle detection, and floating zoom/reset controls |
+| `canvas` / `node` / `edge` / `controls` | `AIWorkflowCanvas`, `AIWorkflowLayoutEngine`, `AIWorkflowViewport` | Ported | Workflow graph that scrolls and zooms, with precomputed layout and cycle detection |
 
 ### Audio & voice
 

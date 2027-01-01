@@ -266,7 +266,7 @@ struct AIStreamingBlockRow: View, Equatable {
                     }
                 }
             } else {
-                ScrollView(.horizontal) {
+                AISidewaysScroll {
                     Text(verbatim: code)
                         .font(.footnote.monospaced())
                         .padding(12)

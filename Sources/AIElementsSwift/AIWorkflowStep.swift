@@ -22,7 +22,6 @@ public struct AIWorkflowStep: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .body) private var indicatorSize: CGFloat = 22
     @ScaledMetric(relativeTo: .caption) private var badgeIconSize: CGFloat = 11
-    @ScaledMetric(relativeTo: .caption) private var chevronSize: CGFloat = 13
     @ScaledMetric(relativeTo: .body) private var connectorHeight: CGFloat = 18
     @ScaledMetric(relativeTo: .body) private var connectorWidth: CGFloat = 2
 
@@ -183,10 +182,7 @@ public struct AIWorkflowStep: View {
             .accessibilityHidden(true)
 
             if hasDetails {
-                AIIcon(.chevronDown, size: chevronSize)
-                    .foregroundStyle(theme.muted)
-                    .rotationEffect(.degrees(isExpanded ? 180 : 0))
-                    .accessibilityHidden(true)
+                AIChevron(isExpanded: isExpanded)
             }
         }
     }

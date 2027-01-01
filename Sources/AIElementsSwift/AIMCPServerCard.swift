@@ -312,7 +312,6 @@ public struct AIMCPServerCard: View {
                             Text(server.name)
                                 .font(.footnote.weight(.semibold))
                                 .foregroundStyle(.primary)
-                                .lineLimit(1)
                             Text(server.transport.label)
                                 .font(.caption2.weight(.medium))
                                 .foregroundStyle(theme.muted)
@@ -338,9 +337,7 @@ public struct AIMCPServerCard: View {
                     }
 
                     if !server.tools.isEmpty {
-                        AIIcon(isExpanded ? .chevronUp : .chevronDown, size: 12)
-                            .foregroundStyle(theme.muted)
-                            .accessibilityHidden(true)
+                        AIChevron(isExpanded: isExpanded)
                     }
                 }
                 .frame(minHeight: theme.minimumInteractiveSize)
@@ -399,7 +396,6 @@ public struct AIMCPServerCard: View {
                     Text(tool.name)
                         .font(.caption.monospaced().weight(.medium))
                         .foregroundStyle(tool.isEnabled ? .primary : theme.muted)
-                        .lineLimit(1)
                     Text(tool.risk.label)
                         .font(.caption2.weight(.medium))
                         .foregroundStyle(riskColor(tool.risk))

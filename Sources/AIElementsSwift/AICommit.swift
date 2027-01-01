@@ -133,7 +133,6 @@ public struct AICommit: View {
 
     @Environment(\.aiElementsTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @ScaledMetric(relativeTo: .caption) private var chevronSize: CGFloat = 12
 
     public init(
         sha: String,
@@ -247,9 +246,7 @@ public struct AICommit: View {
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(theme.muted)
                     Spacer()
-                    AIIcon(.chevronDown, size: chevronSize)
-                        .foregroundStyle(theme.muted)
-                        .rotationEffect(.degrees(isFilesExpanded ? 180 : 0))
+                    AIChevron(isExpanded: isFilesExpanded)
                 }
                 if stats.totalAdditions + stats.totalDeletions > 0 {
                     GeometryReader { proxy in

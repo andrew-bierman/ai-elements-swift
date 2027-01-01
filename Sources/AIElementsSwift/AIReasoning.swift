@@ -189,6 +189,7 @@ public struct AIReasoning: View {
                 )
             )
         }
+        .aiDisclosureStyle()
         .foregroundStyle(theme.muted)
     }
 

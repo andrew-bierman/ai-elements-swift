@@ -30,7 +30,7 @@ public struct AIAttachment: View {
             .accessibilityHint("Removes this attachment")
             .accessibilityAddTraits(.isButton)
         }
-        .aiContentGroup()
+        .aiContentGroup(fillsWidth: false)
         .fixedSize(horizontal: false, vertical: true)
     }
 }

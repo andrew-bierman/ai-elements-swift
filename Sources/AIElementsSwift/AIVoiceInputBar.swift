@@ -82,7 +82,8 @@ public struct AIVoiceInputBar: View {
             .disabled(busy)
             .accessibilityLabel(busy ? "Transcribing" : "Send recording")
         }
-        .aiContentGroup()
+        .padding(6)
+        .liquidGlassSurface(cornerRadius: 28)
     }
 }
 

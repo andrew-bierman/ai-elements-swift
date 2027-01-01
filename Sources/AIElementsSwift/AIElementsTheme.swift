@@ -3,7 +3,6 @@ import SwiftUI
 /// Shared visual tokens. Colors resolve in the current light/dark appearance.
 /// The host app retains control over typography and surrounding page layout.
 public struct AIElementsTheme: Equatable, Sendable {
-    public var surface: Color
     public var border: Color
     public var accent: Color
     public var muted: Color
@@ -13,14 +12,12 @@ public struct AIElementsTheme: Equatable, Sendable {
     public var minimumInteractiveSize: CGFloat
 
     public init(
-        surface: Color = .primary.opacity(0.045),
         border: Color = .primary.opacity(0.10),
         accent: Color = .accentColor,
         muted: Color = .secondary,
         glassCornerRadius: CGFloat = 16,
         minimumInteractiveSize: CGFloat = 44
     ) {
-        self.surface = surface
         self.border = border
         self.accent = accent
         self.muted = muted

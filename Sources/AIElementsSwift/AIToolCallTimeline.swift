@@ -173,8 +173,7 @@ public struct AIToolCallTimeline: View {
                             Text(label).font(.caption.monospacedDigit()).foregroundStyle(theme.muted)
                         }
                         if step.hasDetails {
-                            AIIcon(isOpen ? .chevronDown : .chevronRight, size: iconSize * 0.8)
-                                .foregroundStyle(theme.muted).accessibilityHidden(true)
+                            AIChevron(isExpanded: isOpen)
                         }
                     }
                     .frame(minHeight: step.hasDetails ? theme.minimumInteractiveSize : nil)

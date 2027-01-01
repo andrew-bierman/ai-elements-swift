@@ -470,11 +470,7 @@ public struct AIFileTree: View {
                 }
 
                 if row.node.isDirectory {
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: max(10, iconSize - 3), weight: .semibold))
-                        .foregroundStyle(theme.muted)
-                        .rotationEffect(.degrees(row.isExpanded ? 90 : 0))
-                        .frame(width: 12)
+                    AIChevron(isExpanded: row.isExpanded)
                 } else {
                     Color.clear.frame(width: 12, height: 1)
                 }

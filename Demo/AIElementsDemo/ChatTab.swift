@@ -40,7 +40,7 @@ struct ChatTab: View {
             Button("New Chat", systemImage: "square.and.pencil", action: newChat)
             DemoOptionsMenu()
         }
-        .onDisappear { streamTask?.cancel() }
+        .onDisappear(perform: stopStreaming)
     }
 
     private var welcome: some View {

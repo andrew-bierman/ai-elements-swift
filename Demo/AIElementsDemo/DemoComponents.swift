@@ -50,7 +50,7 @@ extension DemoComponent {
         DemoComponent(name: "AIMessageActionBar", summary: "Copy, regenerate, edit, feedback, and custom action bar.", category: .messages),
         DemoComponent(name: "AIMessageToolbar", summary: "Hover- or focus-revealed message action toolbar with confirmations.", category: .messages),
         DemoComponent(name: "AIFeedbackControl", summary: "Thumbs up/down rating control with optional structured reason chips.", category: .messages),
-        DemoComponent(name: "AIConversation", summary: "Auto-following conversation scroll container with floating jump-to-latest button.", category: .messages),
+        DemoComponent(name: "AIConversation", summary: "Auto-following conversation scroll container with floating jump-to-latest button.", category: .messages, related: ["AIConversationScrollButton"]),
         DemoComponent(name: "AIConversationSearchBar", summary: "In-conversation search bar with role filters and match stepping.", category: .messages),
         DemoComponent(name: "AIConversationExportSheet", summary: "Export sheet for Markdown, JSON, and plain transcript formats with live preview.", category: .messages),
         DemoComponent(name: "AIBranch", summary: "Conversation branch switcher with previous/next controls and summary picker.", category: .messages),
@@ -59,17 +59,18 @@ extension DemoComponent {
         DemoComponent(name: "AISystemBanner", summary: "Inline status, quota, offline, and live rate-limit countdown banner.", category: .messages),
         DemoComponent(name: "AIStreamingText", summary: "Incremental Markdown streaming renderer with partial-syntax stabilization and inline cursor.", category: .streaming),
         DemoComponent(name: "AIResponse", summary: "Native Markdown layout supporting headings, lists, blockquotes, code, and GFM tables.", category: .streaming),
+        DemoComponent(name: "AIMarkdownTable", summary: "A table that wraps long cells and scrolls sideways when it is still too wide.", category: .streaming),
         DemoComponent(name: "AIStreamingIndicator", summary: "Live status phase badge with active-only elapsed timer and shimmer.", category: .streaming),
         DemoComponent(name: "AIShimmer", summary: "Reduce-Motion-safe animated highlight sweep for active status text.", category: .streaming),
         DemoComponent(name: "AIPromptInput", summary: "A floating input with header, editor, and footer slots.", category: .composer),
         DemoComponent(name: "AIPromptComposer", summary: "Complete chat composer with multiline editor, attachment tray, budget, and Send/Stop.", category: .composer),
         DemoComponent(name: "AIPromptTemplatePicker", summary: "Searchable prompt template gallery with inline {{variable}} slot filling and live preview.", category: .composer),
         DemoComponent(name: "AICommandPalette", summary: "Slash-command and @-mention autocomplete palette with trigger parsing.", category: .composer),
-        DemoComponent(name: "AICommandMenu", summary: "Popover command menu with fuzzy ranking, highlighted match ranges, and keyboard navigation.", category: .composer),
+        DemoComponent(name: "AICommandMenu", summary: "Popover command menu with fuzzy ranking, highlighted match ranges, and keyboard navigation.", category: .composer, related: ["AICommandMenuPopover"]),
         DemoComponent(name: "AIAttachment", summary: "Compact removable document and context chip.", category: .composer),
         DemoComponent(name: "AIAttachmentGallery", summary: "Grid and list attachment gallery with file-type inference, upload progress, and size summaries.", category: .composer),
         DemoComponent(name: "AIQuestion", summary: "Structured clarification prompt with single/multi-select options and free-text input.", category: .composer),
-        DemoComponent(name: "AIModelPicker", summary: "Model button and searchable, provider-grouped catalog with capability filters.", category: .models),
+        DemoComponent(name: "AIModelPicker", summary: "Model button and searchable, provider-grouped catalog with capability filters.", category: .models, related: ["AIModelPickerCatalog"]),
         DemoComponent(name: "AIModelCapabilitySheet", summary: "Side-by-side model comparison cards highlighting largest context and lowest pricing.", category: .models),
         DemoComponent(name: "AIModelSelector", summary: "Catalog-driven model rows preserving unknown custom models.", category: .models),
         DemoComponent(name: "AIThinkingSlider", summary: "Discrete thinking-level slider bound strictly to host-supported options.", category: .models),
@@ -82,7 +83,7 @@ extension DemoComponent {
         DemoComponent(name: "AIContextMeter", summary: "Context window utilization ring and segmented token breakdown.", category: .reasoning),
         DemoComponent(name: "AIMemoryCard", summary: "Saved-memory card with category badge, tags, pin, copy, edit, and forget actions.", category: .reasoning, related: ["AIMemoryList"]),
         DemoComponent(name: "AIDisclosure", summary: "Reusable collapsible disclosure container with SF Symbol header.", category: .reasoning),
-        DemoComponent(name: "AIToolCall", summary: "Structured tool invocation card with category icons, JSON pretty-printing, masking, and retry/cancel.", category: .tools),
+        DemoComponent(name: "AIToolCall", summary: "Structured tool invocation card with category icons, JSON pretty-printing, masking, and retry/cancel.", category: .tools, related: ["AIToolCallGroup"]),
         DemoComponent(name: "AITool", summary: "Foundational stateful disclosure card for tool input, output, and error.", category: .tools),
         DemoComponent(name: "AIToolCallTimeline", summary: "Chronological multi-tool timeline with status connectors and active-only live duration timer.", category: .tools),
         DemoComponent(name: "AIActivityRow", summary: "Compact activity row for pending, running, completed, and failed work.", category: .tools),
@@ -101,13 +102,13 @@ extension DemoComponent {
         DemoComponent(name: "AITestResults", summary: "Structured test suite summary with pass/fail/skip filters and failure details.", category: .code),
         DemoComponent(name: "AITerminalOutput", summary: "ANSI-colored terminal output viewer with fast UTF-8 parsing and collapsible logs.", category: .code),
         DemoComponent(name: "AISandboxOutput", summary: "Tabbed stdout/stderr/files execution sandbox card with exit status, duration, and copy.", category: .code),
-        DemoComponent(name: "AIWebPreview", summary: "Responsive viewport switcher, copyable address bar, and reload controls.", category: .code),
+        DemoComponent(name: "AIWebPreview", summary: "Responsive viewport switcher, copyable address bar, and reload controls.", category: .code, related: ["AIWebPreviewPlaceholder"]),
         DemoComponent(name: "AICommit", summary: "Git commit card with SHA copy, author metadata, diff stats, and expandable file list.", category: .code),
         DemoComponent(name: "AISchemaDisplay", summary: "Collapsible JSON Schema parameter inspector with required-only filter and type badges.", category: .code),
         DemoComponent(name: "AIJSONInspector", summary: "Interactive collapsible JSON tree viewer with search auto-expansion and JSONPath copy.", category: .code),
         DemoComponent(name: "AIStackTrace", summary: "Multi-language stack trace viewer highlighting app frames vs system/library frames.", category: .code),
         DemoComponent(name: "AIDiffView", summary: "Unified and split code diff viewer with syntax-colored hunks and line numbers.", category: .code),
-        DemoComponent(name: "AIImagePreview", summary: "Media image preview card with zoom, metadata badges, loading/error states, and export hooks.", category: .code),
+        DemoComponent(name: "AIImagePreview", summary: "Media image preview card with zoom, metadata badges, loading/error states, and export hooks.", category: .code, related: ["AIImagePreviewContent"]),
         DemoComponent(name: "AISnippet", summary: "Compact copyable command snippet pill with prompt prefix and confirmation state.", category: .code),
         DemoComponent(name: "AIEnvironmentVariables", summary: "Secret-masked environment variable inspector with reveal toggles and .env copy.", category: .code),
         DemoComponent(name: "AIPackageInfo", summary: "Package dependency and SemVer metadata card with outdated/license badges.", category: .code),
@@ -136,6 +137,7 @@ extension DemoComponent {
         case "AISystemBanner": SystemBannerSample()
         case "AIStreamingText": StreamingTextSample()
         case "AIResponse": ResponseSample()
+        case "AIMarkdownTable": MarkdownTableSample()
         case "AIStreamingIndicator": StreamingIndicatorSample()
         case "AIShimmer": ShimmerSample()
         case "AIPromptInput": PromptInputSample()

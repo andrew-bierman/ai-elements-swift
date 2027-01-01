@@ -166,7 +166,6 @@ public struct AICommandPalette: View {
                     HStack(spacing: 6) {
                         Text(item.title)
                             .font(.callout.weight(isHighlighted ? .semibold : .medium))
-                            .lineLimit(1)
                         Text(verbatim: item.displayTrigger)
                             .font(.caption.monospaced())
                             .foregroundStyle(theme.muted)
@@ -176,7 +175,7 @@ public struct AICommandPalette: View {
                         Text(subtitle)
                             .font(.caption)
                             .foregroundStyle(theme.muted)
-                            .lineLimit(1)
+                            .lineLimit(2)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

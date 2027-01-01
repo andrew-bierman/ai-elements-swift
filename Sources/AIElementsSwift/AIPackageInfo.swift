@@ -582,7 +582,6 @@ public struct AIPackageInfo: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 15
     @ScaledMetric(relativeTo: .caption) private var badgeIconSize: CGFloat = 11
-    @ScaledMetric(relativeTo: .caption) private var chevronSize: CGFloat = 12
 
     private struct IndexedNote: Identifiable {
         let id: String
@@ -768,9 +767,7 @@ public struct AIPackageInfo: View {
                         toggleTrigger += 1
                         isExpanded.toggle()
                     } label: {
-                        AIIcon(.chevronDown, size: chevronSize)
-                            .foregroundStyle(theme.muted)
-                            .rotationEffect(.degrees(isExpanded ? 180 : 0))
+                        AIChevron(isExpanded: isExpanded)
                             .frame(
                                 minWidth: AIHIG.hitTargetSize(for: 28, minimum: theme.minimumInteractiveSize),
                                 minHeight: AIHIG.hitTargetSize(for: 28, minimum: theme.minimumInteractiveSize)

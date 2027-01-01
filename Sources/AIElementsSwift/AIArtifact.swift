@@ -183,10 +183,7 @@ public struct AIArtifact: View {
                 expandTrigger += 1
                 state.toggleExpansion()
             } label: {
-                Image(systemName: "chevron.down")
-                    .font(.system(size: iconSize, weight: .semibold))
-                    .foregroundStyle(theme.muted)
-                    .rotationEffect(.degrees(state.isExpanded ? 180 : 0))
+                AIChevron(isExpanded: state.isExpanded)
                     .frame(width: 28, height: 28)
                     .contentShape(Rectangle())
             }

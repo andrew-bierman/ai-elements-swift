@@ -836,6 +836,7 @@ public struct AIStackTrace: View {
             Divider()
             frameList
         }
+        .aiContentGroup()
         .animation(
             AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.2) : nil,
             value: showAllFrames
@@ -885,7 +886,7 @@ public struct AIStackTrace: View {
 
             headerControls
         }
-        .aiContentGroup()
+        .padding(.bottom, 8)
     }
 
     private var frameCountSummary: some View {
@@ -990,10 +991,7 @@ public struct AIStackTrace: View {
                 }
             } label: {
                 HStack(spacing: 6) {
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 10, weight: .semibold))
-                        .rotationEffect(.degrees(isExpanded ? 90 : 0))
-                        .foregroundStyle(theme.muted)
+                    AIChevron(isExpanded: isExpanded)
                     Text(isExpanded ? "Hide \(summary)" : "Show \(summary)")
                         .font(.caption.weight(.medium))
                         .foregroundStyle(theme.muted)

@@ -223,7 +223,6 @@ public struct AIChainOfThought: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .caption) private var headerIconSize: CGFloat = 15
     @ScaledMetric(relativeTo: .caption) private var nodeSize: CGFloat = 22
-    @ScaledMetric(relativeTo: .caption) private var chevronSize: CGFloat = 12
 
     public init(
         title: String? = nil,
@@ -286,9 +285,7 @@ public struct AIChainOfThought: View {
                         .foregroundStyle(theme.muted)
                 }
 
-                AIIcon(.chevronDown, size: chevronSize)
-                    .foregroundStyle(theme.muted)
-                    .rotationEffect(.degrees(isExpanded ? 180 : 0))
+                AIChevron(isExpanded: isExpanded)
             }
             .padding(.horizontal, 12)
             .frame(minHeight: theme.minimumInteractiveSize)

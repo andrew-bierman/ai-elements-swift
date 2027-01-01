@@ -14,25 +14,32 @@ extension EnvironmentValues {
 
 extension View {
     /// Groups related content in the system `GroupBox`. Restyle every component at once with
-    /// `.groupBoxStyle(_:)`. Liquid Glass is for controls, so content never uses it.
-    func aiContentGroup() -> some View {
-        modifier(AIContentGroupModifier())
+    /// `.groupBoxStyle(_:)`. Liquid Glass is for controls, so content never uses it. Chips and menus pass
+    /// `fillsWidth: false` to stay as wide as what they hold.
+    func aiContentGroup(fillsWidth: Bool = true) -> some View {
+        modifier(AIContentGroupModifier(maxWidth: fillsWidth ? .infinity : nil))
+    }
+
+    /// For a popover: its content is already in a box, so a group inside it stays flat.
+    func aiPopoverContent() -> some View {
+        environment(\.aiIsInContentGroup, true)
     }
 }
 
 private struct AIContentGroupModifier: ViewModifier {
+    let maxWidth: CGFloat?
     @Environment(\.aiIsInContentGroup) private var isNested
 
     func body(content: Content) -> some View {
         #if os(tvOS) || os(watchOS)
-        content.frame(maxWidth: .infinity, alignment: .leading)
+        content.frame(maxWidth: maxWidth, alignment: .leading)
         #else
         if isNested {
-            content.frame(maxWidth: .infinity, alignment: .leading)
+            content.frame(maxWidth: maxWidth, alignment: .leading)
         } else {
             GroupBox {
                 content
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(maxWidth: maxWidth, alignment: .leading)
                     .environment(\.aiIsInContentGroup, true)
             }
         }
@@ -75,8 +82,7 @@ struct AICopyButton: View {
             Label(isCopied ? "Copied" : label, systemImage: isCopied ? "checkmark" : "doc.on.doc")
                 .labelStyle(.iconOnly)
                 .contentTransition(.symbolEffect(.replace))
-                .frame(minWidth: theme.minimumInteractiveSize, minHeight: theme.minimumInteractiveSize)
-                .contentShape(Rectangle())
+                .contentShape(AIHitTarget(minimum: theme.minimumInteractiveSize))
         }
         .buttonStyle(.borderless)
         .sensoryFeedback(.success, trigger: copyCount)
