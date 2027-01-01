@@ -76,3 +76,17 @@ struct ShimmerSample: View {
         }
     }
 }
+
+struct MarkdownTableSample: View {
+    var body: some View {
+        AIMarkdownTable(
+            rows: [
+                ["Plan", "Seats", "What it includes"],
+                ["Starter", "3", "Chat, file search and a shared workspace"],
+                ["Team", "25", "Everything in Starter, plus approvals, scheduled runs and usage reports"],
+                ["Enterprise", "Unlimited", "Single sign-on, audit logs and a named contact"]
+            ],
+            alignments: [.leading, .trailing, .leading]
+        )
+    }
+}

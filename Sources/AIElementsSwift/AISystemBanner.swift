@@ -136,7 +136,7 @@ public struct AISystemBanner: View {
     }
 
     private func bannerContent(now: Date) -> some View {
-        HStack(alignment: .top, spacing: 10) {
+        AIWrappingRow(alignment: .top, spacing: 10) {
             Image(systemName: severity.systemImage)
                 .font(.system(size: iconSize, weight: .semibold))
                 .foregroundStyle(severity.tint)
@@ -144,7 +144,7 @@ public struct AISystemBanner: View {
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 8) {
+                AIWrappingRow(spacing: 8) {
                     Text(title)
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(.primary)

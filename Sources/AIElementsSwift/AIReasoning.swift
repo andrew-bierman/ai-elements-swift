@@ -145,7 +145,7 @@ public struct AIReasoning: View {
             }
             .padding(.top, 10)
         } label: {
-            HStack(spacing: 8) {
+            AIWrappingRow(spacing: 8) {
                 AIIcon(.brain, size: iconSize)
                     .foregroundStyle(state == .streaming ? theme.accent : theme.muted)
                     .accessibilityHidden(true)
@@ -189,6 +189,7 @@ public struct AIReasoning: View {
                 )
             )
         }
+        .aiDisclosureStyle()
         .foregroundStyle(theme.muted)
     }
 

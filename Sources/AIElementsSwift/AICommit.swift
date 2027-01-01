@@ -133,7 +133,6 @@ public struct AICommit: View {
 
     @Environment(\.aiElementsTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @ScaledMetric(relativeTo: .caption) private var chevronSize: CGFloat = 12
 
     public init(
         sha: String,
@@ -195,14 +194,14 @@ public struct AICommit: View {
     }
 
     private var headerRow: some View {
-        HStack(alignment: .top, spacing: 10) {
+        AIWrappingRow(alignment: .top, spacing: 10) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(subject)
                     .font(.subheadline.weight(.semibold))
                     .aiTextSelectionEnabled()
                     .fixedSize(horizontal: false, vertical: true)
 
-                HStack(spacing: 6) {
+                AIWrappingRow(spacing: 6) {
                     if let author, !author.isEmpty {
                         Text(author)
                             .font(.caption.weight(.medium))
@@ -242,14 +241,12 @@ public struct AICommit: View {
             isFilesExpanded.toggle()
         } label: {
             VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 8) {
+                AIWrappingRow(spacing: 8) {
                     Text(stats.summaryLabel)
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(theme.muted)
                     Spacer()
-                    AIIcon(.chevronDown, size: chevronSize)
-                        .foregroundStyle(theme.muted)
-                        .rotationEffect(.degrees(isFilesExpanded ? 180 : 0))
+                    AIChevron(isExpanded: isFilesExpanded)
                 }
                 if stats.totalAdditions + stats.totalDeletions > 0 {
                     GeometryReader { proxy in
@@ -282,7 +279,7 @@ public struct AICommit: View {
     private var fileList: some View {
         VStack(alignment: .leading, spacing: 4) {
             ForEach(files) { file in
-                let row = HStack(spacing: 8) {
+                let row = AIWrappingRow(spacing: 8) {
                     Text(file.status.badge)
                         .font(.caption2.weight(.bold).monospaced())
                         .foregroundStyle(tint(for: file.status))

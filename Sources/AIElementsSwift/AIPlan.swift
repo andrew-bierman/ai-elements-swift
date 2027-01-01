@@ -62,7 +62,6 @@ public struct AIPlan: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .headline) private var iconSize: CGFloat = 17
     @ScaledMetric(relativeTo: .subheadline) private var indicatorSize: CGFloat = 18
-    @ScaledMetric(relativeTo: .caption) private var chevronSize: CGFloat = 13
 
     public init(
         title: String = "Plan",
@@ -117,7 +116,7 @@ public struct AIPlan: View {
             isExpanded.toggle()
         } label: {
             VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 8) {
+                AIWrappingRow(spacing: 8) {
                     AIIcon(.bookOpen, size: iconSize)
                         .foregroundStyle(theme.accent)
                     Text(title)
@@ -127,9 +126,7 @@ public struct AIPlan: View {
                     Text(progressSummary)
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(theme.muted)
-                    AIIcon(.chevronDown, size: chevronSize)
-                        .foregroundStyle(theme.muted)
-                        .rotationEffect(.degrees(isExpanded ? 180 : 0))
+                    AIChevron(isExpanded: isExpanded)
                 }
                 if !steps.isEmpty {
                     ProgressView(value: Self.completionFraction(in: steps))
@@ -164,7 +161,7 @@ public struct AIPlan: View {
 
     private func stepRow(_ step: AIPlanStep) -> some View {
         let tint = statusTint(step.status)
-        return HStack(alignment: .top, spacing: 10) {
+        return AIWrappingRow(alignment: .top, spacing: 10) {
             AIIcon(step.status.icon, size: indicatorSize)
                 .foregroundStyle(tint)
                 .frame(width: indicatorSize, height: indicatorSize)

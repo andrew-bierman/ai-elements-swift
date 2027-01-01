@@ -147,6 +147,7 @@ struct SandboxOutputSample: View {
 struct WebPreviewSample: View {
     var body: some View {
         AIWebPreview(url: URL(string: "https://www.example.com/docs?page=1"))
+            .frame(height: 420)
     }
 }
 
@@ -337,7 +338,7 @@ struct SnippetSample: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             AISnippet("swift package resolve")
-            AISnippet("npm install @ai-sdk/openai", prefix: "$ ", style: .card)
+            AISnippet("npm install @ai-sdk/openai", prefix: "$ ")
             AISnippet(
                 "sk-live-9876543210abcdef9876",
                 prefix: nil,

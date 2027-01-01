@@ -379,7 +379,7 @@ public struct AIModelPickerCatalog: View {
     }
 
     private var capabilityStrip: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
+        AISidewaysScroll(showsIndicators: false) {
             HStack(spacing: 6) {
                 ForEach(availableCapabilities) { capability in
                     let isSelected = requiredCapabilities.contains(capability)
@@ -432,8 +432,9 @@ public struct AIModelPickerCatalog: View {
 
                 if !recents.isEmpty {
                     sectionHeader("Recent")
-                    ForEach(recents) { model in
-                        modelRow(model)
+                    // A recent model is also in its provider's group, and a lazy stack drops rows that share an identity.
+                    ForEach(recents.map { (id: "recent-\($0.id)", model: $0) }, id: \.id) { recent in
+                        modelRow(recent.model)
                     }
                 }
 
@@ -478,10 +479,9 @@ public struct AIModelPickerCatalog: View {
         } label: {
             HStack(alignment: .center, spacing: 10) {
                 VStack(alignment: .leading, spacing: 3) {
-                    HStack(spacing: 6) {
+                    AIWrappingRow(spacing: 6) {
                         Text(model.name)
                             .font(.callout.weight(isSelected ? .semibold : .medium))
-                            .lineLimit(1)
                         if model.isRecommended {
                             Text("Recommended")
                                 .font(.caption2.weight(.semibold))
@@ -506,7 +506,7 @@ public struct AIModelPickerCatalog: View {
                             .font(.caption2)
                             .foregroundStyle(.orange)
                     } else if !model.capabilities.isEmpty || model.contextWindowTokens != nil {
-                        HStack(spacing: 6) {
+                        AIWrappingRow(spacing: 6) {
                             if let context = AIModelCatalog.formatContextWindow(model.contextWindowTokens) {
                                 Text("\(context) ctx")
                                     .font(.caption2.monospacedDigit())

@@ -143,6 +143,7 @@ public struct AISources: View {
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(theme.muted)
             }
+            .aiDisclosureStyle()
         }
     }
 

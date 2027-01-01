@@ -266,7 +266,7 @@ public struct AITaskList: View {
     }
 
     private var header: some View {
-        HStack(spacing: 8) {
+        AIWrappingRow(spacing: 8) {
             Text(title)
                 .font(.subheadline.weight(.semibold))
             Spacer()
@@ -280,21 +280,13 @@ public struct AITaskList: View {
     }
 
     private var progressBar: some View {
-        GeometryReader { proxy in
-            ZStack(alignment: .leading) {
-                Capsule()
-                    .fill(theme.surface)
-                Capsule()
-                    .fill(rollup.failedCount > 0 ? Color.orange : theme.accent)
-                    .frame(width: proxy.size.width * rollup.fractionCompleted)
-            }
-        }
-        .frame(height: 5)
-        .accessibilityHidden(true)
+        ProgressView(value: rollup.fractionCompleted)
+            .tint(rollup.failedCount > 0 ? Color.orange : theme.accent)
+            .accessibilityHidden(true)
     }
 
     private var filterBar: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
+        AISidewaysScroll(showsIndicators: false) {
             HStack(spacing: 6) {
                 ForEach(AITaskFilter.allCases, id: \.self) { filter in
                     let isSelected = selectedFilter == filter
@@ -314,7 +306,7 @@ public struct AITaskList: View {
 
     private func taskRow(_ item: AITaskItem, depth: Int) -> some View {
         let clampedDepth = min(depth, 4)
-        let rowContent = HStack(alignment: .top, spacing: 8) {
+        let rowContent = AIWrappingRow(alignment: .top, spacing: 8) {
             AIIcon(item.status.iconName, size: iconSize)
                 .foregroundStyle(tint(for: item.status))
                 .padding(.top, 2)

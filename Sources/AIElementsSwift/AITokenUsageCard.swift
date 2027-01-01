@@ -363,7 +363,7 @@ public struct AITokenUsageCard: View {
                 expandTrigger += 1
                 isExpanded.toggle()
             } label: {
-                HStack(spacing: 8) {
+                AIWrappingRow(spacing: 8) {
                     AIIcon(.cpu, size: iconSize)
                         .foregroundStyle(theme.accent)
                         .accessibilityHidden(true)
@@ -376,7 +376,6 @@ public struct AITokenUsageCard: View {
                             Text(modelName)
                                 .font(.caption2)
                                 .foregroundStyle(theme.muted)
-                                .lineLimit(1)
                         }
                     }
 
@@ -392,9 +391,7 @@ public struct AITokenUsageCard: View {
                             .foregroundStyle(theme.accent)
                     }
 
-                    AIIcon(isExpanded ? .chevronUp : .chevronDown, size: 12)
-                        .foregroundStyle(theme.muted)
-                        .accessibilityHidden(true)
+                    AIChevron(isExpanded: isExpanded)
                 }
                 .frame(minHeight: theme.minimumInteractiveSize)
                 .contentShape(Rectangle())
@@ -438,7 +435,7 @@ public struct AITokenUsageCard: View {
                 .accessibilityHidden(true)
             }
 
-            HStack(spacing: 8) {
+            AIWrappingRow(spacing: 8) {
                 if breakdown.cachedInputTokens > 0 {
                     metricPill(
                         label: "Cache \(AITokenUsageAggregator.formatPercentage(breakdown.cacheHitRatio))",
@@ -490,16 +487,14 @@ public struct AITokenUsageCard: View {
                         .foregroundStyle(theme.muted)
 
                     ForEach(entries) { entry in
-                        HStack(spacing: 8) {
+                        AIWrappingRow(spacing: 8) {
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(entry.label)
                                     .font(.caption.weight(.medium))
-                                    .lineLimit(1)
                                 if let model = entry.modelName, !model.isEmpty {
                                     Text(model)
                                         .font(.caption2)
                                         .foregroundStyle(theme.muted)
-                                        .lineLimit(1)
                                 }
                             }
                             Spacer(minLength: 8)
@@ -525,7 +520,7 @@ public struct AITokenUsageCard: View {
         tokens: Int,
         note: String? = nil
     ) -> some View {
-        HStack(spacing: 8) {
+        AIWrappingRow(spacing: 8) {
             Circle()
                 .fill(color(for: kind))
                 .frame(width: 8, height: 8)

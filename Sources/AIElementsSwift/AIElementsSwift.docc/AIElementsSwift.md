@@ -9,7 +9,7 @@ Native, zero-dependency SwiftUI components for AI chat interfaces, reasoning tra
 - **Zero external dependencies**: bring your own networking, model provider, and persistence.
 - **Liquid Glass where Apple puts it**: only on controls that float above content, with material fallbacks. Content uses `GroupBox` and standard button styles.
 - **Apple HIG & Accessibility**: Dynamic Type (`@ScaledMetric`), 44 pt interactive hit targets (`AIHIG.minimumInteractiveSize`), VoiceOver labels/values/hints, Reduce Motion gating, and `sensoryFeedback` haptics.
-- **Multi-platform & Swift 6 ready**: compiles cleanly across macOS 14.2+, iOS 17+, iPadOS 17+, visionOS 1+, tvOS 17+, and watchOS 10+ with `Sendable` theme and domain value types.
+- **Multi-platform & Swift 6 ready**: builds for macOS 14.2+, iOS 17+, iPadOS 17+, and visionOS 26+ with `Sendable` theme and domain value types.
 
 ## Topics
 

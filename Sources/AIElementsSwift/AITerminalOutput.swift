@@ -275,7 +275,7 @@ public struct AITerminalOutput: View {
     private var isCollapsible: Bool { totalLines > collapsedLineLimit }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 10) {
             header
             outputBody
             if isCollapsible { footer }
@@ -323,7 +323,7 @@ public struct AITerminalOutput: View {
     private var outputBody: some View {
         let count = AITerminalCollapse.visibleLineCount(total: totalLines, limit: collapsedLineLimit, isExpanded: isExpanded)
         let visible = Array(lines.prefix(totalLines).suffix(count))
-        return ScrollView(.horizontal) {
+        return AISidewaysScroll {
             Text(attributed(visible))
                 .font(.system(.footnote, design: .monospaced))
                 .aiTextSelectionEnabled()
@@ -333,12 +333,14 @@ public struct AITerminalOutput: View {
 
     private var footer: some View {
         let hidden = AITerminalCollapse.hiddenLineCount(total: totalLines, limit: collapsedLineLimit, isExpanded: isExpanded)
-        return Button(isExpanded ? "Show Less" : "Show \(hidden) More \(hidden == 1 ? "Line" : "Lines")") {
+        return Button {
             isExpanded.toggle()
+        } label: {
+            Text(isExpanded ? "Show Less" : "Show \(hidden) More \(hidden == 1 ? "Line" : "Lines")")
+                .contentShape(AIHitTarget(minimum: theme.minimumInteractiveSize))
         }
         .font(.footnote)
         .buttonStyle(.borderless)
-        .frame(minHeight: theme.minimumInteractiveSize)
         .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
     }
 

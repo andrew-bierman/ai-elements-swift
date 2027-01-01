@@ -23,7 +23,7 @@ public struct AIResponse: View {
             ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
                 switch block {
                 case .code(let code):
-                    ScrollView(.horizontal) {
+                    AISidewaysScroll {
                         Text(code).font(.footnote.monospaced()).padding(12)
                     }
                 case .line(let line):

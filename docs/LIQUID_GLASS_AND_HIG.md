@@ -10,7 +10,7 @@ Apple keeps Liquid Glass for controls and navigation that float above content, a
 | --- | --- |
 | Messages, tool runs, code, sources, cards | Flat, or one system `GroupBox`. A group inside a group stays flat. |
 | Buttons inside content | `.bordered`, `.borderedProminent` or `.borderless` |
-| Filters | Small bordered capsules; the selected one takes the tint colour |
+| Filters | Small bordered capsules; the selected one takes the theme's accent |
 | Jump-to-latest button | `.buttonStyle(.glass)` on iOS 26 and macOS 26, `.bordered` before |
 | Composer, voice bar, hover toolbar, controls over an image | `liquidGlassSurface(...)`: `glassEffect`, or a material on older systems and with Reduce Transparency |
 | Toolbars, sheets, popovers, menus | Nothing added. The system draws them. |
@@ -23,7 +23,11 @@ ChatView().groupBoxStyle(MyGroupBoxStyle())
 
 ### Content sets its own size
 
-Text wraps. Code, terminal output, wide tables and the workflow graph scroll sideways inside their own box. Nothing is cut off at accessibility text sizes: a title and its details stack when they no longer fit side by side.
+Text wraps. Code, terminal output, wide tables and the workflow graph scroll sideways inside their own box. A title and its details stack when they no longer fit side by side. What may be shortened to one line is a name or value with the whole of it nearby or a tap away: file names, paths, addresses, hashes, variable names, a collapsed JSON value, a queue's next-up line, chips and the labels inside a workflow graph.
+
+### What people approve is what is sent
+
+`AIToolInput` reads the tool's input from the text itself. It shows labelled rows only when they say exactly what the text says. Nested values, repeated names, hidden characters and space at the edges stay raw, with a notice where something could mislead. Nothing is shortened.
 
 ## 2. Accessibility & Apple HIG Invariants
 
@@ -37,7 +41,7 @@ Every animated transition, pulsing cursor, shimmer, or disclosure chevron checks
 
 ### Hit Targets & Dynamic Type
 
-- Interactive controls enforce `AIHIG.hitTargetSize(for:minimum:)` with a **44 pt** floor (`AIHIG.minimumInteractiveSize`).
+- Icon buttons and rows the library draws have a touch area of at least **44 pt** (`AIHIG.minimumInteractiveSize`). Bordered buttons use the system's own sizes: large for the buttons that settle a request, small for filters.
 - Icon sizes and padding scale with `@ScaledMetric(relativeTo:)` so layouts remain legible across all Dynamic Type accessibility sizes.
 
 ### VoiceOver Semantics

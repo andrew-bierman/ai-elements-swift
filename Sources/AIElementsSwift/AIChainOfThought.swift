@@ -223,7 +223,6 @@ public struct AIChainOfThought: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .caption) private var headerIconSize: CGFloat = 15
     @ScaledMetric(relativeTo: .caption) private var nodeSize: CGFloat = 22
-    @ScaledMetric(relativeTo: .caption) private var chevronSize: CGFloat = 12
 
     public init(
         title: String? = nil,
@@ -260,7 +259,7 @@ public struct AIChainOfThought: View {
         return Button {
             isExpanded.toggle()
         } label: {
-            HStack(spacing: 10) {
+            AIWrappingRow(spacing: 10) {
                 AIIcon(.brain, size: headerIconSize)
                     .foregroundStyle(summary.isActive ? theme.accent : theme.muted)
 
@@ -286,9 +285,7 @@ public struct AIChainOfThought: View {
                         .foregroundStyle(theme.muted)
                 }
 
-                AIIcon(.chevronDown, size: chevronSize)
-                    .foregroundStyle(theme.muted)
-                    .rotationEffect(.degrees(isExpanded ? 180 : 0))
+                AIChevron(isExpanded: isExpanded)
             }
             .padding(.horizontal, 12)
             .frame(minHeight: theme.minimumInteractiveSize)
@@ -328,7 +325,7 @@ public struct AIChainOfThought: View {
             }
 
             VStack(alignment: .leading, spacing: 6) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                AIWrappingRow(alignment: .firstTextBaseline, spacing: 6) {
                     Text(step.title)
                         .font(.footnote.weight(.medium))
                         .foregroundStyle(.primary)
@@ -351,7 +348,7 @@ public struct AIChainOfThought: View {
 
                 let queries = step.searchQueries.filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
                 if !queries.isEmpty {
-                    ScrollView(.horizontal, showsIndicators: false) {
+                    AISidewaysScroll(showsIndicators: false) {
                         HStack(spacing: 6) {
                             ForEach(Array(queries.enumerated()), id: \.offset) { _, query in
                                 HStack(spacing: 4) {
@@ -367,7 +364,7 @@ public struct AIChainOfThought: View {
                 }
 
                 if !step.sources.isEmpty {
-                    ScrollView(.horizontal, showsIndicators: false) {
+                    AISidewaysScroll(showsIndicators: false) {
                         HStack(spacing: 6) {
                             ForEach(step.sources) { source in
                                 Button {

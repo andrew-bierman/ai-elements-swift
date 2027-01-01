@@ -259,7 +259,6 @@ public struct AIAudioPlayer: View {
                 if let displayTitle {
                     Text(displayTitle)
                         .font(.callout.weight(.semibold))
-                        .lineLimit(1)
                 }
                 scrubber
                 HStack {
@@ -275,6 +274,7 @@ public struct AIAudioPlayer: View {
                 speedSelector
             }
         }
+        .aiControlBarTextSize()
         .aiContentGroup()
         .animation(animate ? .easeInOut(duration: 0.16) : nil, value: isPlaying)
         .animation(animate ? .easeInOut(duration: 0.16) : nil, value: isLoading)

@@ -62,8 +62,8 @@ struct ComponentPage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                Text(component.summary).foregroundStyle(.secondary)
                 component.sample
+                Text(component.summary).font(.footnote).foregroundStyle(.secondary)
                 if !component.related.isEmpty {
                     Text("Also shown: \(component.related.formatted())").font(.footnote).foregroundStyle(.secondary)
                 }
@@ -74,6 +74,7 @@ struct ComponentPage: View {
         .navigationTitle(component.name)
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.hidden, for: .tabBar)
         #endif
         .toolbar { DemoOptionsMenu() }
     }

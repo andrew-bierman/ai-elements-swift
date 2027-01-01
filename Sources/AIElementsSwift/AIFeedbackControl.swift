@@ -154,7 +154,7 @@ public struct AIFeedbackControl: View {
             }
 
             if !reasons.isEmpty {
-                ScrollView(.horizontal, showsIndicators: false) {
+                AISidewaysScroll(showsIndicators: false) {
                     HStack(spacing: 6) {
                         ForEach(reasons) { reason in chip(reason) }
                     }

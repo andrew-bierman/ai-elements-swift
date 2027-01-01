@@ -286,7 +286,7 @@ public struct AIQuestion: View {
     // MARK: - Sections
 
     private var header: some View {
-        HStack(alignment: .top, spacing: 8) {
+        AIWrappingRow(alignment: .top, spacing: 8) {
             AIIcon(.squarePen, size: iconSize)
                 .foregroundStyle(theme.accent)
                 .padding(.top, 2)
@@ -395,17 +395,16 @@ public struct AIQuestion: View {
     }
 
     private var actionRow: some View {
-        HStack(spacing: 8) {
+        AIWrappingRow(spacing: 8) {
             Button(action: submit) {
                 HStack(spacing: 6) {
                     AIIcon(.arrowUp, size: 13)
                     Text("Submit")
                         .font(.footnote.weight(.medium))
                 }
-                .frame(maxWidth: .infinity)
-                .frame(minHeight: AIHIG.hitTargetSize(for: 0))
             }
             .buttonStyle(.borderedProminent)
+            .tint(theme.accent)
             .disabled(!canSubmit)
             .sensoryFeedback(.success, trigger: submitFeedbackCount)
             .accessibilityLabel("Submit answer")
@@ -421,16 +420,14 @@ public struct AIQuestion: View {
                         Text("Skip")
                             .font(.footnote.weight(.medium))
                     }
-                    .frame(maxWidth: .infinity)
-                    .frame(minHeight: AIHIG.hitTargetSize(for: 0))
                 }
-                .buttonStyle(.plain)
-                .foregroundStyle(theme.muted)
+                .buttonStyle(.bordered)
                 .sensoryFeedback(.selection, trigger: skipFeedbackCount)
                 .accessibilityLabel("Skip question")
                 .accessibilityHint("Continues without answering")
             }
         }
+        .aiDecisionControlSize()
     }
 
     // MARK: - Actions

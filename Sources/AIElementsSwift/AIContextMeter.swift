@@ -199,7 +199,7 @@ public struct AIContextMeter: View {
         Button {
             isPresented.toggle()
         } label: {
-            HStack(spacing: 12) {
+            AIWrappingRow(spacing: 12) {
                 ring
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Context").font(.caption.weight(.semibold))
@@ -211,13 +211,12 @@ public struct AIContextMeter: View {
                             .foregroundStyle(levelColor)
                     }
                 }
-                Spacer(minLength: 0)
                 AIIcon(.chevronDown, size: iconSize)
                     .rotationEffect(.degrees(isPresented ? 180 : 0))
                     .foregroundStyle(theme.muted)
             }
             .contentShape(Rectangle())
-            .aiContentGroup()
+            .aiContentGroup(fillsWidth: false)
         }
         .buttonStyle(.plain)
         .sensoryFeedback(.selection, trigger: isPresented)
@@ -249,7 +248,7 @@ public struct AIContextMeter: View {
 
     private var breakdownPopover: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
+            AIWrappingRow(spacing: 8) {
                 AIIcon(.cpu, size: iconSize).foregroundStyle(theme.muted)
                 Text("Context breakdown").font(.callout.weight(.semibold))
                 Spacer()
@@ -261,7 +260,7 @@ public struct AIContextMeter: View {
                 breakdownRow(entry)
             }
             Divider()
-            HStack {
+            AIWrappingRow {
                 Text("Remaining").font(.caption.weight(.semibold))
                 Spacer()
                 Text("\(AIContextBreakdown.formatTokens(breakdown.remainingTokens)) tokens")
@@ -284,7 +283,7 @@ public struct AIContextMeter: View {
 
     private func breakdownRow(_ entry: AIContextBreakdownEntry) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 8) {
+            AIWrappingRow(spacing: 8) {
                 AIIcon(entry.icon, size: iconSize).foregroundStyle(entry.color)
                 Text(entry.title).font(.caption.weight(.medium))
                 Spacer()

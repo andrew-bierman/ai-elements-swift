@@ -1,4 +1,7 @@
 import Foundation
+#if os(macOS)
+import AppKit
+#endif
 import Testing
 @testable import AIElementsSwift
 
@@ -11,6 +14,15 @@ struct IconMappingTests {
         #expect(Set(names).count == names.count)
         #expect(AIIconName.allCases.allSatisfy { !$0.accessibilityLabel.isEmpty })
     }
+
+    #if os(macOS)
+    @Test("Every symbol exists, so no icon draws as an empty space")
+    func everySymbolExists() {
+        for icon in AIIconName.allCases {
+            #expect(NSImage(systemSymbolName: icon.systemName, accessibilityDescription: nil) != nil, "\(icon.systemName)")
+        }
+    }
+    #endif
 
     @Test("Semantic cases use the expected SF Symbols")
     func semanticMappings() {
@@ -46,7 +58,7 @@ struct IconMappingTests {
         #expect(AIIconName.plus.systemName == "plus")
         #expect(AIIconName.bookmark.systemName == "bookmark")
         #expect(AIIconName.book.systemName == "book")
-        #expect(AIIconName.bookOpen.systemName == "book.open")
+        #expect(AIIconName.bookOpen.systemName == "book.pages")
         #expect(AIIconName.archive.systemName == "archivebox")
         #expect(AIIconName.monitor.systemName == "display")
         #expect(AIIconName.copy.systemName == "doc.on.doc")

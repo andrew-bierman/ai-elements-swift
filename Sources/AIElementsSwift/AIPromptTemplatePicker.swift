@@ -189,7 +189,7 @@ public struct AIPromptTemplatePicker: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack {
+            AIWrappingRow {
                 Text(title)
                     .font(.headline)
                 Spacer()
@@ -211,21 +211,15 @@ public struct AIPromptTemplatePicker: View {
                     } label: {
                         AIIcon(.x, size: 12)
                             .foregroundStyle(theme.muted)
-                            .frame(
-                                minWidth: theme.minimumInteractiveSize,
-                                minHeight: theme.minimumInteractiveSize
-                            )
-                            .contentShape(Rectangle())
+                            .contentShape(AIHitTarget(minimum: theme.minimumInteractiveSize))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Clear template search")
                 }
             }
-            .padding(.horizontal, 12)
-            .frame(minHeight: theme.minimumInteractiveSize)
             .aiContentGroup()
 
-            ScrollView(.horizontal, showsIndicators: false) {
+            AISidewaysScroll(showsIndicators: false) {
                 HStack(spacing: 6) {
                     categoryChip(title: "All", isSelected: selectedCategory == nil) {
                         selectedCategory = nil
@@ -266,8 +260,6 @@ public struct AIPromptTemplatePicker: View {
         } label: {
             Text(title)
                 .font(.caption.weight(.medium))
-                .padding(.horizontal, 10)
-                .frame(minHeight: theme.minimumInteractiveSize)
                 .foregroundStyle(isSelected ? theme.accent : theme.muted)
         }
         .aiChoiceButtonStyle(isSelected: isSelected)
@@ -298,14 +290,14 @@ public struct AIPromptTemplatePicker: View {
                     slotValues = template.defaultValues
                 }
             } label: {
-                HStack(alignment: .top, spacing: 10) {
+                AIWrappingRow(alignment: .top, spacing: 10) {
                     AIIcon(template.category.icon, size: 14)
                         .foregroundStyle(theme.accent)
                         .padding(.top, 2)
                         .accessibilityHidden(true)
 
                     VStack(alignment: .leading, spacing: 2) {
-                        HStack(spacing: 6) {
+                        AIWrappingRow(spacing: 6) {
                             Text(template.title)
                                 .font(.footnote.weight(.semibold))
                                 .foregroundStyle(.primary)
@@ -318,14 +310,11 @@ public struct AIPromptTemplatePicker: View {
                         Text(template.summary)
                             .font(.caption)
                             .foregroundStyle(theme.muted)
-                            .lineLimit(2)
                     }
 
                     Spacer(minLength: 6)
 
-                    AIIcon(isExpanded ? .chevronUp : .chevronDown, size: 12)
-                        .foregroundStyle(theme.muted)
-                        .accessibilityHidden(true)
+                    AIChevron(isExpanded: isExpanded)
                 }
                 .frame(minHeight: theme.minimumInteractiveSize)
                 .contentShape(Rectangle())
@@ -363,7 +352,7 @@ public struct AIPromptTemplatePicker: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .aiTextSelectionEnabled()
 
-                HStack(spacing: 8) {
+                AIWrappingRow(spacing: 8) {
                     Button {
                         selectionTrigger += 1
                         onInsert(template, rendered)

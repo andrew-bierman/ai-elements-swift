@@ -28,7 +28,7 @@ public struct AISourcePassage: View {
                     .frame(minWidth: 22, minHeight: 22)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(metadata).font(.caption.weight(.medium)).foregroundStyle(theme.muted)
-                    Text(preview).font(.footnote).lineLimit(3)
+                    Text(preview).font(.footnote)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 AIIcon(.arrowUpRight, size: iconSize).foregroundStyle(theme.muted).accessibilityHidden(true)

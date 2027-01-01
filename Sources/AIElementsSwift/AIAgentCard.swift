@@ -171,16 +171,15 @@ public struct AIAgentCard: View {
     }
 
     private var headerRow: some View {
-        HStack(alignment: .center, spacing: 10) {
+        AIWrappingRow(alignment: .center, spacing: 10) {
             AIIcon(.cpu, size: iconSize)
                 .foregroundStyle(status.isActive ? theme.accent : theme.muted)
                 .frame(width: 30, height: 30)
 
             VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
+                AIWrappingRow(spacing: 6) {
                     Text(name)
                         .font(.subheadline.weight(.semibold))
-                        .lineLimit(1)
                     if let role, !role.isEmpty {
                         Text(role)
                             .font(.caption2.weight(.medium))
@@ -191,7 +190,6 @@ public struct AIAgentCard: View {
                     Text(modelName)
                         .font(.caption2)
                         .foregroundStyle(theme.muted)
-                        .lineLimit(1)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -215,7 +213,7 @@ public struct AIAgentCard: View {
     }
 
     private var handoffStrip: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
+        AISidewaysScroll(showsIndicators: false) {
             HStack(spacing: 6) {
                 ForEach(handoffs) { handoff in
                     HStack(spacing: 4) {
@@ -235,7 +233,7 @@ public struct AIAgentCard: View {
     }
 
     private var footerRow: some View {
-        HStack(spacing: 8) {
+        AIWrappingRow(spacing: 8) {
             if let summary = metrics?.summaryText {
                 Text(summary)
                     .font(.caption2.monospacedDigit())

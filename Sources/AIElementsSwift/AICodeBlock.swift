@@ -61,7 +61,7 @@ public struct AICodeBlock: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 10) {
             header
             content
         }
@@ -71,40 +71,35 @@ public struct AICodeBlock: View {
     // MARK: - Header
 
     private var header: some View {
-        HStack(spacing: 8) {
-            Image(systemName: language.systemName)
-                .font(.system(size: iconSize, weight: .medium))
-                .foregroundStyle(theme.muted)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(title ?? language.displayName)
-                    .font(.footnote.weight(.semibold))
-                if title != nil {
-                    Text(language.displayName)
-                        .font(.caption2)
-                        .foregroundStyle(theme.muted)
+        AIAdaptiveRow {
+            HStack(spacing: 8) {
+                Image(systemName: language.systemName)
+                    .font(.system(size: iconSize, weight: .medium))
+                    .foregroundStyle(theme.muted)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(title ?? language.displayName)
+                        .font(.footnote.weight(.semibold))
+                    if title != nil {
+                        Text(language.displayName)
+                            .font(.caption2)
+                            .foregroundStyle(theme.muted)
+                    }
                 }
             }
-            Spacer(minLength: 8)
+        } details: {
             controls
         }
     }
 
     /// Copy stays in reach; the two display options live in a menu.
     private var controls: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: 24) {
             AICopyButton(label: "Copy Code") { code }
-            Menu {
+            AIMoreMenu(label: "Display Options") {
                 Toggle("Wrap Lines", systemImage: "text.justify.left", isOn: $isWrapped)
                 Toggle("Line Numbers", systemImage: "number", isOn: $showsLineNumbers)
-            } label: {
-                Label("Display Options", systemImage: "ellipsis")
-                    .labelStyle(.iconOnly)
-                    .frame(minWidth: theme.minimumInteractiveSize, minHeight: theme.minimumInteractiveSize)
-                    .contentShape(Rectangle())
             }
-            .aiBorderlessMenuStyle()
-            .fixedSize()
         }
     }
 
@@ -125,7 +120,7 @@ public struct AICodeBlock: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             } else {
-                ScrollView(.horizontal) {
+                AISidewaysScroll {
                     LazyVStack(alignment: .leading, spacing: 2) {
                         ForEach(Array(tokenizedLines.enumerated()), id: \.offset) { index, tokens in
                             lineRow(index: index, tokens: tokens)

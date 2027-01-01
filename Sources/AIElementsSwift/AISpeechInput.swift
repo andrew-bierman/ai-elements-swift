@@ -245,6 +245,7 @@ public struct AISpeechInput: View {
             HStack(spacing: 8) {
                 row
             }
+            .aiControlBarTextSize()
         }
         .padding(padding)
         .liquidGlassSurface(style: .interactive, cornerRadius: cornerRadius)
@@ -311,7 +312,6 @@ public struct AISpeechInput: View {
             Text(state.title)
                 .font(.callout)
                 .foregroundStyle(.primary)
-                .lineLimit(2)
             Spacer(minLength: 0)
             circleButton(systemName: "arrow.clockwise", label: "Try again",
                          hint: "Starts recording again", prominent: true, action: onStart)

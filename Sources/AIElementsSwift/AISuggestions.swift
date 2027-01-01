@@ -58,7 +58,7 @@ public struct AISuggestions: View {
     }
 
     private var horizontalScroll: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
+        AISidewaysScroll(showsIndicators: false) {
             HStack(spacing: chipSpacing) {
                 ForEach(suggestions) { suggestion in
                     chip(suggestion)

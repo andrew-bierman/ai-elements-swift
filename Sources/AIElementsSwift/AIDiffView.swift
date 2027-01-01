@@ -675,10 +675,7 @@ public struct AIDiffView: View {
     @State private var showsLineNumbers: Bool
     @State private var isWrapped: Bool
     @State private var collapsedFileIDs: Set<String>
-    @State private var isCopied = false
-    @State private var copyTrigger = 0
     @State private var toggleTrigger = 0
-    @State private var resetTask: Task<Void, Never>?
 
     @Environment(\.aiElementsTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -748,13 +745,12 @@ public struct AIDiffView: View {
                 }
             }
         }
+        .aiContentGroup()
         .animation(
             AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.2) : nil,
             value: collapsedFileIDs
         )
         .sensoryFeedback(.selection, trigger: toggleTrigger)
-        .sensoryFeedback(.success, trigger: copyTrigger)
-        .onDisappear { resetTask?.cancel() }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(files.isEmpty ? "Empty diff" : "Diff: \(summary.accessibilitySummary)")
     }
@@ -771,16 +767,12 @@ public struct AIDiffView: View {
 
     private func singleFileHeader(_ file: AIDiffFile) -> some View {
         let isCollapsed = collapsedFileIDs.contains(file.id)
-        return HStack(spacing: 8) {
+        return AIWrappingRow(spacing: 8) {
             Button {
                 toggleFile(file.id)
             } label: {
                 HStack(spacing: 8) {
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(theme.muted)
-                        .rotationEffect(.degrees(isCollapsed ? 0 : 90))
-                        .accessibilityHidden(true)
+                    AIChevron(isExpanded: !isCollapsed)
 
                     Image(systemName: file.status.systemName)
                         .font(.system(size: iconSize, weight: .medium))
@@ -805,11 +797,11 @@ public struct AIDiffView: View {
             deltaBadges(additions: file.additions, deletions: file.deletions)
             toolbarControls
         }
-        .aiContentGroup()
+        .padding(.bottom, 8)
     }
 
     private var multiFileHeader: some View {
-        HStack(spacing: 8) {
+        AIWrappingRow(spacing: 8) {
             Image(systemName: "doc.text.magnifyingglass")
                 .font(.system(size: iconSize, weight: .medium))
                 .foregroundStyle(theme.muted)
@@ -817,14 +809,13 @@ public struct AIDiffView: View {
 
             Text("\(summary.fileCount) files changed")
                 .font(.footnote.weight(.semibold))
-                .lineLimit(1)
 
             Spacer(minLength: 8)
 
             deltaBadges(additions: summary.additions, deletions: summary.deletions)
             toolbarControls
         }
-        .aiContentGroup()
+        .padding(.bottom, 8)
     }
 
     private func fileSectionSubheader(_ file: AIDiffFile) -> some View {
@@ -832,12 +823,8 @@ public struct AIDiffView: View {
         return Button {
             toggleFile(file.id)
         } label: {
-            HStack(spacing: 8) {
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(theme.muted)
-                    .rotationEffect(.degrees(isCollapsed ? 0 : 90))
-                    .accessibilityHidden(true)
+            AIWrappingRow(spacing: 8) {
+                AIChevron(isExpanded: !isCollapsed)
 
                 Image(systemName: file.status.systemName)
                     .font(.system(size: iconSize, weight: .medium))
@@ -887,58 +874,13 @@ public struct AIDiffView: View {
     }
 
     private var toolbarControls: some View {
-        HStack(spacing: 0) {
-            toolbarButton(
-                systemName: "text.justify.left",
-                label: isWrapped ? "Disable line wrap" : "Wrap lines",
-                value: isWrapped ? "On" : "Off",
-                isActive: isWrapped
-            ) {
-                toggleTrigger += 1
-                isWrapped.toggle()
-            }
-
-            toolbarButton(
-                systemName: "number",
-                label: showsLineNumbers ? "Hide line numbers" : "Show line numbers",
-                value: showsLineNumbers ? "On" : "Off",
-                isActive: showsLineNumbers
-            ) {
-                toggleTrigger += 1
-                showsLineNumbers.toggle()
-            }
-
-            toolbarButton(
-                systemName: isCopied ? "checkmark" : "doc.on.doc",
-                label: isCopied ? "Copied diff" : "Copy diff",
-                value: isCopied ? "Copied" : "Not copied",
-                isActive: isCopied
-            ) {
-                copyDiff()
+        HStack(spacing: 24) {
+            AICopyButton(label: "Copy Diff") { rawDiff }
+            AIMoreMenu(label: "Display Options") {
+                Toggle("Wrap Lines", systemImage: "text.justify.left", isOn: $isWrapped)
+                Toggle("Line Numbers", systemImage: "number", isOn: $showsLineNumbers)
             }
         }
-    }
-
-    private func toolbarButton(
-        systemName: String,
-        label: String,
-        value: String,
-        isActive: Bool,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            Image(systemName: systemName)
-                .font(.system(size: iconSize, weight: .medium))
-                .foregroundStyle(isActive ? theme.accent : theme.muted)
-                .frame(
-                    minWidth: AIHIG.hitTargetSize(for: 0, minimum: theme.minimumInteractiveSize),
-                    minHeight: AIHIG.hitTargetSize(for: 0, minimum: theme.minimumInteractiveSize)
-                )
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
-        .accessibilityValue(value)
     }
 
     // MARK: - Hunks and Lines
@@ -961,7 +903,7 @@ public struct AIDiffView: View {
             hunksStack(file.hunks)
                 .frame(maxWidth: .infinity, alignment: .leading)
         } else {
-            ScrollView(.horizontal, showsIndicators: false) {
+            AISidewaysScroll(showsIndicators: false) {
                 hunksStack(file.hunks)
             }
         }
@@ -1070,18 +1012,6 @@ public struct AIDiffView: View {
             collapsedFileIDs.remove(id)
         } else {
             collapsedFileIDs.insert(id)
-        }
-    }
-
-    private func copyDiff() {
-        AIPasteboard.copy(rawDiff)
-        copyTrigger += 1
-        isCopied = true
-        resetTask?.cancel()
-        resetTask = Task { @MainActor in
-            try? await Task.sleep(for: .seconds(1.5))
-            guard !Task.isCancelled else { return }
-            isCopied = false
         }
     }
 

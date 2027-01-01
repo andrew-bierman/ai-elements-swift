@@ -66,7 +66,6 @@ public struct AIToolCall: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 15
     @ScaledMetric(relativeTo: .caption) private var badgeIconSize: CGFloat = 11
-    @ScaledMetric(relativeTo: .caption) private var chevronSize: CGFloat = 13
 
     public init(
         name: String,
@@ -168,7 +167,7 @@ public struct AIToolCall: View {
     }
 
     private func headerRow(showsChevron: Bool) -> some View {
-        HStack(spacing: 10) {
+        AIWrappingRow(spacing: 10) {
             AIIcon(category.iconName, size: iconSize)
                 .foregroundStyle(status == .running ? theme.accent : theme.muted)
                 .frame(width: 28, height: 28)
@@ -176,12 +175,10 @@ public struct AIToolCall: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(name)
                     .font(.footnote.weight(.semibold))
-                    .lineLimit(1)
                 if let summary, !summary.isEmpty {
                     Text(summary)
                         .font(.caption)
                         .foregroundStyle(theme.muted)
-                        .lineLimit(1)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -195,9 +192,7 @@ public struct AIToolCall: View {
             statusPill
 
             if showsChevron {
-                AIIcon(.chevronDown, size: chevronSize)
-                    .foregroundStyle(theme.muted)
-                    .rotationEffect(.degrees(isExpanded ? 180 : 0))
+                AIChevron(isExpanded: isExpanded)
             }
         }
         .frame(minHeight: theme.minimumInteractiveSize)
@@ -226,10 +221,10 @@ public struct AIToolCall: View {
                 argumentsSection
             }
             if let rawInput, hasNonEmpty(rawInput) {
-                payloadSection(id: "input", title: "Input", raw: rawInput, truncatable: false)
+                inputSection(rawInput)
             }
             if let output, hasNonEmpty(output) {
-                payloadSection(id: "output", title: "Output", raw: output, truncatable: true)
+                payloadSection(id: "output", title: "Output", raw: output)
             }
             if let error, hasNonEmpty(error) {
                 errorSection(error)
@@ -248,27 +243,42 @@ public struct AIToolCall: View {
                 .foregroundStyle(theme.muted)
             VStack(alignment: .leading, spacing: 4) {
                 ForEach(arguments) { argument in
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    let value = AIToolInput.revealingHiddenCharacters(in: argument.displayValue)
+                    AIWrappingRow(alignment: .firstTextBaseline, spacing: 8) {
                         Text(argument.name)
                             .font(.caption.weight(.medium))
                             .foregroundStyle(theme.muted)
-                        Text(verbatim: argument.displayValue)
+                        Text(verbatim: value)
                             .font(.footnote.monospaced())
                             .aiTextSelectionEnabled()
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 0)
                     }
                     .accessibilityElement(children: .combine)
-                    .accessibilityLabel("\(argument.name): \(argument.displayValue)")
+                    .accessibilityLabel("\(argument.name): \(value)")
                 }
             }
         }
     }
 
-    private func payloadSection(id: String, title: String, raw: String, truncatable: Bool) -> some View {
+    /// Shows and copies the input exactly as it was sent: reformatted JSON can lose repeated names.
+    private func inputSection(_ rawInput: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text("Input")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(theme.muted)
+                Spacer()
+                AICopyButton(label: "Copy Input") { rawInput }
+            }
+            AIToolInput(rawInput)
+        }
+    }
+
+    private func payloadSection(id: String, title: String, raw: String) -> some View {
         let formatted = AIToolCallFormatter.prettyPrintedJSON(raw) ?? raw
         let isJSON = AIToolCallFormatter.detectLanguage(for: raw) == .json
-        let preview = truncatable && !showFullOutput
+        let preview = !showFullOutput
             ? AIToolCallFormatter.truncatedPreview(formatted, maxLines: maxPreviewLines)
             : AIToolCallPreview(text: formatted, isTruncated: false, hiddenLineCount: 0, totalLineCount: 0)
 
@@ -298,7 +308,7 @@ public struct AIToolCall: View {
             if isJSON && !preview.isTruncated {
                 AICodeBlock(preview.text, language: .json, title: title, showsLineNumbers: false)
             } else {
-                ScrollView(.horizontal, showsIndicators: false) {
+                AISidewaysScroll(showsIndicators: false) {
                     Text(verbatim: preview.text)
                         .font(.footnote.monospaced())
                         .aiTextSelectionEnabled()
@@ -308,7 +318,7 @@ public struct AIToolCall: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
 
-            if truncatable && (preview.isTruncated || showFullOutput) {
+            if preview.isTruncated || showFullOutput {
                 let totalPreview = AIToolCallFormatter.truncatedPreview(formatted, maxLines: maxPreviewLines)
                 if totalPreview.isTruncated {
                     Button {
@@ -350,7 +360,7 @@ public struct AIToolCall: View {
     }
 
     private var actionRow: some View {
-        HStack(spacing: 8) {
+        AIWrappingRow(spacing: 8) {
             if canRetry, let onRetry {
                 Button {
                     actionTrigger += 1
@@ -424,7 +434,6 @@ public struct AIToolCallGroup: View {
     @State private var isExpanded: Bool
     @Environment(\.aiElementsTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @ScaledMetric(relativeTo: .caption) private var chevronSize: CGFloat = 13
 
     public init(
         title: String? = nil,
@@ -449,7 +458,7 @@ public struct AIToolCallGroup: View {
             Button {
                 isExpanded.toggle()
             } label: {
-                HStack(spacing: 8) {
+                AIWrappingRow(spacing: 8) {
                     AIIcon(.wrench, size: 14)
                         .foregroundStyle(groupSummary.runningCount > 0 ? theme.accent : theme.muted)
                     VStack(alignment: .leading, spacing: 1) {
@@ -465,10 +474,10 @@ public struct AIToolCallGroup: View {
                             .font(.caption2.monospacedDigit())
                             .foregroundStyle(theme.muted)
                     }
-                    AIIcon(.chevronDown, size: chevronSize)
-                        .foregroundStyle(theme.muted)
-                        .rotationEffect(.degrees(isExpanded ? 180 : 0))
+                    AIChevron(isExpanded: isExpanded)
                 }
+                .frame(minHeight: theme.minimumInteractiveSize)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .sensoryFeedback(.selection, trigger: isExpanded)

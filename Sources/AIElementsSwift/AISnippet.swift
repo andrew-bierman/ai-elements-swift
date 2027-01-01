@@ -19,14 +19,6 @@ public enum AISnippetTruncationStyle: String, Equatable, Hashable, Sendable, Cas
     }
 }
 
-/// Container silhouette for `AISnippet`.
-public enum AISnippetStyle: String, Equatable, Hashable, Sendable, CaseIterable {
-    /// Compact capsule pill suited to inline commands, flags, and short tokens.
-    case pill
-    /// Rounded-rectangle card suited to longer commands or wider rows.
-    case card
-}
-
 /// Pure, unit-testable formatting, truncation, redaction, and copy-payload
 /// helpers for `AISnippet`.
 public enum AISnippetFormatting {
@@ -166,7 +158,6 @@ public struct AISnippet: View {
     private let text: String
     private let prefix: String?
     private let label: String?
-    private let style: AISnippetStyle
     private let maxDisplayLength: Int?
     private let truncation: AISnippetTruncationStyle
     private let isRedacted: Bool
@@ -185,7 +176,6 @@ public struct AISnippet: View {
         _ text: String,
         prefix: String? = AISnippetFormatting.defaultPrefix,
         label: String? = nil,
-        style: AISnippetStyle = .pill,
         maxDisplayLength: Int? = nil,
         truncation: AISnippetTruncationStyle = .middle,
         isRedacted: Bool = false,
@@ -195,7 +185,6 @@ public struct AISnippet: View {
         self.text = text
         self.prefix = prefix
         self.label = label
-        self.style = style
         self.maxDisplayLength = maxDisplayLength
         self.truncation = truncation
         self.isRedacted = isRedacted
@@ -216,7 +205,7 @@ public struct AISnippet: View {
             copyButton
         }
         .frame(minHeight: theme.minimumInteractiveSize)
-        .aiContentGroup()
+        .aiContentGroup(fillsWidth: false)
         .animation(
             AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.2) : nil,
             value: isCopied
@@ -265,9 +254,11 @@ public struct AISnippet: View {
     @ViewBuilder
     private var snippetContent: some View {
         if truncation == .none && maxDisplayLength == nil && !isRedacted {
-            ScrollView(.horizontal, showsIndicators: false) {
+            ViewThatFits(in: .horizontal) {
                 inlineRow
-                    .fixedSize(horizontal: true, vertical: false)
+                AISidewaysScroll(showsIndicators: false) {
+                    inlineRow.fixedSize(horizontal: true, vertical: false)
+                }
             }
         } else {
             inlineRow
@@ -291,7 +282,6 @@ public struct AISnippet: View {
                     isRedacted ? "Redacted value" : (cleanedText.isEmpty ? "Empty" : cleanedText)
                 )
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     // MARK: - Copy Control
@@ -332,7 +322,7 @@ public struct AISnippet: View {
 #Preview("Snippets") {
     VStack(alignment: .leading, spacing: 14) {
         AISnippet("swift package resolve")
-        AISnippet("npm install @ai-sdk/openai", prefix: "$ ", style: .card)
+        AISnippet("npm install @ai-sdk/openai", prefix: "$ ")
         AISnippet(
             "sk-live-9876543210abcdef9876",
             prefix: nil,

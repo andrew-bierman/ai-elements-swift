@@ -78,7 +78,7 @@ struct ToolCallTimelineSample: View {
                 .init(id: "4", title: "Draft answer", state: .pending)
             ],
             initiallyExpanded: ["1"]
-        ).padding(24).frame(width: 460)
+        )
     }
 }
 

@@ -16,21 +16,21 @@ public struct AIAttachment: View {
     public var body: some View {
         HStack(spacing: 6) {
             AIIcon(.fileText, size: iconSize).foregroundStyle(theme.muted).accessibilityHidden(true)
-            Text(title).font(.footnote).lineLimit(1)
+            Text(title).font(.footnote).lineLimit(1).truncationMode(.middle)
             Button {
                 removalCount += 1
                 onRemove()
             } label: {
                 AIIcon(.x, size: iconSize).foregroundStyle(theme.muted)
+                    .contentShape(AIHitTarget(minimum: theme.minimumInteractiveSize))
             }
             .buttonStyle(.plain)
             .sensoryFeedback(.selection, trigger: removalCount)
-            .frame(minWidth: theme.minimumInteractiveSize, minHeight: theme.minimumInteractiveSize)
             .accessibilityLabel("Remove \(title)")
             .accessibilityHint("Removes this attachment")
             .accessibilityAddTraits(.isButton)
         }
-        .aiContentGroup()
+        .aiContentGroup(fillsWidth: false)
         .fixedSize(horizontal: false, vertical: true)
     }
 }

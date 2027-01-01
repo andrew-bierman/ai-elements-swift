@@ -137,7 +137,7 @@ public struct AIToolCallTimeline: View {
     }
 
     private func header(now: Date) -> some View {
-        HStack(spacing: 6) {
+        AIWrappingRow(spacing: 6) {
             Text(summaryText).font(.footnote.weight(.semibold))
             Spacer(minLength: 8)
             if let total = AIToolCallTimelineFormat.totalDuration(steps, at: now),
@@ -166,15 +166,14 @@ public struct AIToolCallTimeline: View {
                         if isOpen { expanded.remove(step.id) } else { expanded.insert(step.id) }
                     }
                 } label: {
-                    HStack(spacing: 6) {
+                    AIWrappingRow(spacing: 6) {
                         Text(step.title).font(.footnote.weight(.medium))
                         Spacer(minLength: 8)
                         if let label = AIToolCallTimelineFormat.duration(step.duration(at: now)) {
                             Text(label).font(.caption.monospacedDigit()).foregroundStyle(theme.muted)
                         }
                         if step.hasDetails {
-                            AIIcon(isOpen ? .chevronDown : .chevronRight, size: iconSize * 0.8)
-                                .foregroundStyle(theme.muted).accessibilityHidden(true)
+                            AIChevron(isExpanded: isOpen)
                         }
                     }
                     .frame(minHeight: step.hasDetails ? theme.minimumInteractiveSize : nil)
@@ -205,7 +204,7 @@ public struct AIToolCallTimeline: View {
         if let text, !text.isEmpty {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.caption.weight(.semibold)).foregroundStyle(theme.muted)
-                Text(verbatim: text).font(.footnote.monospaced())
+                Text(verbatim: AIToolInput.revealingHiddenCharacters(in: text)).font(.footnote.monospaced())
                     .aiTextSelectionEnabled()
                     .fixedSize(horizontal: false, vertical: true)
             }

@@ -94,7 +94,7 @@ public struct AICommandPalette: View {
     // MARK: - Subviews
 
     private var header: some View {
-        HStack(spacing: 8) {
+        AIWrappingRow(spacing: 8) {
             AIIcon(match.kind.iconName, size: headerIconSize)
                 .foregroundStyle(theme.accent)
             Text(match.kind.label)
@@ -157,26 +157,23 @@ public struct AICommandPalette: View {
             selectTrigger += 1
             onSelect(item)
         } label: {
-            HStack(spacing: 10) {
+            AIWrappingRow(spacing: 10) {
                 AIIcon(item.icon, size: rowIconSize)
                     .foregroundStyle(isHighlighted ? theme.accent : theme.muted)
                     .frame(width: 26, height: 26)
 
                 VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 6) {
+                    AIWrappingRow(spacing: 6) {
                         Text(item.title)
                             .font(.callout.weight(isHighlighted ? .semibold : .medium))
-                            .lineLimit(1)
                         Text(verbatim: item.displayTrigger)
                             .font(.caption.monospaced())
                             .foregroundStyle(theme.muted)
-                            .lineLimit(1)
                     }
                     if let subtitle = item.subtitle, !subtitle.isEmpty {
                         Text(subtitle)
                             .font(.caption)
                             .foregroundStyle(theme.muted)
-                            .lineLimit(1)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

@@ -206,7 +206,6 @@ public struct AISchemaDisplay: View {
     private let allRows: [AISchemaFlatField]
     private let requiredRows: [AISchemaFlatField]
 
-    @ScaledMetric(relativeTo: .caption) private var chevronSize: CGFloat = 12
 
     public init(
         title: String = "Parameters",
@@ -260,19 +259,16 @@ public struct AISchemaDisplay: View {
         Button {
             isExpanded.toggle()
         } label: {
-            HStack(spacing: 8) {
+            AIWrappingRow(spacing: 8) {
                 AIIcon(.slidersHorizontal, size: 13)
                     .foregroundStyle(theme.accent)
                 Text(title)
                     .font(.footnote.weight(.semibold))
-                    .lineLimit(1)
                 Text(summary.headline)
                     .font(.caption2)
                     .foregroundStyle(theme.muted)
                 Spacer(minLength: 8)
-                AIIcon(.chevronDown, size: chevronSize)
-                    .foregroundStyle(theme.muted)
-                    .rotationEffect(.degrees(isExpanded ? 180 : 0))
+                AIChevron(isExpanded: isExpanded)
             }
             .padding(.horizontal, 12)
             .frame(minHeight: theme.minimumInteractiveSize)
@@ -317,7 +313,7 @@ public struct AISchemaDisplay: View {
     private func fieldRow(_ field: AISchemaProperty, depth: Int) -> some View {
         let clampedDepth = min(depth, 4)
         return VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 6) {
+            AIWrappingRow(spacing: 6) {
                 Text(field.name)
                     .font(.footnote.weight(.semibold).monospaced())
                 Text(field.type.label)
@@ -342,7 +338,7 @@ public struct AISchemaDisplay: View {
             }
 
             if !field.enumValues.isEmpty {
-                ScrollView(.horizontal, showsIndicators: false) {
+                AISidewaysScroll(showsIndicators: false) {
                     HStack(spacing: 4) {
                         ForEach(Array(field.enumValues.enumerated()), id: \.offset) { _, value in
                             Text(verbatim: value)

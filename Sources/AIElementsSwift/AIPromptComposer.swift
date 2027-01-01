@@ -265,7 +265,7 @@ public struct AIPromptComposer<LeadingTools: View, TrailingTools: View>: View {
                     }
                     .accessibilityLabel(placeholder)
             } footer: {
-                footerBar
+                footerBar.aiControlBarTextSize()
             }
         }
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.18) : nil, value: attachments.count)
@@ -276,7 +276,7 @@ public struct AIPromptComposer<LeadingTools: View, TrailingTools: View>: View {
 
     @ViewBuilder private var attachmentTray: some View {
         if !attachments.isEmpty {
-            ScrollView(.horizontal, showsIndicators: false) {
+            AISidewaysScroll(showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(attachments) { item in
                         AIAttachment(title: item.title) {
@@ -342,8 +342,7 @@ public struct AIPromptComposer<LeadingTools: View, TrailingTools: View>: View {
             } label: {
                 AIIcon(.square, size: 12)
             }
-            .aiCircleButtonStyle(isProminent: true)
-            .tint(.red)
+            .aiCircleButtonStyle(isProminent: true, tint: .red)
             .accessibilityLabel(AIPromptSubmissionPolicy.primaryActionAccessibilityLabel(for: primaryAction))
             .accessibilityHint("Stops the active response")
 

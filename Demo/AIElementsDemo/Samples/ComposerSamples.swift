@@ -157,9 +157,12 @@ struct CommandMenuSample: View {
 
 struct AttachmentSample: View {
     var body: some View {
-        HStack(spacing: 8) {
-            AIAttachment(title: "DesignSystem.swift") {}
-            AIAttachment(title: "architecture-notes.md") {}
+        ScrollView(.horizontal) {
+            HStack(spacing: 8) {
+                AIAttachment(title: "DesignSystem.swift") {}
+                AIAttachment(title: "architecture-notes.md") {}
+            }
+            .fixedSize()
         }
     }
 }

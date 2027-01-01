@@ -113,7 +113,7 @@ public struct AIBranch: View {
     }
 
     public var body: some View {
-        HStack(spacing: pillSpacing) {
+        AIWrappingRow(spacing: pillSpacing) {
             navigatorPill
             if !summaries.isEmpty && safeCount > 0 {
                 branchPicker

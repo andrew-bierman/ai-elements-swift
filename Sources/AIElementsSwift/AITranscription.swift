@@ -247,7 +247,7 @@ public struct AITranscription: View {
     }
 
     private var header: some View {
-        HStack(spacing: 8) {
+        AIWrappingRow(spacing: 8) {
             AIIcon(.fileText, size: 13)
                 .foregroundStyle(theme.accent)
             Text(title)
@@ -303,7 +303,7 @@ public struct AITranscription: View {
             }
 
             if speakers.count > 1 {
-                ScrollView(.horizontal, showsIndicators: false) {
+                AISidewaysScroll(showsIndicators: false) {
                     HStack(spacing: 6) {
                         speakerChip(title: "All speakers", isSelected: selectedSpeaker == nil) {
                             selectTrigger += 1
@@ -353,7 +353,7 @@ public struct AITranscription: View {
 
     private func segmentRow(_ segment: AITranscriptSegment, isActive: Bool) -> some View {
         let timestamp = AITranscriptionFormatter.displayTimestamp(segment.startTime)
-        let rowContent = HStack(alignment: .top, spacing: 10) {
+        let rowContent = AIWrappingRow(alignment: .top, spacing: 10) {
             Text(timestamp)
                 .font(.caption2.monospacedDigit())
                 .foregroundStyle(isActive ? theme.accent : theme.muted)

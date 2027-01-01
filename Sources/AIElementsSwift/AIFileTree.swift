@@ -363,7 +363,7 @@ public struct AIFileTree: View {
 
     private var header: some View {
         let counts = nodeCounts
-        return HStack(spacing: 8) {
+        return AIWrappingRow(spacing: 8) {
             Image(systemName: "folder")
                 .font(.system(size: iconSize, weight: .medium))
                 .foregroundStyle(theme.muted)
@@ -371,7 +371,6 @@ public struct AIFileTree: View {
 
             Text(title)
                 .font(.footnote.weight(.semibold))
-                .lineLimit(1)
 
             Text("\(counts.files) \(counts.files == 1 ? "file" : "files")")
                 .font(.caption2.monospacedDigit())
@@ -470,11 +469,7 @@ public struct AIFileTree: View {
                 }
 
                 if row.node.isDirectory {
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: max(10, iconSize - 3), weight: .semibold))
-                        .foregroundStyle(theme.muted)
-                        .rotationEffect(.degrees(row.isExpanded ? 90 : 0))
-                        .frame(width: 12)
+                    AIChevron(isExpanded: row.isExpanded)
                 } else {
                     Color.clear.frame(width: 12, height: 1)
                 }

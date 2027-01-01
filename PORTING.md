@@ -2,11 +2,11 @@
 
 Tracks SwiftUI adaptation coverage against [Vercel AI Elements](https://github.com/vercel/ai-elements) (pinned audit revision `6a9d5b1822ffb10bba4bd97175f01edd7d8651cd`) across the foundation work, 5-lane expansion, flagship upgrades, multi-platform Apple portability, and Swift 6 strict concurrency hardening tracked in [Issue #1](https://github.com/andrew-bierman/ai-elements-swift/issues/1).
 
-This package is a native SwiftUI adaptation for macOS 14.2+, iOS 17+, iPadOS 17+, visionOS 1+, tvOS 17+, and watchOS 10+ (with Liquid Glass on OS 26+), not a 1:1 API port of the React/TypeScript library.
+This package is a native SwiftUI adaptation for macOS 14.2+, iOS 17+, iPadOS 17+, and visionOS 26+ (with Liquid Glass on OS 26+), not a 1:1 API port of the React/TypeScript library.
 
 ## Expansion milestones landed on `main`
 
-All planned PRs and follow-up component issues (`#23`–`#30`, `#35`–`#38`) have landed on `main` (**79 curated components across 89 source files, verified by 44 Swift Testing suites and DocC documentation**):
+All planned PRs and follow-up component issues (`#23`–`#30`, `#35`–`#38`) have landed on `main`:
 
 | Milestone | PRs | Landed components & infrastructure |
 | --- | --- | --- |
@@ -106,7 +106,7 @@ All planned PRs and follow-up component issues (`#23`–`#30`, `#35`–`#38`) ha
 | `plan` | `AIPlan`, `AIPlanStep` | Ported | Multi-step execution plan card with progress summary |
 | `task` | `AITaskList`, `AIWorkflowStep` | Ported | Nested hierarchical task checklist and stackable workflow step cards |
 | `agent` | `AIAgentCard` | Ported | Sub-agent status card with role badge, active tool, progress, and control hooks |
-| `canvas` / `node` / `edge` / `controls` | `AIWorkflowCanvas`, `AIWorkflowLayoutEngine`, `AIWorkflowViewport` | Ported | Interactive pan/zoom topological DAG canvas with precomputed layout, cycle detection, and floating zoom/reset controls |
+| `canvas` / `node` / `edge` / `controls` | `AIWorkflowCanvas`, `AIWorkflowLayoutEngine`, `AIWorkflowViewport` | Ported | Workflow graph that scrolls and zooms, with precomputed layout and cycle detection |
 
 ### Audio & voice
 
@@ -125,7 +125,7 @@ All planned PRs and follow-up component issues (`#23`–`#30`, `#35`–`#38`) ha
 | Gallery & DocC | `Demo/`, `AIElementsSwift.docc` | Native | The demo app shows every component with sample content, plus an Apple DocC catalog |
 | Theme & HIG | `AIElementsTheme`, `AIHIG` | Ported | A few shared colours and sizes, 44 pt interactive targets |
 | Icons | `AIIcon` (`Equatable`), `AIIconName` (47 cases) | Ported | Semantic SF Symbols covering all 33 audited Chatbot/dependency Lucide imports plus 14 supporting icons |
-| Liquid Glass & multi-platform | `.liquidGlassSurface(...)`, `AIPlatformModifiers`, `AIPlatformCapabilities`, `AIPasteboard` | Ported | Native iOS/macOS/tvOS/watchOS 26 `.glassEffect`, visionOS & older-OS material fallbacks, Reduce Transparency `.regularMaterial`, and compile-time platform guards across macOS/iOS/iPadOS/visionOS/tvOS/watchOS |
+| Liquid Glass & multi-platform | `.liquidGlassSurface(...)`, `AIPlatformModifiers`, `AIPlatformCapabilities`, `AIPasteboard` | Ported | Native iOS and macOS 26 `.glassEffect`, visionOS & older-OS material fallbacks, Reduce Transparency `.regularMaterial`, and compile-time platform guards across macOS, iOS, iPadOS and visionOS |
 
 ## Intentionally out of scope
 

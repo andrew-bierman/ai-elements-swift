@@ -308,12 +308,12 @@ public struct AICheckpoint: View {
     // MARK: - Sections
 
     private var header: some View {
-        HStack(alignment: .top, spacing: 8) {
+        AIWrappingRow(alignment: .top, spacing: 8) {
             AIIcon(status.iconName, size: iconSize)
                 .foregroundStyle(statusTint)
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
+                AIWrappingRow(spacing: 6) {
                     Text(checkpoint.label)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.primary)
@@ -333,7 +333,7 @@ public struct AICheckpoint: View {
     }
 
     private var metadataRow: some View {
-        HStack(spacing: 6) {
+        AIWrappingRow(spacing: 6) {
             AIIcon(.clock, size: 11)
                 .foregroundStyle(theme.muted)
             Text(timestampLabel)
@@ -363,7 +363,7 @@ public struct AICheckpoint: View {
     }
 
     private var actionRow: some View {
-        HStack(spacing: 8) {
+        AIFlowLayout(spacing: 8) {
             ForEach(actions, id: \.self) { action in
                 actionButton(for: action)
             }
@@ -380,8 +380,6 @@ public struct AICheckpoint: View {
                 Text(action.label)
                     .font(.footnote.weight(.medium))
             }
-            .padding(.horizontal, 10)
-            .frame(minHeight: AIHIG.hitTargetSize(for: 0))
         }
         .accessibilityLabel(action.label)
         .accessibilityHint(action.accessibilityHint)
@@ -390,6 +388,7 @@ public struct AICheckpoint: View {
         case .restore:
             button
                 .buttonStyle(.borderedProminent)
+                .tint(theme.accent)
                 .sensoryFeedback(.success, trigger: restoreCount)
         case .branch:
             button
@@ -397,8 +396,7 @@ public struct AICheckpoint: View {
                 .sensoryFeedback(.selection, trigger: branchCount)
         case .inspect:
             button
-                .buttonStyle(.plain)
-                .foregroundStyle(theme.muted)
+                .buttonStyle(.bordered)
                 .sensoryFeedback(.selection, trigger: inspectCount)
         }
     }

@@ -836,6 +836,7 @@ public struct AIStackTrace: View {
             Divider()
             frameList
         }
+        .aiContentGroup()
         .animation(
             AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.2) : nil,
             value: showAllFrames
@@ -854,7 +855,7 @@ public struct AIStackTrace: View {
     // MARK: - Header
 
     private var header: some View {
-        HStack(alignment: .top, spacing: 10) {
+        AIWrappingRow(alignment: .top, spacing: 10) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.system(size: iconSize, weight: .semibold))
                 .foregroundStyle(.red)
@@ -866,7 +867,6 @@ public struct AIStackTrace: View {
                     Text(errorType)
                         .font(.system(.footnote, design: .monospaced).weight(.semibold))
                         .foregroundStyle(.red)
-                        .lineLimit(2)
                 }
                 if let message = parsed.message, !message.isEmpty {
                     Text(message)
@@ -885,11 +885,11 @@ public struct AIStackTrace: View {
 
             headerControls
         }
-        .aiContentGroup()
+        .padding(.bottom, 8)
     }
 
     private var frameCountSummary: some View {
-        HStack(spacing: 6) {
+        AIWrappingRow(spacing: 6) {
             Text("\(parsed.frames.count) \(parsed.frames.count == 1 ? "frame" : "frames")")
                 .font(.caption2.monospacedDigit())
                 .foregroundStyle(theme.muted)
@@ -990,10 +990,7 @@ public struct AIStackTrace: View {
                 }
             } label: {
                 HStack(spacing: 6) {
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 10, weight: .semibold))
-                        .rotationEffect(.degrees(isExpanded ? 90 : 0))
-                        .foregroundStyle(theme.muted)
+                    AIChevron(isExpanded: isExpanded)
                     Text(isExpanded ? "Hide \(summary)" : "Show \(summary)")
                         .font(.caption.weight(.medium))
                         .foregroundStyle(theme.muted)
@@ -1027,11 +1024,10 @@ public struct AIStackTrace: View {
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 3) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                AIWrappingRow(alignment: .firstTextBaseline, spacing: 6) {
                     Text(frame.displaySymbol)
                         .font(.system(.footnote, design: .monospaced).weight(frame.origin.isDimmed ? .regular : .semibold))
                         .foregroundStyle(frame.origin.isDimmed ? theme.muted : Color.primary)
-                        .lineLimit(2)
                         .aiTextSelectionEnabled()
 
                     if let module = frame.module, !module.isEmpty {

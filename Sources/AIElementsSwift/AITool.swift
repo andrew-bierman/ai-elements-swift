@@ -47,7 +47,13 @@ public struct AITool: View {
     public var body: some View {
         DisclosureGroup(isExpanded: $isExpanded) {
             VStack(alignment: .leading, spacing: 12) {
-                section("Input", text: input)
+                if let input, !input.isEmpty {
+                    VStack(alignment: .leading, spacing: 6) {
+                        // Labelled rows say what they are.
+                        if AIToolInput.fields(in: input) == nil { heading("Input") }
+                        AIToolInput(input)
+                    }
+                }
                 section("Output", text: output)
                 section("Error", text: error)
             }
@@ -65,16 +71,20 @@ public struct AITool: View {
                     Text(state.label).font(.caption).foregroundStyle(theme.muted)
                 }
             }
-            .foregroundStyle(.primary)
             .accessibilityElement(children: .combine)
         }
+        .aiDisclosureStyle()
         .aiContentGroup()
+    }
+
+    private func heading(_ title: String) -> some View {
+        Text(title).font(.caption.weight(.semibold)).foregroundStyle(theme.muted)
     }
 
     @ViewBuilder private func section(_ title: String, text: String?) -> some View {
         if let text, !text.isEmpty {
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.caption.weight(.semibold)).foregroundStyle(theme.muted)
+                heading(title)
                 Text(verbatim: text).font(.footnote.monospaced())
                     .aiTextSelectionEnabled()
                     .fixedSize(horizontal: false, vertical: true)
@@ -87,17 +97,18 @@ public struct AITool: View {
 struct AIExecutionIndicator: View {
     let state: AIToolState
     @Environment(\.aiElementsTheme) private var theme
+    @ScaledMetric(relativeTo: .caption) private var size: CGFloat = 14
 
     var body: some View {
         Group {
             switch state {
-            case .pending: AIIcon(.circle, size: 14).foregroundStyle(theme.muted)
-            case .running: AIIcon(.clock, size: 14).foregroundStyle(theme.accent)
-            case .completed: AIIcon(.circleCheckBig, size: 14).foregroundStyle(theme.muted)
-            case .failed: AIIcon(.circleX, size: 14).foregroundStyle(.red)
-            case .cancelled: AIIcon(.circleX, size: 14).foregroundStyle(theme.muted)
+            case .pending: AIIcon(.circle, size: size).foregroundStyle(theme.muted)
+            case .running: AIIcon(.clock, size: size).foregroundStyle(theme.accent)
+            case .completed: AIIcon(.circleCheckBig, size: size).foregroundStyle(theme.muted)
+            case .failed: AIIcon(.circleX, size: size).foregroundStyle(.red)
+            case .cancelled: AIIcon(.circleX, size: size).foregroundStyle(theme.muted)
             }
-        }.frame(width: 16, height: 16)
+        }.frame(width: size + 2, height: size + 2)
     }
 }
 

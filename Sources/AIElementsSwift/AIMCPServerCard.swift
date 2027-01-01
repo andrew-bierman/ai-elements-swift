@@ -301,18 +301,17 @@ public struct AIMCPServerCard: View {
                 interactionTrigger += 1
                 isExpanded.toggle()
             } label: {
-                HStack(spacing: 10) {
+                AIWrappingRow(spacing: 10) {
                     Image(systemName: server.state.systemImage)
                         .font(.system(size: iconSize + 1, weight: .semibold))
                         .foregroundStyle(stateColor)
                         .accessibilityHidden(true)
 
                     VStack(alignment: .leading, spacing: 2) {
-                        HStack(spacing: 6) {
+                        AIWrappingRow(spacing: 6) {
                             Text(server.name)
                                 .font(.footnote.weight(.semibold))
                                 .foregroundStyle(.primary)
-                                .lineLimit(1)
                             Text(server.transport.label)
                                 .font(.caption2.weight(.medium))
                                 .foregroundStyle(theme.muted)
@@ -338,9 +337,7 @@ public struct AIMCPServerCard: View {
                     }
 
                     if !server.tools.isEmpty {
-                        AIIcon(isExpanded ? .chevronUp : .chevronDown, size: 12)
-                            .foregroundStyle(theme.muted)
-                            .accessibilityHidden(true)
+                        AIChevron(isExpanded: isExpanded)
                     }
                 }
                 .frame(minHeight: theme.minimumInteractiveSize)
@@ -393,13 +390,12 @@ public struct AIMCPServerCard: View {
     }
 
     private func toolRow(_ tool: AIMCPToolDescriptor) -> some View {
-        HStack(spacing: 8) {
+        AIWrappingRow(spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
+                AIWrappingRow(spacing: 6) {
                     Text(tool.name)
                         .font(.caption.monospaced().weight(.medium))
                         .foregroundStyle(tool.isEnabled ? .primary : theme.muted)
-                        .lineLimit(1)
                     Text(tool.risk.label)
                         .font(.caption2.weight(.medium))
                         .foregroundStyle(riskColor(tool.risk))
@@ -408,7 +404,6 @@ public struct AIMCPServerCard: View {
                     Text(summary)
                         .font(.caption2)
                         .foregroundStyle(theme.muted)
-                        .lineLimit(2)
                 }
             }
 
@@ -483,7 +478,7 @@ public struct AIMCPServerList: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack {
+            AIWrappingRow {
                 Text(title)
                     .font(.headline)
                 Spacer()
@@ -492,7 +487,7 @@ public struct AIMCPServerList: View {
                     .foregroundStyle(theme.muted)
             }
 
-            HStack(spacing: 6) {
+            AIWrappingRow(spacing: 6) {
                 ForEach(AIMCPServerFilterMode.allCases, id: \.self) { option in
                     let isSelected = mode == option
                     Button {
@@ -501,8 +496,6 @@ public struct AIMCPServerList: View {
                     } label: {
                         Text(label(for: option))
                             .font(.caption.weight(.medium))
-                            .padding(.horizontal, 10)
-                            .frame(minHeight: theme.minimumInteractiveSize)
                             .foregroundStyle(isSelected ? theme.accent : theme.muted)
                     }
                     .aiChoiceButtonStyle(isSelected: isSelected)

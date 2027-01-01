@@ -65,7 +65,7 @@ public enum AIIconName: String, CaseIterable, Sendable {
         case .arrowUpRight: "arrow.up.right"
         case .arrowUp: "arrow.up"
         case .atSign: "at"
-        case .bookOpen: "book.open"
+        case .bookOpen: "book.pages"
         case .book: "book"
         case .bookmark: "bookmark"
         case .brain: "brain"

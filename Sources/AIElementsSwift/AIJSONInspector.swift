@@ -463,7 +463,7 @@ public struct AIJSONInspector: View {
     }
 
     private var header: some View {
-        HStack(spacing: 8) {
+        AIWrappingRow(spacing: 8) {
             Image(systemName: "curlybraces")
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(theme.accent)
@@ -472,7 +472,6 @@ public struct AIJSONInspector: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(title)
                     .font(.footnote.weight(.semibold))
-                    .lineLimit(1)
                 if let stats {
                     Text("\(stats.totalNodes) nodes · depth \(stats.maxDepth)")
                         .font(.caption2.monospacedDigit())
@@ -586,7 +585,7 @@ public struct AIJSONInspector: View {
     }
 
     private func jsonRow(_ row: AIJSONTreeRow) -> some View {
-        HStack(spacing: 6) {
+        AIWrappingRow(spacing: 6) {
             if row.isExpandable {
                 Button {
                     interactionTrigger += 1
@@ -596,8 +595,7 @@ public struct AIJSONInspector: View {
                         expandedPaths.insert(row.path)
                     }
                 } label: {
-                    AIIcon(row.isExpanded ? .chevronDown : .chevronRight, size: 11)
-                        .foregroundStyle(theme.muted)
+                    AIChevron(isExpanded: row.isExpanded)
                         .frame(minWidth: 24, minHeight: theme.minimumInteractiveSize)
                         .contentShape(Rectangle())
                 }
@@ -608,12 +606,13 @@ public struct AIJSONInspector: View {
             }
 
             if let keyLabel = row.keyLabel {
-                Text(keyLabel)
-                    .font(.caption.monospaced().weight(.semibold))
-                    .foregroundStyle(.primary)
-                Text(":")
-                    .font(.caption.monospaced())
-                    .foregroundStyle(theme.muted)
+                HStack(spacing: 6) {
+                    Text(keyLabel)
+                        .fontWeight(.semibold)
+                    Text(":")
+                        .foregroundStyle(theme.muted)
+                }
+                .font(.caption.monospaced())
             } else {
                 Text("$")
                     .font(.caption.monospaced().weight(.semibold))

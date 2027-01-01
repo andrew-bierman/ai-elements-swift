@@ -63,8 +63,7 @@ public struct AIConversationExportSheet: View {
             Divider().opacity(0.35)
             footer(exported: exported)
         }
-        .frame(width: 560, height: 540)
-        .aiContentGroup()
+        .frame(maxWidth: 560, maxHeight: 540)
         .onChange(of: format) { _, _ in didCopy = false }
     }
 
@@ -193,6 +192,7 @@ public struct AIConversationExportSheet: View {
                     onDismiss()
                 }
                 .buttonStyle(.borderedProminent)
+                .tint(theme.accent)
                 .frame(minHeight: minimumButtonHeight)
             }
         }
