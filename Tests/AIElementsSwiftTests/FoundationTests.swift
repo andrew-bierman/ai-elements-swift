@@ -27,7 +27,6 @@ struct FoundationThemeTests {
     func themeDefaults() {
         let theme = AIElementsTheme()
         #expect(theme.glassCornerRadius == 16)
-        #expect(theme.glassSpacing == 0)
         #expect(theme.minimumInteractiveSize == 44)
     }
 

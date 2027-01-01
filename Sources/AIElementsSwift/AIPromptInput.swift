@@ -1,21 +1,11 @@
 import SwiftUI
 
-/// Visual chrome variants for `AIPromptInput`.
+/// What `AIPromptInput` sits on.
 public enum AIPromptSurfaceStyle: String, Equatable, Sendable, CaseIterable {
-    /// Default Liquid Glass input bar.
+    /// Liquid Glass, for a composer that floats above the conversation.
     case glass
-    /// Flat system fill, for a composer inside other content.
+    /// A flat system fill, for a composer inside other content.
     case bordered
-    /// Higher-radius floating Liquid Glass dock suited for bottom chat composers.
-    case floating
-
-    public var cornerRadius: CGFloat {
-        switch self {
-        case .glass: 12
-        case .bordered: 12
-        case .floating: 18
-        }
-    }
 }
 
 /// A composition surface, independent of editor technology and request state.
@@ -30,7 +20,6 @@ public struct AIPromptInput<Header: View, Editor: View, Footer: View>: View {
     private let editor: Editor
     private let footer: Footer
 
-    @Environment(\.aiElementsTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .body) private var padding: CGFloat = 10
 
@@ -85,14 +74,16 @@ public extension AIPromptInput where Header == EmptyView, Footer == EmptyView {
 
 private struct AIPromptInputSurfaceModifier: ViewModifier {
     let style: AIPromptSurfaceStyle
-    @Environment(\.aiElementsTheme) private var theme
+    private let cornerRadius: CGFloat = 22
+
+    init(style: AIPromptSurfaceStyle) { self.style = style }
 
     func body(content: Content) -> some View {
         switch style {
-        case .glass, .floating:
-            content.liquidGlassSurface(cornerRadius: style.cornerRadius)
+        case .glass:
+            content.liquidGlassSurface(style: .interactive, cornerRadius: cornerRadius)
         case .bordered:
-            content.background(.fill.quaternary, in: .rect(cornerRadius: style.cornerRadius))
+            content.background(.fill.quaternary, in: .rect(cornerRadius: cornerRadius))
         }
     }
 }
@@ -106,8 +97,8 @@ private struct AIPromptInputSurfaceModifier: ViewModifier {
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-        AIPromptInput(isFocused: false, surfaceStyle: .floating) {
-            Text("Floating dock composer surface")
+        AIPromptInput(isFocused: false, surfaceStyle: .bordered) {
+            Text("A composer inside other content")
                 .font(.body)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)

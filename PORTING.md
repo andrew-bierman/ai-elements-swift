@@ -10,7 +10,7 @@ All planned PRs and follow-up component issues (`#23`–`#30`, `#35`–`#38`) ha
 
 | Milestone | PRs | Landed components & infrastructure |
 | --- | --- | --- |
-| Foundation | #2, #33 | SF Symbols migration for all 47 `AIIconName` cases, `AILiquidGlass` / `AILiquidGlassContainer` with material & Reduce Transparency fallbacks, `AIElementsTheme` / `AIElementsDesignTokens` HIG tokens & WCAG 2.1 contrast auditor |
+| Foundation | #2, #33 | SF Symbols migration for all 47 `AIIconName` cases, Liquid Glass for floating controls with material & Reduce Transparency fallbacks, `AIElementsTheme` tokens |
 | Lane A — Approvals & queue | #5 | `AIConfirmation`, `AIQueue` |
 | Lane B — Code & artifacts | #6, #41 | `AICodeBlock`, `AICodeTokenizer` (20 syntax-highlighted languages), `AIArtifact` |
 | Lane C — Branch & suggestions | #3 | `AIBranch`, `AISuggestions` |
@@ -29,14 +29,14 @@ All planned PRs and follow-up component issues (`#23`–`#30`, `#35`–`#38`) ha
 | Upstream component | SwiftUI implementation | Status | Notes |
 | --- | --- | --- | --- |
 | `conversation` | `AIConversation`, `AIConversationScrollButton`, `AIConversationSearchBar`, `AIConversationExportSheet` | Flagship | Auto-scroll respecting reader scroll-away during streaming (`onScrollGeometryChange` on OS 18/15+ with preference fallback), unread counter, jump-to-bottom pill, in-conversation search, and Markdown/JSON/transcript export |
-| `message` | `AIMessage`, `AIMessageActionBar`, `AIMessageMetadata`, `AIMessageFeedback` | Flagship | Role-aware layout, `.standard` / `.glass` / `.compact` Liquid Glass surfaces, metadata headers, and copy/regenerate/feedback actions |
+| `message` | `AIMessage`, `AIMessageActionBar`, `AIMessageMetadata`, `AIMessageFeedback` | Flagship | Role-aware layout, a plain bubble for user messages, metadata headers, and copy/regenerate/feedback actions |
 | `toolbar` | `AIMessageToolbar`, `AIFeedbackControl` | Ported | Hover/focus-aware floating Liquid Glass toolbar and 44 pt HIG thumbs + reason feedback chips |
 | `branch` | `AIBranch`, `AIBranchSummary` | Ported | Pure boundary-safe navigation pill (`< 2 / 3 >`) with branch summary menu |
 | `checkpoint` | `AICheckpoint`, `AICheckpointMetadata`, `AICheckpointFormatting` | Ported | Conversation checkpoint markers with active/saved/restored status pills and restore/branch/inspect actions |
-| `suggestion` | `AISuggestions`, `AISuggestion`, `AISuggestionsLayout` | Ported | Horizontal scrollable row or wrapping Liquid Glass suggestion chips |
+| `suggestion` | `AISuggestions`, `AISuggestion`, `AISuggestionsLayout` | Ported | Horizontal scrollable row or wrapping suggestion chips |
 | `question` | `AIQuestion`, `AIQuestionOption`, `AIQuestionSelectionPolicy` | Ported | Single- and multi-select structured question cards with custom freeform response |
 | `open-in-chat` | `AIOpenInChat`, `AIChatHandoffTarget`, `AIOpenInChatLinkBuilder` | Ported | Validated deep-link launcher with safe scheme allowlist, prompt+context combination, and clipboard fallback |
-| *(native extension)* | `AISystemBanner`, `AIRateLimitFormatter` | Native | Liquid Glass status, quota, offline, and active-only live rate-limit countdown banner |
+| *(native extension)* | `AISystemBanner`, `AIRateLimitFormatter` | Native | Status, quota, offline, and active-only live rate-limit countdown banner |
 
 ### Responses & streaming Markdown
 
@@ -49,7 +49,7 @@ All planned PRs and follow-up component issues (`#23`–`#30`, `#35`–`#38`) ha
 | Upstream component | SwiftUI implementation | Status | Notes |
 | --- | --- | --- | --- |
 | `prompt-input` | `AIPromptComposer`, `AIPromptInput`, `AIPromptTemplatePicker`, `AICommandPalette`, `AICommandMenu` | Flagship | Liquid Glass composer with submission lifecycle, budget, attachment strip, `{{variable}}` prompt template gallery, and slash-command / `@`-mention palettes with fuzzy ranking |
-| `attachments` | `AIAttachment`, `AIAttachmentGallery`, `AIAttachmentEntry`, `AIAttachmentFormatting` | Ported | Removable Liquid Glass chips plus grid/list attachment gallery with file-type inference, upload progress, and size summaries |
+| `attachments` | `AIAttachment`, `AIAttachmentGallery`, `AIAttachmentEntry`, `AIAttachmentFormatting` | Ported | Removable chips plus grid/list attachment gallery with file-type inference, upload progress, and size summaries |
 
 ### Model & telemetry controls
 
@@ -83,12 +83,12 @@ All planned PRs and follow-up component issues (`#23`–`#30`, `#35`–`#38`) ha
 | Upstream component | SwiftUI implementation | Status | Notes |
 | --- | --- | --- | --- |
 | `code-block` | `AICodeBlock`, `AICodeTokenizer` (20 languages), `AICodePalette` | Flagship | Pre-tokenized lazy syntax highlighting across 20 languages (Swift, TypeScript/JS, Python, JSON, Bash, Go, Rust, Java, Kotlin, C, C++, C#, Ruby, PHP, SQL, YAML, HTML, XML, CSS, plain text) with text selection, copy, wrap, and line numbers |
-| `artifact` | `AIArtifact`, `AIArtifactTab`, `AIArtifactState` | Ported | Collapsible tabbed code/Markdown/preview Liquid Glass artifact cards |
+| `artifact` | `AIArtifact`, `AIArtifactTab`, `AIArtifactState` | Ported | Collapsible tabbed code/Markdown/preview artifact cards |
 | `file-tree` | `AIFileTree`, `AIFileNode`, `AIFileIcon`, `AIFileTreeHelper` | Ported | Expandable workspace hierarchy with SF Symbol file-type icons, search, and precomputed counts |
-| `terminal` | `AITerminalOutput`, `AIANSIParser` | Ported | Liquid Glass 16-color ANSI SGR output viewer with fast UTF-8 parsing and collapsible tail |
+| `terminal` | `AITerminalOutput`, `AIANSIParser` | Ported | 16-color ANSI SGR output viewer with fast UTF-8 parsing and collapsible tail |
 | `sandbox` | `AISandboxOutput` | Ported | Tabbed stdout/stderr/files execution sandbox card with exit status and duration |
 | `test-results` | `AITestResults`, `AITestSuiteResult`, `AITestResultsHelper` | Ported | Aggregated pass/fail/skip/running summary, filter pills, and failure details |
-| `web-preview` | `AIWebPreview`, `AIWebPreviewPlaceholder` | Ported | Liquid Glass browser chrome with HTTPS lock, copy URL, reload, and desktop/tablet/mobile viewport presets |
+| `web-preview` | `AIWebPreview`, `AIWebPreviewPlaceholder` | Ported | Browser chrome with HTTPS lock, copy URL, reload, and desktop/tablet/mobile viewport presets |
 | `stack-trace` | `AIStackTrace` | Ported | Multi-language stack trace viewer distinguishing app frames from framework/system frames |
 | `diff` | `AIDiffView`, `AIDiffParser`, `AIDiffPalette` | Ported | Unified/hunk code diff viewer with dual line numbers, wrap toggle, and copy |
 | `commit` | `AICommit` | Ported | Git commit card with SHA copy, author metadata, diff stats, and file list |
@@ -116,7 +116,7 @@ All planned PRs and follow-up component issues (`#23`–`#30`, `#35`–`#38`) ha
 | `speech-input` | `AISpeechInput`, `AIAudioWaveform`, `AIVoiceInputBar` | Ported | Voice dictation controls, responsive audio waveform bars, and Liquid Glass recording input bar |
 | `mic-selector` | `AIMicSelector`, `AIMicLevelMeter`, `AIMicDevice` | Ported | Host-supplied microphone device picker with permission banner, transport icons, and live VU meter |
 | `transcription` | `AITranscription` | Ported | Timestamped multi-speaker transcript viewer with search, active highlighting, and export |
-| `voice-selector` & `persona` | `AIVoiceSelector`, `AIPersona` | Ported | Searchable voice catalog with accent/style filtering and Reduce-Motion-aware animated Liquid Glass persona orb |
+| `voice-selector` & `persona` | `AIVoiceSelector`, `AIPersona` | Ported | Searchable voice catalog with accent/style filtering and Reduce-Motion-aware animated persona orb |
 
 ### Foundation, catalog & multi-platform
 
@@ -125,7 +125,7 @@ All planned PRs and follow-up component issues (`#23`–`#30`, `#35`–`#38`) ha
 | Interactive catalog & DocC | `AIComponentCatalog`, `AIComponentCatalogRegistry`, `AIElementsSwift.docc` | Native | Searchable 79-component gallery across 10 categories plus Apple DocC catalog |
 | Theme, tokens & HIG | `AIElementsTheme`, `AIHIG`, `AIElementsDesignTokens`, `AIWCAGContrast` | Ported | `Sendable` light/dark/high-contrast presets, 44 pt interactive targets, and WCAG 2.1 contrast auditing |
 | Icons | `AIIcon` (`Equatable`), `AIIconName` (47 cases) | Ported | Semantic SF Symbols covering all 33 audited Chatbot/dependency Lucide imports plus 14 supporting icons |
-| Liquid Glass & multi-platform | `AILiquidGlassContainer`, `.liquidGlassSurface(...)`, `AIPlatformModifiers`, `AIPlatformCapabilities`, `AIPasteboard` | Ported | Native iOS/macOS/tvOS/watchOS 26 `.glassEffect`, visionOS & older-OS material fallbacks, Reduce Transparency `.regularMaterial`, and compile-time platform guards across macOS/iOS/iPadOS/visionOS/tvOS/watchOS |
+| Liquid Glass & multi-platform | `.liquidGlassSurface(...)`, `AIPlatformModifiers`, `AIPlatformCapabilities`, `AIPasteboard` | Ported | Native iOS/macOS/tvOS/watchOS 26 `.glassEffect`, visionOS & older-OS material fallbacks, Reduce Transparency `.regularMaterial`, and compile-time platform guards across macOS/iOS/iPadOS/visionOS/tvOS/watchOS |
 
 ## Intentionally out of scope
 

@@ -4,13 +4,6 @@ import Testing
 
 @Suite("Prompt surface and submission state")
 struct AIPromptSubmissionStateTests {
-    @Test("Surface styles carry expected HIG corner radii")
-    func surfaceRadii() {
-        #expect(AIPromptSurfaceStyle.glass.cornerRadius == 12)
-        #expect(AIPromptSurfaceStyle.bordered.cornerRadius == 12)
-        #expect(AIPromptSurfaceStyle.floating.cornerRadius == 18)
-    }
-
     @Test("Submission states expose busy and disabled metadata")
     func submissionStateFlags() {
         #expect(!AIPromptSubmissionState.idle.isBusy)

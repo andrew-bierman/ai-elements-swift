@@ -1,57 +1,6 @@
 import SwiftUI
 import AIElementsSwift
 
-enum DemoSection: String, CaseIterable, Identifiable, Hashable {
-    case chat
-    case gallery
-    case workbench
-    case appearance
-
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .chat: return "Chat"
-        case .gallery: return "Gallery"
-        case .workbench: return "Workbench"
-        case .appearance: return "Appearance"
-        }
-    }
-
-    var systemImage: String {
-        switch self {
-        case .chat: return "bubble.left.and.text.bubble.right"
-        case .gallery: return "square.grid.2x2"
-        case .workbench: return "slider.horizontal.3"
-        case .appearance: return "paintpalette"
-        }
-    }
-}
-
-enum DemoAppearance: String, CaseIterable, Identifiable {
-    case system
-    case light
-    case dark
-
-    var id: String { rawValue }
-
-    var label: String {
-        switch self {
-        case .system: return "System"
-        case .light: return "Light"
-        case .dark: return "Dark"
-        }
-    }
-
-    var colorScheme: ColorScheme? {
-        switch self {
-        case .system: return nil
-        case .light: return .light
-        case .dark: return .dark
-        }
-    }
-}
-
 extension View {
     /// Keeps showcase content readable on iPad and Mac without stretching edge to edge.
     func demoReadableWidth(_ maxWidth: CGFloat = 760) -> some View {
@@ -102,12 +51,6 @@ enum DemoData {
         )
     ]
 
-    static let thinkingChoices: [AIThinkingChoice] = [
-        AIThinkingChoice(id: "low", title: "Low"),
-        AIThinkingChoice(id: "medium", title: "Medium"),
-        AIThinkingChoice(id: "high", title: "High")
-    ]
-
     static let sources: [AICitationSource] = [
         AICitationSource(
             title: "Lisbon offsite playbook",
@@ -124,21 +67,6 @@ enum DemoData {
             url: URL(string: "https://example.net/travel-notes")!,
             snippet: "Eight travellers arrive Sunday; the studio is a short walk from the hotel."
         )
-    ]
-
-    static let workflowNodes: [AIWorkflowNode] = [
-        AIWorkflowNode(id: "brief", title: "Brief", subtitle: "Read the launch goals", kind: .trigger, status: .completed),
-        AIWorkflowNode(id: "research", title: "Research", subtitle: "Collect team constraints", kind: .agent, status: .completed),
-        AIWorkflowNode(id: "draft", title: "Draft agenda", subtitle: "Sessions and owners", kind: .agent, status: .running),
-        AIWorkflowNode(id: "review", title: "Review", subtitle: "Check budget and timing", kind: .condition, status: .pending),
-        AIWorkflowNode(id: "share", title: "Share plan", subtitle: "Send to the team", kind: .output, status: .pending)
-    ]
-
-    static let workflowEdges: [AIWorkflowEdge] = [
-        AIWorkflowEdge(sourceID: "brief", targetID: "research"),
-        AIWorkflowEdge(sourceID: "research", targetID: "draft"),
-        AIWorkflowEdge(sourceID: "draft", targetID: "review"),
-        AIWorkflowEdge(sourceID: "review", targetID: "share")
     ]
 }
 
