@@ -205,18 +205,16 @@ public struct AIAttachmentGallery: View {
         if !items.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 header
-                AILiquidGlassContainer(spacing: 10) {
-                    if layout == .grid {
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 10)], spacing: 10) {
-                            ForEach(items) { item in
-                                gridCard(item)
-                            }
+                if layout == .grid {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 10)], spacing: 10) {
+                        ForEach(items) { item in
+                            gridCard(item)
                         }
-                    } else {
-                        VStack(alignment: .leading, spacing: 8) {
-                            ForEach(items) { item in
-                                listRow(item)
-                            }
+                    }
+                } else {
+                    VStack(alignment: .leading, spacing: 8) {
+                        ForEach(items) { item in
+                            listRow(item)
                         }
                     }
                 }
@@ -245,11 +243,8 @@ public struct AIAttachmentGallery: View {
                             Text(option.label)
                                 .font(.caption2.weight(isSelected ? .semibold : .medium))
                                 .foregroundStyle(isSelected ? theme.accent : theme.muted)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 4)
-                                .background(isSelected ? theme.accent.opacity(0.14) : theme.surface, in: Capsule())
                         }
-                        .buttonStyle(.plain)
+                        .aiChoiceButtonStyle(isSelected: isSelected)
                         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : [.isButton])
                     }
                 }
@@ -263,7 +258,6 @@ public struct AIAttachmentGallery: View {
                 AIIcon(item.kind.iconName, size: iconSize)
                     .foregroundStyle(theme.accent)
                     .frame(width: 34, height: 34)
-                    .background(theme.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
                 Spacer()
                 if let onRemove {
                     removeButton(for: item, handler: onRemove)
@@ -279,11 +273,8 @@ public struct AIAttachmentGallery: View {
 
             uploadIndicator(for: item.uploadState)
         }
-        .padding(10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .liquidGlassSurface(cornerRadius: 12)
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(borderColor(for: item.uploadState), lineWidth: 1))
-        .contentShape(RoundedRectangle(cornerRadius: 12))
+        .aiContentGroup()
+        .contentShape(Rectangle())
         .onTapGesture {
             if let onInspect {
                 actionTrigger += 1
@@ -299,7 +290,6 @@ public struct AIAttachmentGallery: View {
             AIIcon(item.kind.iconName, size: 15)
                 .foregroundStyle(theme.accent)
                 .frame(width: 32, height: 32)
-                .background(theme.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(item.title)
@@ -328,11 +318,7 @@ public struct AIAttachmentGallery: View {
                 removeButton(for: item, handler: onRemove)
             }
         }
-        .padding(.leading, 10)
-        .padding(.trailing, 4)
-        .padding(.vertical, 6)
-        .liquidGlassSurface(cornerRadius: 12)
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(borderColor(for: item.uploadState), lineWidth: 1))
+        .aiContentGroup()
         .accessibilityElement(children: .contain)
         .accessibilityLabel("\(item.kind.label): \(item.title), \(item.uploadState.label)")
     }

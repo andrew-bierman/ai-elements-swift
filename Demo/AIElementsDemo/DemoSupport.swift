@@ -326,13 +326,13 @@ struct ScriptedReply {
         reasoning: "Choosing a small, self-contained example that shows a message with reasoning and streaming text.",
         toolPlan: [
             ("Search components", "AIMessage AIStreamingText", "2 components matched"),
-            ("Read API docs", "AIMessage.swift", "surfaceStyle and metadata parameters")
+            ("Read API docs", "AIMessage.swift", "role and metadata parameters")
         ],
         body: """
         Here is a compact SwiftUI view built with **AI Elements Swift**:
 
         ```swift
-        AIMessage(role: .assistant, surfaceStyle: .glass) {
+        AIMessage(role: .assistant) {
             VStack(alignment: .leading, spacing: 10) {
                 AIReasoning(summary: "Thinking…", state: .completed)
                 AIStreamingText("Hello from **Liquid Glass**.", state: .streaming)

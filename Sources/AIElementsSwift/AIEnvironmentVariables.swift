@@ -627,24 +627,19 @@ public struct AIEnvironmentVariables: View {
         VStack(alignment: .leading, spacing: 0) {
             header
             if !variables.isEmpty && showsSearch {
-                Divider().overlay(theme.border)
+                Divider()
                 searchBar
             }
             if !variables.isEmpty && showsFilterBar && summary.secretCount > 0 && summary.plainCount > 0 {
                 if !showsSearch {
-                    Divider().overlay(theme.border)
+                    Divider()
                 }
                 filterBar
             }
-            Divider().overlay(theme.border)
+            Divider()
             variableList
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-        .overlay(
-            RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                .stroke(theme.border, lineWidth: 1)
-        )
+        .aiContentGroup()
         .animation(
             AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.16) : nil,
             value: revealedIDs
@@ -677,7 +672,6 @@ public struct AIEnvironmentVariables: View {
                 .font(.system(size: iconSize, weight: .medium))
                 .foregroundStyle(summary.secretCount > 0 ? Color.orange : theme.muted)
                 .frame(width: 28, height: 28)
-                .background(theme.surface, in: RoundedRectangle(cornerRadius: 8))
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 2) {
@@ -689,9 +683,6 @@ public struct AIEnvironmentVariables: View {
                     Text("\(summary.totalCount)")
                         .font(.caption2.monospacedDigit().weight(.medium))
                         .foregroundStyle(theme.muted)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(theme.surface, in: Capsule())
 
                     if let secretLabel = summary.secretBadgeLabel {
                         HStack(spacing: 3) {
@@ -702,9 +693,6 @@ public struct AIEnvironmentVariables: View {
                                 .font(.caption2.weight(.medium))
                         }
                         .foregroundStyle(.orange)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(Color.orange.opacity(0.12), in: Capsule())
                     }
                 }
             }
@@ -840,11 +828,9 @@ public struct AIEnvironmentVariables: View {
 
     private var filterBar: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            AILiquidGlassContainer(spacing: 6) {
-                HStack(spacing: 6) {
-                    ForEach(AIEnvironmentFilter.allCases) { filter in
-                        filterChip(filter)
-                    }
+            HStack(spacing: 6) {
+                ForEach(AIEnvironmentFilter.allCases) { filter in
+                    filterChip(filter)
                 }
             }
             .padding(.horizontal, 12)
@@ -871,22 +857,8 @@ public struct AIEnvironmentVariables: View {
                     .foregroundStyle(isSelected ? theme.accent : theme.muted)
             }
             .font(.caption.weight(.medium))
-            .padding(.horizontal, 10)
-            .frame(minHeight: AIHIG.hitTargetSize(for: 28, minimum: theme.minimumInteractiveSize))
-            .background(
-                isSelected ? theme.accent.opacity(0.14) : theme.surface,
-                in: Capsule()
-            )
-            .overlay(
-                Capsule().stroke(
-                    isSelected ? theme.accent.opacity(0.45) : theme.border,
-                    lineWidth: 0.75
-                )
-            )
-            .foregroundStyle(isSelected ? theme.accent : .primary)
-            .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .aiChoiceButtonStyle(isSelected: isSelected)
         .accessibilityLabel("\(filter.label) variables, \(count)")
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : [.isButton])
     }
@@ -912,7 +884,7 @@ public struct AIEnvironmentVariables: View {
                 ForEach(items) { variable in
                     VStack(alignment: .leading, spacing: 0) {
                         if variable.id != firstID {
-                            Divider().overlay(theme.border)
+                            Divider()
                         }
                         variableRow(variable)
                     }
@@ -949,10 +921,6 @@ public struct AIEnvironmentVariables: View {
                         Text(verbatim: scope)
                             .font(.caption2.weight(.medium))
                             .foregroundStyle(theme.muted)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 1)
-                            .background(theme.surface, in: Capsule())
-                            .overlay(Capsule().stroke(theme.border, lineWidth: 0.5))
                     }
                 }
 

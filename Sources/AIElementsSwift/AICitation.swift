@@ -79,13 +79,10 @@ public struct AICitation: View {
         } label: {
             Text(Self.label(for: number))
                 .font(.caption.weight(.semibold)).monospaced()
-                .padding(.horizontal, padding)
-                .padding(.vertical, 3)
-                .frame(minWidth: 28, minHeight: 28)
-                .liquidGlassSurface(style: .interactive, cornerRadius: 999)
-                .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.capsule)
+        .aiSmallControlSize()
         .sensoryFeedback(.selection, trigger: isPresented)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: isPresented)
         .aiRectBoundsPopover(isPresented: $isPresented) {
@@ -124,8 +121,6 @@ public struct AICitation: View {
                         AIIcon(.arrowUpRight, size: iconSize)
                         Text("Open").font(.caption.weight(.semibold))
                     }
-                    .padding(.horizontal, 10).padding(.vertical, 6)
-                    .background(theme.accent.opacity(0.12), in: Capsule())
                     .foregroundStyle(theme.accent)
                 }
                 .buttonStyle(.plain)
@@ -137,8 +132,7 @@ public struct AICitation: View {
             Text(source.url.absoluteString).font(.caption2).foregroundStyle(theme.muted)
                 .lineLimit(1).truncationMode(.middle)
         }
-        .padding(16)
-        .liquidGlassSurface(style: .regular, cornerRadius: theme.glassCornerRadius)
+        .aiContentGroup()
         .frame(maxWidth: 340)
         .accessibilityElement(children: .contain)
     }

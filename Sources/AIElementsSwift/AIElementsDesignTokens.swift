@@ -454,9 +454,7 @@ public enum AIElementsThemeAudit {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
-                .padding(14)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .liquidGlassSurface(cornerRadius: AIDensity.comfortable.glassCornerRadius)
+                .aiContentGroup()
                 .aiElementsPreset(preset)
             }
         }

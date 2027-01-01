@@ -25,7 +25,7 @@ public struct AIResponse: View {
                 case .code(let code):
                     ScrollView(.horizontal) {
                         Text(code).font(.footnote.monospaced()).padding(12)
-                    }.background(theme.surface, in: RoundedRectangle(cornerRadius: 8))
+                    }
                 case .line(let line):
                     lineView(line)
                 case .table(let rows):

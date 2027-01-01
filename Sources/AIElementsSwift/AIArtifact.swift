@@ -140,20 +140,14 @@ public struct AIArtifact: View {
     }
 
     public var body: some View {
-        AILiquidGlassContainer(spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                header
-                if state.isExpanded {
-                    Rectangle().fill(theme.border).frame(height: 1)
-                    artifactBody
-                }
+        VStack(alignment: .leading, spacing: 0) {
+            header
+            if state.isExpanded {
+                Divider()
+                artifactBody
             }
-            .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                    .stroke(theme.border, lineWidth: 1)
-            )
         }
+        .aiContentGroup()
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.2) : nil,
                    value: state.isExpanded)
         .onDisappear { resetTask?.cancel() }
@@ -287,10 +281,6 @@ public struct AIArtifact: View {
                 Image(systemName: systemName)
                     .font(.system(size: iconSize - 1, weight: .medium))
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .background(theme.surface, in: Capsule())
-            .overlay(Capsule().stroke(theme.border, lineWidth: 1))
         }
         .buttonStyle(.plain)
         .frame(minHeight: theme.minimumInteractiveSize)

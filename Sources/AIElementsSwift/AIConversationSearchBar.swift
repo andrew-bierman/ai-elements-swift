@@ -172,8 +172,7 @@ public struct AIConversationSearchBar: View {
                 Spacer(minLength: 0)
             }
         }
-        .padding(12)
-        .liquidGlassSurface(style: .regular, cornerRadius: theme.glassCornerRadius)
+        .aiContentGroup()
         .onAppear { fieldFocused = true }
     }
 
@@ -194,11 +193,8 @@ public struct AIConversationSearchBar: View {
         return Button { filter = option } label: {
             Text(option.label)
                 .font(.caption.weight(selected ? .semibold : .regular))
-                .padding(.horizontal, 10).padding(.vertical, 4)
-                .background(selected ? theme.accent.opacity(0.2) : theme.surface, in: Capsule())
-                .overlay(Capsule().stroke(selected ? theme.accent : theme.border, lineWidth: 1))
         }
-        .buttonStyle(.plain)
+        .aiChoiceButtonStyle(isSelected: selected)
         .accessibilityAddTraits(selected ? [.isSelected, .isButton] : [.isButton])
         .accessibilityLabel("Filter: \(option.label)")
     }

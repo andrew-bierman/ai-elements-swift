@@ -163,7 +163,6 @@ public struct AIMessageToolbar: View {
         }
         .padding(4)
         .liquidGlassSurface(style: .interactive, cornerRadius: 22)
-        .overlay(RoundedRectangle(cornerRadius: 22).stroke(theme.border, lineWidth: 1))
         .opacity(isVisible ? 1 : 0)
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.15) : nil, value: isVisible)
         .contentShape(Rectangle())

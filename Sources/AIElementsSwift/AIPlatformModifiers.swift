@@ -96,6 +96,53 @@ extension View {
         #endif
     }
 
+    /// The platform's bordered text field; falls back to the default style on tvOS and watchOS.
+    @ViewBuilder
+    func aiTextFieldStyle() -> some View {
+        #if !os(tvOS) && !os(watchOS)
+        textFieldStyle(.roundedBorder)
+        #else
+        self
+        #endif
+    }
+
+    /// A small capsule button for one choice in a row of filters. The selected one takes the tint colour.
+    func aiChoiceButtonStyle(isSelected: Bool) -> some View {
+        buttonStyle(.bordered)
+            .buttonBorderShape(.capsule)
+            .tint(isSelected ? Color.accentColor : Color.secondary)
+            .aiSmallControlSize()
+    }
+
+    /// A round icon button: filled for the main action, bordered for the others.
+    @ViewBuilder
+    func aiCircleButtonStyle(isProminent: Bool) -> some View {
+        if isProminent {
+            buttonStyle(.borderedProminent).buttonBorderShape(.circle)
+        } else {
+            buttonStyle(.bordered).buttonBorderShape(.circle)
+        }
+    }
+
+    /// A control that floats above scrolling content: the system glass button where there is one.
+    @ViewBuilder
+    func aiFloatingButtonStyle() -> some View {
+        #if compiler(>=6.2) && !os(visionOS)
+        if #available(iOS 26.0, macOS 26.0, tvOS 26.0, watchOS 26.0, *) {
+            buttonStyle(.glass)
+        } else {
+            buttonStyle(.bordered)
+        }
+        #else
+        buttonStyle(.bordered)
+        #endif
+    }
+
+    /// Marks the selected row of a custom list that cannot be a `List`, such as one inside a chat message.
+    func aiSelectionBackground(_ isSelected: Bool) -> some View {
+        background(isSelected ? AnyShapeStyle(.tint.opacity(0.15)) : AnyShapeStyle(.clear), in: .rect(cornerRadius: 8))
+    }
+
     /// Applies `.controlSize(.small)` on macOS, iOS, watchOS, and visionOS; no-op on tvOS.
     @ViewBuilder
     func aiSmallControlSize() -> some View {

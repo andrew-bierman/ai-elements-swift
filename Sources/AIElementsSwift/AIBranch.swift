@@ -90,7 +90,6 @@ public struct AIBranch: View {
     @ScaledMetric(relativeTo: .body) private var controlSize: CGFloat = 44
     @ScaledMetric(relativeTo: .body) private var pillSpacing: CGFloat = 8
     @ScaledMetric(relativeTo: .caption) private var pickerIconSize: CGFloat = 11
-    @ScaledMetric(relativeTo: .footnote) private var pickerHorizontalPadding: CGFloat = 12
 
     public init(
         count: Int,
@@ -114,12 +113,10 @@ public struct AIBranch: View {
     }
 
     public var body: some View {
-        AILiquidGlassContainer(spacing: pillSpacing) {
-            HStack(spacing: pillSpacing) {
-                navigatorPill
-                if !summaries.isEmpty && safeCount > 0 {
-                    branchPicker
-                }
+        HStack(spacing: pillSpacing) {
+            navigatorPill
+            if !summaries.isEmpty && safeCount > 0 {
+                branchPicker
             }
         }
         .animation(reduceMotion ? nil : .snappy(duration: 0.18), value: safeSelection)
@@ -144,7 +141,6 @@ public struct AIBranch: View {
                 target: nextTarget
             )
         }
-        .liquidGlassSurface(style: .interactive, cornerRadius: controlSize / 2)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Conversation branch")
         .accessibilityValue(AIBranchNavigation.accessibilityValue(selection: selection, count: count))
@@ -171,7 +167,7 @@ public struct AIBranch: View {
                 .frame(minWidth: controlSize, minHeight: controlSize)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
         .disabled(!enabled)
         .accessibilityLabel(label)
         .accessibilityHint(enabled ? "Switch to \(label.lowercased())" : "No more branches in this direction")
@@ -206,14 +202,10 @@ public struct AIBranch: View {
                 AIIcon(.chevronsUpDown, size: pickerIconSize)
                     .foregroundStyle(theme.muted)
             }
-            .padding(.horizontal, pickerHorizontalPadding)
-            .padding(.vertical, 4)
             .frame(minHeight: controlSize)
-            .liquidGlassSurface(style: .interactive, cornerRadius: controlSize / 2)
             .contentShape(Rectangle())
         }
         .aiBorderlessMenuStyle()
-        .fixedSize()
         .accessibilityLabel("Choose branch")
         .accessibilityValue(currentSummary?.title ?? AIBranchNavigation.accessibilityValue(selection: selection, count: count))
         .accessibilityHint("Select a conversation branch")

@@ -177,13 +177,6 @@ struct AIMessageActionsTests {
         #expect(!older.isEmpty && older != "Just now")
     }
 
-    @Test("Message surface styles carry distinct HIG corner radii")
-    func surfaceStyleRadii() {
-        #expect(AIMessageSurfaceStyle.standard.cornerRadius == 14)
-        #expect(AIMessageSurfaceStyle.glass.cornerRadius == 16)
-        #expect(AIMessageSurfaceStyle.compact.cornerRadius == 12)
-    }
-
     @Test("Custom message actions default their identifier to the title")
     func actionDefaults() {
         let action = AIMessageAction(title: "Bookmark", icon: .bookmark)

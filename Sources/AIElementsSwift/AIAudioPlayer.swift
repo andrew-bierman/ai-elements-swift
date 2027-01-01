@@ -275,12 +275,7 @@ public struct AIAudioPlayer: View {
                 speedSelector
             }
         }
-        .padding(padding)
-        .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-        .overlay(
-            RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                .stroke(theme.border, lineWidth: 1)
-        )
+        .aiContentGroup()
         .animation(animate ? .easeInOut(duration: 0.16) : nil, value: isPlaying)
         .animation(animate ? .easeInOut(duration: 0.16) : nil, value: isLoading)
         .sensoryFeedback(.selection, trigger: isPlaying)
@@ -409,10 +404,6 @@ public struct AIAudioPlayer: View {
         } label: {
             Text(speed.label)
                 .font(.caption.weight(.semibold).monospacedDigit())
-                .padding(.horizontal, 8)
-                .padding(.vertical, 4)
-                .background(theme.surface, in: Capsule())
-                .overlay(Capsule().stroke(theme.border, lineWidth: 1))
                 .frame(minWidth: hitTarget, minHeight: hitTarget)
                 .contentShape(Rectangle())
         }

@@ -101,26 +101,18 @@ public struct AIWebPreview<Content: View>: View {
     }
 
     public var body: some View {
-        AILiquidGlassContainer(spacing: 0) {
-            VStack(spacing: 0) {
-                toolbar
-                Rectangle().fill(theme.border).frame(height: 1)
-                GeometryReader { proxy in
-                    content()
-                        .id(reloadToken)
-                        .frame(width: viewport.resolvedWidth(available: proxy.size.width), height: proxy.size.height)
-                        .frame(maxWidth: .infinity)
-                        .clipped()
-                }
-                .background(theme.surface.opacity(0.45))
+        VStack(spacing: 0) {
+            toolbar
+            Divider()
+            GeometryReader { proxy in
+                content()
+                    .id(reloadToken)
+                    .frame(width: viewport.resolvedWidth(available: proxy.size.width), height: proxy.size.height)
+                    .frame(maxWidth: .infinity)
+                    .clipped()
             }
-            .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-            .clipShape(RoundedRectangle(cornerRadius: theme.glassCornerRadius))
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                    .stroke(theme.border, lineWidth: 1)
-            )
         }
+        .aiContentGroup()
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.2) : nil, value: viewport)
         .sensoryFeedback(.impact(flexibility: .soft), trigger: reloadToken)
         .sensoryFeedback(.success, trigger: copyTrigger)
@@ -174,9 +166,7 @@ public struct AIWebPreview<Content: View>: View {
                 .lineLimit(1)
                 .truncationMode(.middle)
         }
-        .padding(.horizontal, 10).padding(.vertical, 6)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(theme.surface, in: Capsule())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Address")
         .accessibilityValue(url?.absoluteString ?? "No page")
@@ -192,12 +182,8 @@ public struct AIWebPreview<Content: View>: View {
                 } label: {
                     Image(systemName: option.symbolName)
                         .font(.system(size: iconSize, weight: .medium))
-                        .frame(width: theme.minimumInteractiveSize, height: theme.minimumInteractiveSize)
-                        .background(isSelected ? theme.accent.opacity(0.14) : Color.clear, in: Capsule())
-                        .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
-                .foregroundStyle(isSelected ? theme.accent : theme.muted)
+                .aiChoiceButtonStyle(isSelected: isSelected)
                 .accessibilityLabel(option.label)
                 .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
             }

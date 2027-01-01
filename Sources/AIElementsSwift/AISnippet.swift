@@ -157,7 +157,7 @@ public enum AISnippetFormatting {
     }
 }
 
-/// A compact Liquid Glass copyable command or token snippet pill.
+/// A compact, copyable command or token snippet pill.
 ///
 /// Renders an optional leading prompt prefix (`"$ "` by default), monospaced
 /// text with optional truncation or token redaction, and an accessible copy
@@ -180,8 +180,6 @@ public struct AISnippet: View {
     @Environment(\.aiElementsTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .footnote) private var iconSize: CGFloat = 13
-    @ScaledMetric(relativeTo: .footnote) private var leadingPadding: CGFloat = 12
-    @ScaledMetric(relativeTo: .footnote) private var trailingPadding: CGFloat = 4
 
     public init(
         _ text: String,
@@ -217,17 +215,8 @@ public struct AISnippet: View {
             }
             copyButton
         }
-        .padding(.leading, leadingPadding)
-        .padding(.trailing, trailingPadding)
         .frame(minHeight: theme.minimumInteractiveSize)
-        .liquidGlassSurface(style: .regular, cornerRadius: cornerRadius)
-        .overlay {
-            if style == .pill {
-                Capsule().stroke(theme.border, lineWidth: 1)
-            } else {
-                RoundedRectangle(cornerRadius: 10).stroke(theme.border, lineWidth: 1)
-            }
-        }
+        .aiContentGroup()
         .animation(
             AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.2) : nil,
             value: isCopied
@@ -248,9 +237,6 @@ public struct AISnippet: View {
 
     // MARK: - Content
 
-    private var cornerRadius: CGFloat {
-        style == .pill ? 999 : 10
-    }
 
     private var cleanedText: String {
         AISnippetFormatting.sanitizedText(text)

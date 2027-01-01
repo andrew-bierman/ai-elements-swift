@@ -110,13 +110,7 @@ public struct AIWorkflowStep: View {
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
             }
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-        .overlay(
-            RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                .stroke(theme.border, lineWidth: 1)
-        )
+        .aiContentGroup()
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: isExpanded)
     }
 
@@ -176,9 +170,6 @@ public struct AIWorkflowStep: View {
                 }
                 .font(.caption2.weight(.medium))
                 .foregroundStyle(tint)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 3)
-                .background(tint.opacity(0.12), in: Capsule())
 
                 if let durationText = Self.durationLabel(duration) {
                     HStack(spacing: 3) {

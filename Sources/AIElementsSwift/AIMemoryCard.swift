@@ -198,9 +198,6 @@ public struct AIMemoryCard: View {
                         Text(item.category.label)
                             .font(.caption2.weight(.medium))
                             .foregroundStyle(theme.accent)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(theme.accent.opacity(0.12), in: Capsule())
 
                         if item.confidence != .high {
                             Text(item.confidence.label)
@@ -240,19 +237,11 @@ public struct AIMemoryCard: View {
                         Text("#\(tag)")
                             .font(.caption2.weight(.medium))
                             .foregroundStyle(theme.muted)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(theme.surface, in: Capsule())
                     }
                 }
             }
         }
-        .padding(padding)
-        .liquidGlassSurface(cornerRadius: 12)
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(item.isPinned ? theme.accent.opacity(0.35) : theme.border, lineWidth: 1)
-        )
+        .aiContentGroup()
         .sensoryFeedback(.selection, trigger: actionTrigger)
         .sensoryFeedback(.success, trigger: copyTrigger)
         .onDisappear { resetTask?.cancel() }
@@ -383,91 +372,88 @@ public struct AIMemoryList: View {
     }
 
     public var body: some View {
-        AILiquidGlassContainer(spacing: 10) {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Text(title)
-                        .font(.headline)
-                    Spacer()
-                    Text("\(summary.total) saved")
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(theme.muted)
-                }
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text(title)
+                    .font(.headline)
+                Spacer()
+                Text("\(summary.total) saved")
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(theme.muted)
+            }
 
-                HStack(spacing: 8) {
-                    AIIcon(.search, size: 13)
-                        .foregroundStyle(theme.muted)
-                        .accessibilityHidden(true)
-                    TextField("Search memories…", text: $searchQuery)
-                        .aiPlainTextFieldStyle()
-                        .font(.footnote)
-                    if !searchQuery.isEmpty {
-                        Button {
-                            searchQuery = ""
-                        } label: {
-                            AIIcon(.x, size: 12)
-                                .foregroundStyle(theme.muted)
-                                .frame(
-                                    minWidth: theme.minimumInteractiveSize,
-                                    minHeight: theme.minimumInteractiveSize
-                                )
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Clear search")
-                    }
-                }
-                .padding(.horizontal, 12)
-                .frame(minHeight: theme.minimumInteractiveSize)
-                .liquidGlassSurface(cornerRadius: 12)
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.border, lineWidth: 1))
-
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 6) {
-                        filterPill(label: "All (\(summary.total))", isSelected: selectedCategory == nil && !pinnedOnly) {
-                            selectedCategory = nil
-                            pinnedOnly = false
-                        }
-                        if summary.pinned > 0 {
-                            filterPill(label: "Pinned (\(summary.pinned))", isSelected: pinnedOnly) {
-                                pinnedOnly.toggle()
-                            }
-                        }
-                        ForEach(AIMemoryCategory.allCases, id: \.self) { category in
-                            let count = summary.count(for: category)
-                            if count > 0 {
-                                filterPill(
-                                    label: "\(category.label) (\(count))",
-                                    isSelected: selectedCategory == category
-                                ) {
-                                    selectedCategory = selectedCategory == category ? nil : category
-                                }
-                            }
-                        }
-                    }
-                }
-
-                if filteredItems.isEmpty {
-                    Text(items.isEmpty ? "No saved memories" : "No memories match this filter")
-                        .font(.footnote)
-                        .foregroundStyle(theme.muted)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 20)
-                } else {
-                    LazyVStack(spacing: 8) {
-                        ForEach(filteredItems) { item in
-                            AIMemoryCard(
-                                item,
-                                onTogglePin: onTogglePin,
-                                onEdit: onEdit,
-                                onForget: onForget
+            HStack(spacing: 8) {
+                AIIcon(.search, size: 13)
+                    .foregroundStyle(theme.muted)
+                    .accessibilityHidden(true)
+                TextField("Search memories…", text: $searchQuery)
+                    .aiPlainTextFieldStyle()
+                    .font(.footnote)
+                if !searchQuery.isEmpty {
+                    Button {
+                        searchQuery = ""
+                    } label: {
+                        AIIcon(.x, size: 12)
+                            .foregroundStyle(theme.muted)
+                            .frame(
+                                minWidth: theme.minimumInteractiveSize,
+                                minHeight: theme.minimumInteractiveSize
                             )
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Clear search")
+                }
+            }
+            .padding(.horizontal, 12)
+            .frame(minHeight: theme.minimumInteractiveSize)
+            .aiContentGroup()
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    filterPill(label: "All (\(summary.total))", isSelected: selectedCategory == nil && !pinnedOnly) {
+                        selectedCategory = nil
+                        pinnedOnly = false
+                    }
+                    if summary.pinned > 0 {
+                        filterPill(label: "Pinned (\(summary.pinned))", isSelected: pinnedOnly) {
+                            pinnedOnly.toggle()
+                        }
+                    }
+                    ForEach(AIMemoryCategory.allCases, id: \.self) { category in
+                        let count = summary.count(for: category)
+                        if count > 0 {
+                            filterPill(
+                                label: "\(category.label) (\(count))",
+                                isSelected: selectedCategory == category
+                            ) {
+                                selectedCategory = selectedCategory == category ? nil : category
+                            }
                         }
                     }
                 }
             }
-            .padding(padding)
+
+            if filteredItems.isEmpty {
+                Text(items.isEmpty ? "No saved memories" : "No memories match this filter")
+                    .font(.footnote)
+                    .foregroundStyle(theme.muted)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 20)
+            } else {
+                LazyVStack(spacing: 8) {
+                    ForEach(filteredItems) { item in
+                        AIMemoryCard(
+                            item,
+                            onTogglePin: onTogglePin,
+                            onEdit: onEdit,
+                            onForget: onForget
+                        )
+                    }
+                }
+            }
         }
+        .padding(padding)
         .sensoryFeedback(.selection, trigger: filterTrigger)
     }
 
@@ -481,16 +467,8 @@ public struct AIMemoryList: View {
                 .padding(.horizontal, 10)
                 .frame(minHeight: theme.minimumInteractiveSize)
                 .foregroundStyle(isSelected ? theme.accent : theme.muted)
-                .background(
-                    isSelected ? theme.accent.opacity(0.14) : theme.surface,
-                    in: Capsule()
-                )
-                .overlay(
-                    Capsule().stroke(isSelected ? theme.accent.opacity(0.45) : theme.border, lineWidth: 1)
-                )
-                .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .aiChoiceButtonStyle(isSelected: isSelected)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
 }

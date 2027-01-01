@@ -119,22 +119,16 @@ public struct AISystemBanner: View {
     }
 
     public var body: some View {
-        AILiquidGlassContainer(spacing: 0) {
-            Group {
-                if let resetDate, AIRateLimitFormatter.requiresLiveCountdown(until: resetDate, from: Date()) {
-                    TimelineView(.periodic(from: .now, by: 1)) { context in
-                        bannerContent(now: context.date)
-                    }
-                } else {
-                    bannerContent(now: Date())
+        Group {
+            if let resetDate, AIRateLimitFormatter.requiresLiveCountdown(until: resetDate, from: Date()) {
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    bannerContent(now: context.date)
                 }
+            } else {
+                bannerContent(now: Date())
             }
-            .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                    .stroke(severity.tint.opacity(0.45), lineWidth: 1)
-            )
         }
+        .aiContentGroup()
         .sensoryFeedback(.selection, trigger: actionTrigger)
         .sensoryFeedback(.selection, trigger: dismissTrigger)
         .accessibilityElement(children: .contain)
@@ -159,9 +153,6 @@ public struct AISystemBanner: View {
                         Text(AIRateLimitFormatter.countdownLabel(until: resetDate, from: now))
                             .font(.caption2.weight(.semibold).monospacedDigit())
                             .foregroundStyle(severity.tint)
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 2)
-                            .background(severity.tint.opacity(0.14), in: Capsule())
                     }
                 }
 
@@ -184,16 +175,9 @@ public struct AISystemBanner: View {
                             Text(primaryAction.title)
                                 .font(.caption.weight(.semibold))
                         }
-                        .padding(.horizontal, 10)
-                        .frame(minHeight: theme.minimumInteractiveSize)
-                        .foregroundStyle(primaryAction.isProminent ? severity.tint : .primary)
-                        .background(
-                            primaryAction.isProminent ? severity.tint.opacity(0.14) : theme.surface,
-                            in: Capsule()
-                        )
-                        .contentShape(Capsule())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.bordered)
+                    .tint(primaryAction.isProminent ? severity.tint : nil)
                     .padding(.top, 2)
                 }
             }

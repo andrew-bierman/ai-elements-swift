@@ -339,22 +339,16 @@ public struct AITokenUsageCard: View {
     }
 
     public var body: some View {
-        AILiquidGlassContainer(spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                header
-                Divider().overlay(theme.border)
-                summarySection
-                if isExpanded {
-                    Divider().overlay(theme.border)
-                    detailsSection
-                }
+        VStack(alignment: .leading, spacing: 0) {
+            header
+            Divider()
+            summarySection
+            if isExpanded {
+                Divider()
+                detailsSection
             }
-            .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                    .stroke(theme.border, lineWidth: 1)
-            )
         }
+        .aiContentGroup()
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.2) : nil, value: isExpanded)
         .sensoryFeedback(.selection, trigger: expandTrigger)
         .sensoryFeedback(.success, trigger: copyTrigger)
@@ -396,9 +390,6 @@ public struct AITokenUsageCard: View {
                         Text(AITokenUsageAggregator.formatCost(cost))
                             .font(.caption.weight(.medium).monospacedDigit())
                             .foregroundStyle(theme.accent)
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 3)
-                            .background(theme.accent.opacity(0.12), in: Capsule())
                     }
 
                     AIIcon(isExpanded ? .chevronUp : .chevronDown, size: 12)
@@ -492,7 +483,7 @@ public struct AITokenUsageCard: View {
             }
 
             if !entries.isEmpty {
-                Divider().overlay(theme.border)
+                Divider()
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Breakdown")
                         .font(.caption.weight(.semibold))
@@ -560,9 +551,6 @@ public struct AITokenUsageCard: View {
         Text(label)
             .font(.caption2.weight(.medium).monospacedDigit())
             .foregroundStyle(tint)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 3)
-            .background(tint.opacity(0.12), in: Capsule())
     }
 
     private func color(for kind: AITokenUsageSegmentKind) -> Color {

@@ -134,7 +134,6 @@ enum AIThinkingScale {
         onSelect: { _ in }
     )
     .padding(20)
-    .liquidGlassSurface()
     .padding(24)
     .frame(width: 340)
 }

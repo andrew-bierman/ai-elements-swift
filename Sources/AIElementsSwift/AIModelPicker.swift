@@ -206,7 +206,6 @@ public struct AIModelPicker: View {
     @State private var tapTrigger = 0
     @Environment(\.aiElementsTheme) private var theme
     @ScaledMetric(relativeTo: .caption) private var iconSize: CGFloat = 14
-    @ScaledMetric(relativeTo: .body) private var pillCornerRadius: CGFloat = 22
 
     public init(
         models: [AIModelOption],
@@ -257,23 +256,12 @@ public struct AIModelPicker: View {
                     Text(contextBadge)
                         .font(.caption2.weight(.medium).monospacedDigit())
                         .foregroundStyle(theme.muted)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(theme.surface, in: Capsule())
                 }
                 AIIcon(.chevronsUpDown, size: 12)
                     .foregroundStyle(theme.muted)
             }
-            .padding(.horizontal, 12)
-            .frame(minHeight: theme.minimumInteractiveSize)
-            .liquidGlassSurface(style: .interactive, cornerRadius: pillCornerRadius)
-            .overlay(
-                RoundedRectangle(cornerRadius: pillCornerRadius)
-                    .stroke(theme.border, lineWidth: 0.75)
-            )
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.bordered)
         .sensoryFeedback(.selection, trigger: tapTrigger)
         .accessibilityLabel("Model picker")
         .accessibilityValue(triggerTitle)
@@ -388,50 +376,34 @@ public struct AIModelPickerCatalog: View {
                 .accessibilityLabel("Clear search")
             }
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
-        .background(theme.surface, in: RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).stroke(theme.border, lineWidth: 1))
     }
 
     private var capabilityStrip: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            AILiquidGlassContainer(spacing: 6) {
-                HStack(spacing: 6) {
-                    ForEach(availableCapabilities) { capability in
-                        let isSelected = requiredCapabilities.contains(capability)
-                        Button {
-                            filterTrigger += 1
-                            if isSelected {
-                                requiredCapabilities.remove(capability)
-                            } else {
-                                requiredCapabilities.insert(capability)
-                            }
-                        } label: {
-                            HStack(spacing: 4) {
-                                Image(systemName: capability.systemName)
-                                    .font(.system(size: 11, weight: .medium))
-                                    .accessibilityHidden(true)
-                                Text(capability.label)
-                                    .font(.caption.weight(.medium))
-                            }
-                            .foregroundStyle(isSelected ? theme.accent : theme.muted)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
-                            .background(
-                                isSelected ? theme.accent.opacity(0.14) : theme.surface,
-                                in: Capsule()
-                            )
-                            .overlay(
-                                Capsule().stroke(isSelected ? theme.accent.opacity(0.5) : theme.border, lineWidth: 0.75)
-                            )
-                            .contentShape(Capsule())
+            HStack(spacing: 6) {
+                ForEach(availableCapabilities) { capability in
+                    let isSelected = requiredCapabilities.contains(capability)
+                    Button {
+                        filterTrigger += 1
+                        if isSelected {
+                            requiredCapabilities.remove(capability)
+                        } else {
+                            requiredCapabilities.insert(capability)
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Filter by \(capability.label)")
-                        .accessibilityValue(isSelected ? "Active" : "Inactive")
-                        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : [.isButton])
+                    } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: capability.systemName)
+                                .font(.system(size: 11, weight: .medium))
+                                .accessibilityHidden(true)
+                            Text(capability.label)
+                                .font(.caption.weight(.medium))
+                        }
+                        .foregroundStyle(isSelected ? theme.accent : theme.muted)
                     }
+                    .aiChoiceButtonStyle(isSelected: isSelected)
+                    .accessibilityLabel("Filter by \(capability.label)")
+                    .accessibilityValue(isSelected ? "Active" : "Inactive")
+                    .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : [.isButton])
                 }
             }
         }
@@ -455,7 +427,6 @@ public struct AIModelPickerCatalog: View {
                         }
                         .padding(.horizontal, 10)
                         .frame(minHeight: theme.minimumInteractiveSize)
-                        .background(theme.surface, in: RoundedRectangle(cornerRadius: 10))
                     }
                 }
 
@@ -515,17 +486,11 @@ public struct AIModelPickerCatalog: View {
                             Text("Recommended")
                                 .font(.caption2.weight(.semibold))
                                 .foregroundStyle(theme.accent)
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 2)
-                                .background(theme.accent.opacity(0.12), in: Capsule())
                         }
                         if let badge = model.badge, !badge.isEmpty {
                             Text(badge)
                                 .font(.caption2.weight(.medium))
                                 .foregroundStyle(theme.muted)
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 2)
-                                .background(theme.surface, in: Capsule())
                         }
                     }
 
@@ -569,11 +534,7 @@ public struct AIModelPickerCatalog: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 8)
             .frame(minHeight: theme.minimumInteractiveSize)
-            .background(isSelected ? theme.surface : Color.clear, in: RoundedRectangle(cornerRadius: 10))
-            .overlay(
-                RoundedRectangle(cornerRadius: 10)
-                    .stroke(isSelected ? theme.accent.opacity(0.35) : Color.clear, lineWidth: 1)
-            )
+            .aiSelectionBackground(isSelected)
             .opacity(model.isAvailable ? 1.0 : 0.55)
             .contentShape(Rectangle())
         }
@@ -641,8 +602,7 @@ private struct AIModelPickerPreviewHost: View {
                 selectedID: selectedID,
                 recentIDs: ["claude-sonnet"]
             ) { selectedID = $0 }
-            .padding(12)
-            .liquidGlassSurface(cornerRadius: 16)
+            .aiContentGroup()
         }
         .padding(24)
         .frame(width: 460, height: 560)

@@ -124,7 +124,6 @@ public struct AIQueue: View {
     @Environment(\.aiElementsTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 15
-    @ScaledMetric(relativeTo: .body) private var contentPadding: CGFloat = 10
     @ScaledMetric(relativeTo: .body) private var spacing: CGFloat = 8
 
     public init(
@@ -153,9 +152,7 @@ public struct AIQueue: View {
                 }
             }
         }
-        .padding(contentPadding)
-        .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-        .overlay(RoundedRectangle(cornerRadius: theme.glassCornerRadius).stroke(theme.border, lineWidth: 1))
+        .aiContentGroup()
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.2) : nil, value: isExpanded)
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.2) : nil, value: items)
         .onChange(of: items) { _, newValue in
@@ -176,8 +173,6 @@ public struct AIQueue: View {
                 Text("Queue").font(.footnote.weight(.semibold))
                 Text("\(items.count)")
                     .font(.caption.weight(.medium))
-                    .padding(.horizontal, 6).padding(.vertical, 2)
-                    .background(theme.surface, in: Capsule())
                     .foregroundStyle(theme.muted)
                 Spacer(minLength: 8)
                 if let next = AIQueueActions.nextUp(items) {
@@ -261,8 +256,6 @@ public struct AIQueue: View {
             AIIcon(item.status.iconName, size: 11)
             Text(item.status.label).font(.caption2.weight(.medium))
         }
-        .padding(.horizontal, 6).padding(.vertical, 2)
-        .background(theme.surface, in: Capsule())
         .foregroundStyle(statusTint(for: item.status))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Status: \(item.status.label)")

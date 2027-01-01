@@ -312,22 +312,16 @@ public struct AITestResults: View {
     }
 
     public var body: some View {
-        AILiquidGlassContainer(spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                header
-                if summary.total > 0 {
-                    progressBar
-                    filterBar
-                }
-                Rectangle().fill(theme.border).frame(height: 1)
-                suiteList
+        VStack(alignment: .leading, spacing: 0) {
+            header
+            if summary.total > 0 {
+                progressBar
+                filterBar
             }
-            .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                    .stroke(theme.border, lineWidth: 1)
-            )
+            Divider()
+            suiteList
         }
+        .aiContentGroup()
         .sensoryFeedback(.selection, trigger: filterTrigger)
         .sensoryFeedback(.selection, trigger: toggleTrigger)
         .sensoryFeedback(.success, trigger: copyTrigger)
@@ -357,9 +351,6 @@ public struct AITestResults: View {
                 Text(duration)
                     .font(.caption2.monospacedDigit().weight(.medium))
                     .foregroundStyle(theme.muted)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .background(theme.border.opacity(0.6), in: Capsule())
             }
         }
         .padding(.horizontal, 12)
@@ -388,8 +379,8 @@ public struct AITestResults: View {
                 Spacer(minLength: 0)
             }
         }
-        .frame(height: 3)
-        .background(theme.border)
+        .frame(height: 4)
+        .clipShape(.capsule)
         .accessibilityHidden(true)
     }
 
@@ -420,16 +411,8 @@ public struct AITestResults: View {
                     .foregroundStyle(isSelected ? theme.accent : theme.muted)
             }
             .font(.caption.weight(.medium))
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .frame(minHeight: AIHIG.hitTargetSize(for: 28, minimum: theme.minimumInteractiveSize))
-            .background(
-                isSelected ? theme.accent.opacity(0.14) : theme.border.opacity(0.35),
-                in: Capsule()
-            )
-            .foregroundStyle(isSelected ? theme.accent : .primary)
         }
-        .buttonStyle(.plain)
+        .aiChoiceButtonStyle(isSelected: isSelected)
         .accessibilityLabel("\(filter.label) tests, \(count)")
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : [.isButton])
     }
@@ -461,7 +444,7 @@ public struct AITestResults: View {
             LazyVStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(filteredSuites.enumerated()), id: \.element.id) { index, suite in
                     if index > 0 {
-                        Rectangle().fill(theme.border).frame(height: 1)
+                        Divider()
                     }
                     suiteSection(suite)
                 }
@@ -620,9 +603,6 @@ public struct AITestResults: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Copy failure message")
         }
-        .padding(10)
-        .background(Color.red.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.red.opacity(0.25), lineWidth: 1))
     }
 
     // MARK: - Actions & Accessibility

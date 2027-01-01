@@ -272,28 +272,22 @@ public struct AIMCPServerCard: View {
     }
 
     public var body: some View {
-        AILiquidGlassContainer(spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                header
-                if let detail = server.statusDetail, !detail.isEmpty {
-                    Divider().overlay(theme.border)
-                    Text(detail)
-                        .font(.caption)
-                        .foregroundStyle(server.state.needsAttention ? .orange : theme.muted)
-                        .padding(.horizontal, padding)
-                        .padding(.vertical, 8)
-                }
-                if isExpanded && !server.tools.isEmpty {
-                    Divider().overlay(theme.border)
-                    toolsSection
-                }
+        VStack(alignment: .leading, spacing: 0) {
+            header
+            if let detail = server.statusDetail, !detail.isEmpty {
+                Divider()
+                Text(detail)
+                    .font(.caption)
+                    .foregroundStyle(server.state.needsAttention ? .orange : theme.muted)
+                    .padding(.horizontal, padding)
+                    .padding(.vertical, 8)
             }
-            .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                    .stroke(server.state.needsAttention ? Color.orange.opacity(0.45) : theme.border, lineWidth: 1)
-            )
+            if isExpanded && !server.tools.isEmpty {
+                Divider()
+                toolsSection
+            }
         }
+        .aiContentGroup()
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.2) : nil, value: isExpanded)
         .sensoryFeedback(.selection, trigger: interactionTrigger)
         .accessibilityElement(children: .contain)
@@ -322,9 +316,6 @@ public struct AIMCPServerCard: View {
                             Text(server.transport.label)
                                 .font(.caption2.weight(.medium))
                                 .foregroundStyle(theme.muted)
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 2)
-                                .background(theme.surface, in: Capsule())
                         }
                         Text(server.endpoint)
                             .font(.caption2.monospaced())
@@ -390,9 +381,6 @@ public struct AIMCPServerCard: View {
                         .aiPlainTextFieldStyle()
                         .font(.caption)
                 }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .background(theme.surface, in: RoundedRectangle(cornerRadius: 8))
             }
 
             LazyVStack(spacing: 4) {
@@ -415,9 +403,6 @@ public struct AIMCPServerCard: View {
                     Text(tool.risk.label)
                         .font(.caption2.weight(.medium))
                         .foregroundStyle(riskColor(tool.risk))
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 1)
-                        .background(riskColor(tool.risk).opacity(0.12), in: Capsule())
                 }
                 if let summary = tool.summary, !summary.isEmpty {
                     Text(summary)
@@ -445,9 +430,6 @@ public struct AIMCPServerCard: View {
                 .accessibilityLabel("\(tool.isEnabled ? "Disable" : "Enable") \(tool.name)")
             }
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background(theme.surface.opacity(0.6), in: RoundedRectangle(cornerRadius: 8))
     }
 
     private var stateColor: Color {
@@ -522,16 +504,8 @@ public struct AIMCPServerList: View {
                             .padding(.horizontal, 10)
                             .frame(minHeight: theme.minimumInteractiveSize)
                             .foregroundStyle(isSelected ? theme.accent : theme.muted)
-                            .background(
-                                isSelected ? theme.accent.opacity(0.14) : theme.surface,
-                                in: Capsule()
-                            )
-                            .overlay(
-                                Capsule().stroke(isSelected ? theme.accent.opacity(0.45) : theme.border, lineWidth: 1)
-                            )
-                            .contentShape(Capsule())
                     }
-                    .buttonStyle(.plain)
+                    .aiChoiceButtonStyle(isSelected: isSelected)
                     .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
                 }
             }
@@ -546,8 +520,7 @@ public struct AIMCPServerList: View {
                 }
                 .padding(.horizontal, 12)
                 .frame(minHeight: theme.minimumInteractiveSize)
-                .liquidGlassSurface(cornerRadius: 12)
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.border, lineWidth: 1))
+                .aiContentGroup()
             }
 
             if filteredServers.isEmpty {

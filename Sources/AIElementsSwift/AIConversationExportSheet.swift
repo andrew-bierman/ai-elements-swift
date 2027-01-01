@@ -64,7 +64,7 @@ public struct AIConversationExportSheet: View {
             footer(exported: exported)
         }
         .frame(width: 560, height: 540)
-        .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
+        .aiContentGroup()
         .onChange(of: format) { _, _ in didCopy = false }
     }
 
@@ -127,9 +127,6 @@ public struct AIConversationExportSheet: View {
                         Text(item.0).font(.caption2).foregroundStyle(theme.muted)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 8)
-                    .background(theme.surface, in: RoundedRectangle(cornerRadius: 10))
                     .accessibilityElement(children: .combine)
                 }
             }
@@ -158,8 +155,6 @@ public struct AIConversationExportSheet: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .frame(maxHeight: 220)
-            .padding(10)
-            .background(theme.surface, in: RoundedRectangle(cornerRadius: 10))
             .accessibilityLabel("Export preview")
             if preview.isTruncated {
                 Text("Preview truncated to \(maximumPreviewCharacters) characters. The copied and shared export contains the full conversation.")

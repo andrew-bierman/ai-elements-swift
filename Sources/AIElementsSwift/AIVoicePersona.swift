@@ -112,57 +112,47 @@ public struct AIVoiceSelector: View {
     }
 
     public var body: some View {
-        AILiquidGlassContainer(spacing: 0) {
-            VStack(alignment: .leading, spacing: 10) {
-                if showsSearch {
-                    HStack(spacing: 8) {
-                        AIIcon(.search, size: 12)
-                            .foregroundStyle(theme.muted)
-                        TextField("Search voices or styles…", text: $query)
-                            .aiPlainTextFieldStyle()
-                            .font(.footnote)
-                            .accessibilityLabel("Search voices")
-                    }
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 7)
-                    .background(theme.surface, in: RoundedRectangle(cornerRadius: 8))
+        VStack(alignment: .leading, spacing: 10) {
+            if showsSearch {
+                HStack(spacing: 8) {
+                    AIIcon(.search, size: 12)
+                        .foregroundStyle(theme.muted)
+                    TextField("Search voices or styles…", text: $query)
+                        .aiPlainTextFieldStyle()
+                        .font(.footnote)
+                        .accessibilityLabel("Search voices")
                 }
+            }
 
-                if !tags.isEmpty {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 6) {
-                            tagChip("All", isSelected: selectedTag == nil) {
-                                selectedTag = nil
-                            }
-                            ForEach(tags, id: \.self) { tag in
-                                tagChip(tag, isSelected: selectedTag == tag) {
-                                    selectedTag = selectedTag == tag ? nil : tag
-                                }
-                            }
+            if !tags.isEmpty {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 6) {
+                        tagChip("All", isSelected: selectedTag == nil) {
+                            selectedTag = nil
                         }
-                    }
-                }
-
-                VStack(alignment: .leading, spacing: 6) {
-                    if filteredVoices.isEmpty {
-                        Text("No matching voices")
-                            .font(.footnote)
-                            .foregroundStyle(theme.muted)
-                            .padding(.vertical, 8)
-                    } else {
-                        ForEach(filteredVoices) { voice in
-                            voiceRow(voice)
+                        ForEach(tags, id: \.self) { tag in
+                            tagChip(tag, isSelected: selectedTag == tag) {
+                                selectedTag = selectedTag == tag ? nil : tag
+                            }
                         }
                     }
                 }
             }
-            .padding(12)
-            .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                    .stroke(theme.border, lineWidth: 1)
-            )
+
+            VStack(alignment: .leading, spacing: 6) {
+                if filteredVoices.isEmpty {
+                    Text("No matching voices")
+                        .font(.footnote)
+                        .foregroundStyle(theme.muted)
+                        .padding(.vertical, 8)
+                } else {
+                    ForEach(filteredVoices) { voice in
+                        voiceRow(voice)
+                    }
+                }
+            }
         }
+        .aiContentGroup()
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.16) : nil, value: selectedTag)
         .sensoryFeedback(.selection, trigger: selectedID)
         .sensoryFeedback(.selection, trigger: previewTrigger)
@@ -173,11 +163,8 @@ public struct AIVoiceSelector: View {
             Text(title)
                 .font(.caption2.weight(isSelected ? .semibold : .medium))
                 .foregroundStyle(isSelected ? theme.accent : theme.muted)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
-                .background(isSelected ? theme.accent.opacity(0.14) : theme.surface, in: Capsule())
         }
-        .buttonStyle(.plain)
+        .aiChoiceButtonStyle(isSelected: isSelected)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : [.isButton])
     }
 
@@ -194,7 +181,6 @@ public struct AIVoiceSelector: View {
                     AIIcon(isPreviewing ? .square : .music2, size: 13)
                         .foregroundStyle(isPreviewing ? theme.accent : theme.muted)
                         .frame(width: 32, height: 32)
-                        .background(isPreviewing ? theme.accent.opacity(0.14) : theme.surface, in: Circle())
                         .frame(minWidth: theme.minimumInteractiveSize, minHeight: theme.minimumInteractiveSize)
                         .contentShape(Rectangle())
                 }
@@ -230,9 +216,6 @@ public struct AIVoiceSelector: View {
                                     Text(tag)
                                         .font(.caption2)
                                         .foregroundStyle(theme.muted)
-                                        .padding(.horizontal, 6)
-                                        .padding(.vertical, 2)
-                                        .background(theme.surface, in: Capsule())
                                 }
                             }
                         }
@@ -255,11 +238,7 @@ public struct AIVoiceSelector: View {
             .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : [.isButton])
         }
         .padding(.leading, onPreview == nil ? 10 : 2)
-        .background(isSelected ? theme.surface : Color.clear, in: RoundedRectangle(cornerRadius: 10))
-        .overlay(
-            RoundedRectangle(cornerRadius: 10)
-                .stroke(isSelected ? theme.accent.opacity(0.35) : Color.clear, lineWidth: 1)
-        )
+        .aiSelectionBackground(isSelected)
         .opacity(voice.isAvailable ? 1.0 : 0.5)
     }
 }
@@ -341,8 +320,6 @@ public struct AIPersona: View {
                     )
                     .frame(width: size, height: size)
                     .scaleEffect(orbScale)
-                    .liquidGlassSurface(style: .clear, cornerRadius: size / 2)
-                    .overlay(Circle().stroke(orbTint.opacity(0.45), lineWidth: 1))
                     .accessibilityHidden(true)
             }
             .frame(width: size * 1.36, height: size * 1.36)
