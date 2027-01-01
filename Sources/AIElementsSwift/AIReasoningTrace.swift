@@ -1,24 +1,5 @@
 import SwiftUI
 
-/// Visual presentation style for `AIReasoning`.
-public enum AIReasoningSurfaceStyle: String, Equatable, Sendable, CaseIterable {
-    /// Clean inline disclosure matching the original compact reasoning header.
-    case inline
-    /// Elevated Liquid Glass card surface suited for rich multi-step reasoning traces.
-    case glass
-    /// Subtle bordered surface for dense sidebars or inspector panes.
-    case compact
-
-    /// Corner radius applied when the reasoning view draws a surface container.
-    public var cornerRadius: CGFloat {
-        switch self {
-        case .inline: 0
-        case .glass: 14
-        case .compact: 10
-        }
-    }
-}
-
 /// Execution state for a single host-supplied reasoning step.
 public enum AIReasoningStepStatus: String, Equatable, Sendable, CaseIterable {
     case pending

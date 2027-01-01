@@ -113,11 +113,9 @@ public struct AIWorkflowViewport: Equatable, Sendable {
     public static let maxScale: CGFloat = 2.0
 
     public var scale: CGFloat
-    public var offset: CGSize
 
-    public init(scale: CGFloat = 1.0, offset: CGSize = .zero) {
+    public init(scale: CGFloat = 1.0) {
         self.scale = Self.clampedScale(scale)
-        self.offset = offset
     }
 
     public static func clampedScale(_ raw: CGFloat) -> CGFloat {
@@ -135,7 +133,6 @@ public struct AIWorkflowViewport: Equatable, Sendable {
 
     public mutating func reset() {
         scale = 1.0
-        offset = .zero
     }
 
     public var zoomPercentLabel: String {
@@ -255,24 +252,21 @@ public enum AIWorkflowLayoutEngine {
     }
 }
 
-/// Interactive Liquid Glass DAG node-edge canvas with topological layout,
-/// cycle detection badge, drag-to-pan, and floating zoom/reset controls.
+/// A left-to-right graph of workflow steps.
+///
+/// The canvas is exactly as tall as its graph. A graph wider than the space it gets scrolls sideways, and
+/// the zoom menu changes its size.
 public struct AIWorkflowCanvas: View {
     private let nodes: [AIWorkflowNode]
     private let edges: [AIWorkflowEdge]
     private let selectedNodeID: String?
     private let onSelectNode: ((AIWorkflowNode) -> Void)?
-    private let layoutResult: AIWorkflowLayoutResult
-    private let nodePositions: [String: CGPoint]
 
     @State private var viewport = AIWorkflowViewport()
-    @State private var dragStartOffset: CGSize?
-    @State private var actionTrigger = 0
 
     @Environment(\.aiElementsTheme) private var theme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    private static let nodeSize = CGSize(width: 176, height: 74)
+    @ScaledMetric(relativeTo: .footnote) private var nodeWidth: CGFloat = 176
+    @ScaledMetric(relativeTo: .footnote) private var nodeHeight: CGFloat = 92
 
     public init(
         nodes: [AIWorkflowNode],
@@ -284,63 +278,72 @@ public struct AIWorkflowCanvas: View {
         self.edges = edges
         self.selectedNodeID = selectedNodeID
         self.onSelectNode = onSelectNode
-        let computed = AIWorkflowLayoutEngine.layout(nodes: nodes, edges: edges, nodeSize: Self.nodeSize)
-        self.layoutResult = computed
-        self.nodePositions = Dictionary(
-            computed.positionedNodes.map { ($0.id, $0.center) },
-            uniquingKeysWith: { first, _ in first }
-        )
     }
 
-    public var body: some View {
-        let layout = layoutResult
+    private var nodeSize: CGSize { CGSize(width: nodeWidth, height: nodeHeight) }
 
-        GeometryReader { proxy in
-            ZStack(alignment: .bottomTrailing) {
+    public var body: some View {
+        let layout = AIWorkflowLayoutEngine.layout(
+            nodes: nodes, edges: edges, nodeSize: nodeSize, horizontalSpacing: 48, verticalSpacing: 20, padding: 2)
+        let size = layout.canvasSize
+
+        VStack(alignment: .leading, spacing: 8) {
+            ScrollView(.horizontal) {
                 ZStack {
-                    edgeLayer(layout: layout, positions: nodePositions)
+                    edgeLayer(layout: layout)
                     ForEach(layout.positionedNodes) { positioned in
-                        nodeCard(positioned.node)
-                            .position(positioned.center)
+                        nodeView(positioned.node).position(positioned.center)
                     }
                 }
-                .frame(width: layout.canvasSize.width, height: layout.canvasSize.height)
-                .scaleEffect(viewport.scale)
-                .offset(viewport.offset)
-                // Clip to the proposed viewport so the canvas fits narrow screens; the fixed-size
-                // graph stays pannable inside instead of widening the surrounding layout.
-                .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
-                .clipped()
-                .contentShape(Rectangle())
-                .gesture(panGesture)
-
-                floatingControls(hasCycle: layout.hasCycle)
-                    .padding(12)
+                .frame(width: size.width, height: size.height)
+                .scaleEffect(viewport.scale, anchor: .topLeading)
+                .frame(width: size.width * viewport.scale, height: size.height * viewport.scale, alignment: .topLeading)
             }
-            .frame(width: proxy.size.width, height: proxy.size.height)
+            .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+
+            AIAdaptiveRow {
+                if layout.hasCycle {
+                    Label("Cycle detected", systemImage: AIIconName.circleAlert.systemName)
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                }
+            } details: {
+                zoomMenu
+            }
         }
-        .frame(idealHeight: 280)
-        .background(theme.surface, in: RoundedRectangle(cornerRadius: theme.glassCornerRadius))
-        .overlay(
-            RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                .stroke(theme.border, lineWidth: 1)
-        )
-        .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.16) : nil, value: viewport.scale)
-        .sensoryFeedback(.selection, trigger: actionTrigger)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Workflow canvas, \(nodes.count) nodes, \(edges.count) connections")
     }
 
-    private func edgeLayer(layout: AIWorkflowLayoutResult, positions: [String: CGPoint]) -> some View {
-        Canvas { context, _ in
+    private var zoomMenu: some View {
+        Menu {
+            Button("Zoom In", systemImage: "plus.magnifyingglass") { viewport.zoomIn() }
+            Button("Zoom Out", systemImage: "minus.magnifyingglass") { viewport.zoomOut() }
+            Button("Actual Size", systemImage: "1.magnifyingglass") { viewport.reset() }
+        } label: {
+            Label(viewport.zoomPercentLabel, systemImage: "magnifyingglass")
+                .font(.caption.monospacedDigit())
+                .frame(minHeight: theme.minimumInteractiveSize)
+                .contentShape(Rectangle())
+        }
+        .aiBorderlessMenuStyle()
+        .fixedSize()
+        .accessibilityLabel("Zoom")
+        .accessibilityValue(viewport.zoomPercentLabel)
+    }
+
+    private func edgeLayer(layout: AIWorkflowLayoutResult) -> some View {
+        let positions = Dictionary(
+            layout.positionedNodes.map { ($0.id, $0.center) }, uniquingKeysWith: { first, _ in first })
+        return Canvas { context, _ in
             for edge in layout.edges {
                 guard let startCenter = positions[edge.sourceID],
                       let endCenter = positions[edge.targetID]
                 else { continue }
 
-                let start = CGPoint(x: startCenter.x + Self.nodeSize.width / 2, y: startCenter.y)
-                let end = CGPoint(x: endCenter.x - Self.nodeSize.width / 2, y: endCenter.y)
-                let dx = max(abs(end.x - start.x) * 0.45, 28)
+                let start = CGPoint(x: startCenter.x + nodeSize.width / 2, y: startCenter.y)
+                let end = CGPoint(x: endCenter.x - nodeSize.width / 2, y: endCenter.y)
+                let dx = max(abs(end.x - start.x) * 0.45, 20)
 
                 var path = Path()
                 path.move(to: start)
@@ -349,138 +352,56 @@ public struct AIWorkflowCanvas: View {
                     control1: CGPoint(x: start.x + dx, y: start.y),
                     control2: CGPoint(x: end.x - dx, y: end.y)
                 )
-                context.stroke(path, with: .color(theme.muted.opacity(0.65)), lineWidth: 1.5)
+                context.stroke(path, with: .color(theme.muted), lineWidth: 1.5)
 
-                // Arrowhead at target entry.
                 var arrow = Path()
                 arrow.move(to: end)
                 arrow.addLine(to: CGPoint(x: end.x - 7, y: end.y - 4))
                 arrow.addLine(to: CGPoint(x: end.x - 7, y: end.y + 4))
                 arrow.closeSubpath()
-                context.fill(arrow, with: .color(theme.muted.opacity(0.85)))
+                context.fill(arrow, with: .color(theme.muted))
             }
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 
-    private func nodeCard(_ node: AIWorkflowNode) -> some View {
+    /// A graph node needs an outline for its edges to meet, which no standard control draws.
+    @ViewBuilder private func nodeView(_ node: AIWorkflowNode) -> some View {
         let isSelected = node.id == selectedNodeID
-        return Button {
-            actionTrigger += 1
-            onSelectNode?(node)
-        } label: {
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 6) {
-                    AIIcon(node.kind.iconName, size: 12)
-                        .foregroundStyle(tint(for: node.status))
-                    Text(node.kind.label)
-                        .font(.caption2.weight(.medium))
-                        .foregroundStyle(theme.muted)
-                    Spacer()
-                    AIIcon(node.status.icon, size: 12)
-                        .foregroundStyle(tint(for: node.status))
-                }
-                Text(node.title)
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.primary)
-                    .lineLimit(1)
-                if let subtitle = node.subtitle, !subtitle.isEmpty {
-                    Text(subtitle)
-                        .font(.caption2)
-                        .foregroundStyle(theme.muted)
-                        .lineLimit(1)
-                }
+        let label = VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 6) {
+                AIIcon(node.kind.iconName, size: 12)
+                Text(node.kind.label)
+                Spacer(minLength: 4)
+                AIIcon(node.status.icon, size: 12).foregroundStyle(tint(for: node.status))
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 8)
-            .frame(width: Self.nodeSize.width, height: Self.nodeSize.height, alignment: .leading)
-            .liquidGlassSurface(style: .interactive, cornerRadius: 12)
-            .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(isSelected ? theme.accent : theme.border, lineWidth: isSelected ? 1.5 : 1)
-            )
-            .contentShape(RoundedRectangle(cornerRadius: 12))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("\(node.kind.label): \(node.title), \(node.status.label)")
-        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : [.isButton])
-    }
-
-    private func floatingControls(hasCycle: Bool) -> some View {
-        AILiquidGlassContainer(spacing: 6) {
-            HStack(spacing: 4) {
-                if hasCycle {
-                    HStack(spacing: 4) {
-                        AIIcon(.circleAlert, size: 12)
-                            .foregroundStyle(.orange)
-                        Text("Cycle detected")
-                            .font(.caption2.weight(.medium))
-                            .foregroundStyle(.orange)
-                    }
-                    .padding(.horizontal, 8)
-                }
-
-                controlButton(icon: .x, label: "Zoom out", symbolOverride: "minus") {
-                    actionTrigger += 1
-                    viewport.zoomOut()
-                }
-                Text(viewport.zoomPercentLabel)
-                    .font(.caption2.monospacedDigit())
-                    .foregroundStyle(theme.muted)
-                    .frame(minWidth: 36)
-                controlButton(icon: .plus, label: "Zoom in") {
-                    actionTrigger += 1
-                    viewport.zoomIn()
-                }
-                controlButton(icon: .rotateCcw, label: "Reset viewport") {
-                    actionTrigger += 1
-                    viewport.reset()
-                }
-            }
-            .padding(.horizontal, 6)
-            .liquidGlassSurface(style: .interactive, cornerRadius: 22)
-            .overlay(RoundedRectangle(cornerRadius: 22).stroke(theme.border, lineWidth: 0.75))
-        }
-    }
-
-    private func controlButton(
-        icon: AIIconName,
-        label: String,
-        symbolOverride: String? = nil,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            Group {
-                if let symbolOverride {
-                    Image(systemName: symbolOverride)
-                        .font(.system(size: 12, weight: .medium))
-                        .accessibilityHidden(true)
-                } else {
-                    AIIcon(icon, size: 12)
-                }
-            }
+            .font(.caption2)
             .foregroundStyle(theme.muted)
-            .frame(minWidth: theme.minimumInteractiveSize, minHeight: theme.minimumInteractiveSize)
-            .contentShape(Rectangle())
+            Text(node.title).font(.footnote.weight(.semibold)).lineLimit(2)
+            if let subtitle = node.subtitle, !subtitle.isEmpty {
+                Text(subtitle).font(.caption2).foregroundStyle(theme.muted).lineLimit(1)
+            }
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
-    }
+        .multilineTextAlignment(.leading)
+        .padding(10)
+        .frame(width: nodeSize.width, height: nodeSize.height, alignment: .leading)
+        .background {
+            RoundedRectangle(cornerRadius: 10)
+                .strokeBorder(isSelected ? theme.accent : theme.border, lineWidth: isSelected ? 2 : 1)
+        }
+        .contentShape(Rectangle())
 
-    private var panGesture: some Gesture {
-        DragGesture()
-            .onChanged { value in
-                let start = dragStartOffset ?? viewport.offset
-                if dragStartOffset == nil { dragStartOffset = start }
-                viewport.offset = CGSize(
-                    width: start.width + value.translation.width,
-                    height: start.height + value.translation.height
-                )
+        Group {
+            if let onSelectNode {
+                Button { onSelectNode(node) } label: { label }.buttonStyle(.plain)
+            } else {
+                label.accessibilityElement(children: .ignore)
             }
-            .onEnded { _ in
-                dragStartOffset = nil
-            }
+        }
+        .accessibilityLabel(
+            [node.kind.label + ": " + node.title, node.subtitle, node.status.label].compactMap { $0 }.joined(separator: ", "))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private func tint(for status: AIPlanStepStatus) -> Color {

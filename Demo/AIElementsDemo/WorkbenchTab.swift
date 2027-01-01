@@ -205,8 +205,7 @@ struct WorkbenchTab: View {
                     summary: "Comparing the venue options against budget, travel time, and workshop space.",
                     state: .completed,
                     elapsedSeconds: 4.2,
-                    initiallyExpanded: true,
-                    surfaceStyle: .glass
+                    initiallyExpanded: true
                 )
                 AIChainOfThought(
                     title: "How this agenda was researched",

@@ -95,10 +95,8 @@ struct AIWorkflowCanvasTests {
         #expect(vp.scale == AIWorkflowViewport.maxScale)
         #expect(vp.zoomPercentLabel == "200%")
 
-        vp.offset = CGSize(width: 40, height: -20)
         vp.reset()
         #expect(vp.scale == 1.0)
-        #expect(vp.offset == .zero)
 
         for _ in 0..<10 { vp.zoomOut() }
         #expect(vp.scale == AIWorkflowViewport.minScale)

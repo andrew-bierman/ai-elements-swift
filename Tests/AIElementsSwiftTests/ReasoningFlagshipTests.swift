@@ -4,13 +4,6 @@ import Testing
 
 @Suite("Reasoning trace steps and surface styles")
 struct AIReasoningTraceTests {
-    @Test("Surface styles expose HIG corner radii")
-    func surfaceRadii() {
-        #expect(AIReasoningSurfaceStyle.inline.cornerRadius == 0)
-        #expect(AIReasoningSurfaceStyle.glass.cornerRadius == 14)
-        #expect(AIReasoningSurfaceStyle.compact.cornerRadius == 10)
-    }
-
     @Test("Step statuses have unique SF Symbols and labels")
     func stepStatusIcons() {
         let icons = AIReasoningStepStatus.allCases.map(\.iconName)
