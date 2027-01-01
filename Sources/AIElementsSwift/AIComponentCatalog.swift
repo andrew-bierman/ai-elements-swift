@@ -329,14 +329,8 @@ public struct AIComponentCatalog: View {
                 Text("\(filtered.count)")
                     .font(.caption2.monospacedDigit())
                     .foregroundStyle(theme.muted)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(theme.surface, in: Capsule())
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .liquidGlassSurface(cornerRadius: 12)
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.border, lineWidth: 1))
+            .aiContentGroup()
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
@@ -361,12 +355,8 @@ public struct AIComponentCatalog: View {
             Text(title)
                 .font(.caption.weight(isSelected ? .semibold : .medium))
                 .foregroundStyle(isSelected ? theme.accent : theme.muted)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .background(isSelected ? theme.accent.opacity(0.14) : theme.surface, in: Capsule())
-                .overlay(Capsule().stroke(isSelected ? theme.accent.opacity(0.4) : theme.border, lineWidth: 0.75))
         }
-        .buttonStyle(.plain)
+        .aiChoiceButtonStyle(isSelected: isSelected)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : [.isButton])
     }
 
@@ -383,11 +373,9 @@ public struct AIComponentCatalog: View {
             }
             .accessibilityAddTraits(.isHeader)
 
-            AILiquidGlassContainer(spacing: 8) {
-                VStack(alignment: .leading, spacing: 8) {
-                    ForEach(section.components) { item in
-                        componentCard(item)
-                    }
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(section.components) { item in
+                    componentCard(item)
                 }
             }
         }
@@ -410,9 +398,6 @@ public struct AIComponentCatalog: View {
                                 Text("Liquid Glass")
                                     .font(.caption2.weight(.medium))
                                     .foregroundStyle(theme.accent)
-                                    .padding(.horizontal, 6)
-                                    .padding(.vertical, 2)
-                                    .background(theme.accent.opacity(0.12), in: Capsule())
                             }
                         }
                         Text(item.summary)
@@ -436,19 +421,18 @@ public struct AIComponentCatalog: View {
             .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
 
             if isExpanded {
-                Divider().overlay(theme.border)
+                Divider()
                 livePreview(for: item)
                     .padding(12)
             }
         }
-        .liquidGlassSurface(cornerRadius: 12)
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.border, lineWidth: 1))
+        .aiContentGroup()
     }
 
     @ViewBuilder private func livePreview(for item: AIComponentDescriptor) -> some View {
         switch item.name {
         case "AIMessage":
-            AIMessage(role: .assistant, metadata: AIMessageMetadata(author: "Assistant", modelName: "Gemini Neon"), surfaceStyle: .glass) {
+            AIMessage(role: .assistant, metadata: AIMessageMetadata(author: "Assistant", modelName: "Gemini Neon")) {
                 Text("Native SwiftUI message card with Liquid Glass styling.")
                     .font(.footnote)
             }
@@ -479,9 +463,6 @@ public struct AIComponentCatalog: View {
                     Text("#\(tag)")
                         .font(.caption2.monospaced())
                         .foregroundStyle(theme.muted)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 3)
-                        .background(theme.surface, in: Capsule())
                 }
             }
         }

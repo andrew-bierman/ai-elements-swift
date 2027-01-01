@@ -239,21 +239,15 @@ public struct AISchemaDisplay: View {
     }
 
     public var body: some View {
-        AILiquidGlassContainer(spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                headerButton
-                if isExpanded {
-                    Divider().overlay(theme.border)
-                    bodyContent
-                        .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
-                }
+        VStack(alignment: .leading, spacing: 0) {
+            headerButton
+            if isExpanded {
+                Divider()
+                bodyContent
+                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
             }
-            .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                    .stroke(theme.border, lineWidth: 1)
-            )
         }
+        .aiContentGroup()
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.18) : nil, value: isExpanded)
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.16) : nil, value: requiredOnly)
         .sensoryFeedback(.selection, trigger: isExpanded)
@@ -275,9 +269,6 @@ public struct AISchemaDisplay: View {
                 Text(summary.headline)
                     .font(.caption2)
                     .foregroundStyle(theme.muted)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(theme.surface, in: Capsule())
                 Spacer(minLength: 8)
                 AIIcon(.chevronDown, size: chevronSize)
                     .foregroundStyle(theme.muted)
@@ -302,11 +293,8 @@ public struct AISchemaDisplay: View {
                         Text(requiredOnly ? "Showing required only" : "Required only")
                             .font(.caption2.weight(.medium))
                             .foregroundStyle(requiredOnly ? theme.accent : theme.muted)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 5)
-                            .background(requiredOnly ? theme.accent.opacity(0.14) : theme.surface, in: Capsule())
                     }
-                    .buttonStyle(.plain)
+                    .aiChoiceButtonStyle(isSelected: requiredOnly)
                     .accessibilityAddTraits(requiredOnly ? [.isButton, .isSelected] : [.isButton])
                     Spacer()
                 }
@@ -335,9 +323,6 @@ public struct AISchemaDisplay: View {
                 Text(field.type.label)
                     .font(.caption2.monospaced())
                     .foregroundStyle(theme.accent)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(theme.accent.opacity(0.12), in: Capsule())
                 Text(field.isRequired ? "required" : "optional")
                     .font(.caption2.weight(.medium))
                     .foregroundStyle(field.isRequired ? .orange : theme.muted)
@@ -363,10 +348,6 @@ public struct AISchemaDisplay: View {
                             Text(verbatim: value)
                                 .font(.caption2.monospaced())
                                 .foregroundStyle(.primary)
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 2)
-                                .background(theme.surface, in: RoundedRectangle(cornerRadius: 5))
-                                .overlay(RoundedRectangle(cornerRadius: 5).stroke(theme.border, lineWidth: 0.5))
                         }
                     }
                 }
@@ -375,7 +356,6 @@ public struct AISchemaDisplay: View {
         .padding(10)
         .padding(.leading, CGFloat(clampedDepth) * 14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(theme.surface.opacity(depth == 0 ? 0.8 : 0.45), in: RoundedRectangle(cornerRadius: 8))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(field.name), \(field.type.label), \(field.isRequired ? "required" : "optional")")
     }

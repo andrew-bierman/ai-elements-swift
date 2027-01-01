@@ -209,7 +209,6 @@ public struct AICheckpoint: View {
     @Environment(\.aiElementsTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 15
-    @ScaledMetric(relativeTo: .body) private var contentPadding: CGFloat = 12
     @ScaledMetric(relativeTo: .body) private var spacing: CGFloat = 10
 
     public init(
@@ -288,13 +287,7 @@ public struct AICheckpoint: View {
                 actionRow
             }
         }
-        .padding(contentPadding)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-        .overlay(
-            RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                .stroke(status.isActive ? theme.accent.opacity(0.45) : theme.border, lineWidth: 1)
-        )
+        .aiContentGroup()
         .accessibilityElement(children: .contain)
         .accessibilityLabel(
             AICheckpointFormatting.accessibilitySummary(
@@ -330,9 +323,6 @@ public struct AICheckpoint: View {
                         Text(branchName)
                             .font(.caption2.weight(.medium))
                             .foregroundStyle(theme.accent)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(theme.accent.opacity(0.12), in: Capsule())
                     }
                 }
                 metadataRow
@@ -367,9 +357,6 @@ public struct AICheckpoint: View {
             Text(status.label)
                 .font(.caption.weight(.medium))
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background(theme.surface, in: Capsule())
         .foregroundStyle(statusTint)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Status: \(status.label)")

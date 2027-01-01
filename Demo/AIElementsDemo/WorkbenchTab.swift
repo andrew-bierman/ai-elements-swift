@@ -274,7 +274,7 @@ struct WorkbenchTab: View {
                         let isStreaming: Bool
 
                         var body: some View {
-                            AIMessage(role: .assistant, surfaceStyle: .glass) {
+                            AIMessage(role: .assistant) {
                                 AIStreamingText(markdown, state: isStreaming ? .streaming : .completed)
                             }
                             .padding()

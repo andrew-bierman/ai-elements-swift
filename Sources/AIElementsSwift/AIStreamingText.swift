@@ -129,10 +129,6 @@ public struct AIStreamingText: View {
                 .font(.caption2.monospacedDigit())
                 .foregroundStyle(theme.muted)
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 4)
-        .liquidGlassSurface(style: .clear, cornerRadius: 10)
-        .overlay(RoundedRectangle(cornerRadius: 10).stroke(theme.border, lineWidth: 0.5))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Streaming metrics: \(summary)")
     }
@@ -275,7 +271,6 @@ struct AIStreamingBlockRow: View, Equatable {
                         .font(.footnote.monospaced())
                         .padding(12)
                 }
-                .background(theme.surface, in: RoundedRectangle(cornerRadius: 8))
             }
 
         case .table(let rows):

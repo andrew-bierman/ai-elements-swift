@@ -111,7 +111,6 @@ public struct AIMessageActionBar: View {
     @Environment(\.aiElementsTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .caption) private var iconSize: CGFloat = 13
-    @ScaledMetric(relativeTo: .body) private var barCornerRadius: CGFloat = 22
 
     public init(
         copyText: String? = nil,
@@ -137,54 +136,46 @@ public struct AIMessageActionBar: View {
 
     public var body: some View {
         if hasAnyAction {
-            AILiquidGlassContainer(spacing: 4) {
-                HStack(spacing: 2) {
-                    if copyText != nil || onCopy != nil {
-                        copyButton
-                    }
-                    if let onRegenerate {
-                        actionButton(
-                            icon: .rotateCcw,
-                            label: "Regenerate response",
-                            hint: "Generate a new response"
-                        ) {
-                            selectionTrigger += 1
-                            onRegenerate()
-                        }
-                    }
-                    if let onEdit {
-                        actionButton(
-                            icon: .squarePen,
-                            label: "Edit message",
-                            hint: "Edit this message"
-                        ) {
-                            selectionTrigger += 1
-                            onEdit()
-                        }
-                    }
-                    if let feedback {
-                        feedbackButton(target: .positive, binding: feedback)
-                        feedbackButton(target: .negative, binding: feedback)
-                    }
-                    ForEach(customActions) { action in
-                        actionButton(
-                            icon: action.icon,
-                            label: action.title,
-                            hint: action.title,
-                            isActive: action.isProminent,
-                            isDisabled: action.isDisabled
-                        ) {
-                            selectionTrigger += 1
-                            onCustomAction?(action)
-                        }
+            HStack(spacing: 2) {
+                if copyText != nil || onCopy != nil {
+                    copyButton
+                }
+                if let onRegenerate {
+                    actionButton(
+                        icon: .rotateCcw,
+                        label: "Regenerate response",
+                        hint: "Generate a new response"
+                    ) {
+                        selectionTrigger += 1
+                        onRegenerate()
                     }
                 }
-                .padding(.horizontal, 4)
-                .liquidGlassSurface(style: .interactive, cornerRadius: barCornerRadius)
-                .overlay(
-                    RoundedRectangle(cornerRadius: barCornerRadius)
-                        .stroke(theme.border, lineWidth: 0.75)
-                )
+                if let onEdit {
+                    actionButton(
+                        icon: .squarePen,
+                        label: "Edit message",
+                        hint: "Edit this message"
+                    ) {
+                        selectionTrigger += 1
+                        onEdit()
+                    }
+                }
+                if let feedback {
+                    feedbackButton(target: .positive, binding: feedback)
+                    feedbackButton(target: .negative, binding: feedback)
+                }
+                ForEach(customActions) { action in
+                    actionButton(
+                        icon: action.icon,
+                        label: action.title,
+                        hint: action.title,
+                        isActive: action.isProminent,
+                        isDisabled: action.isDisabled
+                    ) {
+                        selectionTrigger += 1
+                        onCustomAction?(action)
+                    }
+                }
             }
             .sensoryFeedback(.success, trigger: copyTrigger)
             .sensoryFeedback(.selection, trigger: selectionTrigger)
@@ -208,7 +199,7 @@ public struct AIMessageActionBar: View {
             .frame(minWidth: theme.minimumInteractiveSize, minHeight: theme.minimumInteractiveSize)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
         .accessibilityLabel("Copy message")
         .accessibilityValue(isCopied ? "Copied" : "Not copied")
         .accessibilityHint("Copies the message text to the clipboard")
@@ -236,7 +227,7 @@ public struct AIMessageActionBar: View {
                 .frame(minWidth: theme.minimumInteractiveSize, minHeight: theme.minimumInteractiveSize)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
         .accessibilityLabel(label)
         .accessibilityValue(isSelected ? "Selected" : "Not selected")
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : [.isButton])
@@ -257,7 +248,7 @@ public struct AIMessageActionBar: View {
                 .frame(minWidth: theme.minimumInteractiveSize, minHeight: theme.minimumInteractiveSize)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
         .disabled(isDisabled)
         .accessibilityLabel(label)
         .accessibilityHint(hint)

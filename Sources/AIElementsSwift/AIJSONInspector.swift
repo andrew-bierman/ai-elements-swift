@@ -444,22 +444,16 @@ public struct AIJSONInspector: View {
     }
 
     public var body: some View {
-        AILiquidGlassContainer(spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                header
-                if parsedRoot != nil {
-                    Divider().overlay(theme.border)
-                    searchBar
-                }
-                Divider().overlay(theme.border)
-                treeContent
+        VStack(alignment: .leading, spacing: 0) {
+            header
+            if parsedRoot != nil {
+                Divider()
+                searchBar
             }
-            .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                    .stroke(theme.border, lineWidth: 1)
-            )
+            Divider()
+            treeContent
         }
+        .aiContentGroup()
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.16) : nil, value: copiedLabel)
         .sensoryFeedback(.selection, trigger: interactionTrigger)
         .sensoryFeedback(.success, trigger: copyTrigger)
@@ -640,9 +634,6 @@ public struct AIJSONInspector: View {
                 Text(row.kind.label)
                     .font(.caption2.weight(.medium))
                     .foregroundStyle(theme.muted)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(theme.surface, in: Capsule())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Copy JSON path \(row.path)")

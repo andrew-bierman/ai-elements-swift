@@ -290,39 +290,37 @@ public struct AIPromptComposer<LeadingTools: View, TrailingTools: View>: View {
     }
 
     private var footerBar: some View {
-        AILiquidGlassContainer(spacing: 6) {
-            HStack(spacing: 8) {
-                if let onAttach {
-                    Button {
-                        attachTrigger += 1
-                        onAttach()
-                    } label: {
-                        AIIcon(.paperclip, size: actionIconSize)
-                            .foregroundStyle(theme.muted)
-                            .frame(minWidth: theme.minimumInteractiveSize, minHeight: theme.minimumInteractiveSize)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(state.isDisabled)
-                    .accessibilityLabel("Attach file")
-                    .accessibilityHint("Add context or attachments to your message")
+        HStack(spacing: 8) {
+            if let onAttach {
+                Button {
+                    attachTrigger += 1
+                    onAttach()
+                } label: {
+                    AIIcon(.paperclip, size: actionIconSize)
+                        .foregroundStyle(theme.muted)
+                        .frame(minWidth: theme.minimumInteractiveSize, minHeight: theme.minimumInteractiveSize)
+                        .contentShape(Rectangle())
                 }
-
-                leadingTools
-
-                Spacer(minLength: 8)
-
-                if let counter = budget.label {
-                    Text(counter)
-                        .font(.caption2.monospacedDigit())
-                        .foregroundStyle(budget.isOverLimit ? .red : (budget.isNearLimit ? .orange : theme.muted))
-                        .accessibilityLabel("\(budget.characterCount) of \(budget.maxCharacters ?? 0) characters")
-                }
-
-                trailingTools
-
-                primaryButton
+                .buttonStyle(.plain)
+                .disabled(state.isDisabled)
+                .accessibilityLabel("Attach file")
+                .accessibilityHint("Add context or attachments to your message")
             }
+
+            leadingTools
+
+            Spacer(minLength: 8)
+
+            if let counter = budget.label {
+                Text(counter)
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(budget.isOverLimit ? .red : (budget.isNearLimit ? .orange : theme.muted))
+                    .accessibilityLabel("\(budget.characterCount) of \(budget.maxCharacters ?? 0) characters")
+            }
+
+            trailingTools
+
+            primaryButton
         }
     }
 
@@ -331,13 +329,8 @@ public struct AIPromptComposer<LeadingTools: View, TrailingTools: View>: View {
         case .send(let enabled):
             Button(action: submitIfAllowed) {
                 AIIcon(.arrowUp, size: actionIconSize)
-                    .foregroundStyle(enabled ? .white : theme.muted)
-                    .frame(width: 32, height: 32)
-                    .background(enabled ? theme.accent : theme.surface, in: Circle())
-                    .frame(minWidth: theme.minimumInteractiveSize, minHeight: theme.minimumInteractiveSize)
-                    .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .aiCircleButtonStyle(isProminent: true)
             .disabled(!enabled)
             .accessibilityLabel(AIPromptSubmissionPolicy.primaryActionAccessibilityLabel(for: primaryAction))
             .accessibilityHint(enabled ? "Sends your message" : "Enter a message or add an attachment to send")
@@ -348,13 +341,9 @@ public struct AIPromptComposer<LeadingTools: View, TrailingTools: View>: View {
                 onStop?()
             } label: {
                 AIIcon(.square, size: 12)
-                    .foregroundStyle(.white)
-                    .frame(width: 32, height: 32)
-                    .background(Color.red, in: Circle())
-                    .frame(minWidth: theme.minimumInteractiveSize, minHeight: theme.minimumInteractiveSize)
-                    .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .aiCircleButtonStyle(isProminent: true)
+            .tint(.red)
             .accessibilityLabel(AIPromptSubmissionPolicy.primaryActionAccessibilityLabel(for: primaryAction))
             .accessibilityHint("Stops the active response")
 

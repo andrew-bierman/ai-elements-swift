@@ -26,8 +26,6 @@ public struct AISourcePassage: View {
             HStack(alignment: .top, spacing: 10) {
                 Text("\(number)").font(.caption.monospaced())
                     .frame(minWidth: 22, minHeight: 22)
-                    .background(theme.surface, in: RoundedRectangle(cornerRadius: 5))
-                    .overlay(RoundedRectangle(cornerRadius: 5).stroke(theme.border, lineWidth: 1))
                 VStack(alignment: .leading, spacing: 4) {
                     Text(metadata).font(.caption.weight(.medium)).foregroundStyle(theme.muted)
                     Text(preview).font(.footnote).lineLimit(3)

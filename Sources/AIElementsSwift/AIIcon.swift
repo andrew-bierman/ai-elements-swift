@@ -202,7 +202,7 @@ public struct AIIcon: View, Equatable {
                 }
                 .padding(8)
                 .frame(maxWidth: .infinity)
-                .liquidGlassSurface(cornerRadius: 10)
+                .aiContentGroup()
             }
         }
         .padding(16)

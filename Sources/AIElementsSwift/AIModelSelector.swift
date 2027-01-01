@@ -69,7 +69,7 @@ public struct AIModelSelector: View {
         .padding(.vertical, rowVerticalPadding)
         .frame(minHeight: theme.minimumInteractiveSize)
         .contentShape(Rectangle())
-        .background(selected ? theme.accent.opacity(0.12) : Color.clear, in: RoundedRectangle(cornerRadius: 8))
+        .aiSelectionBackground(selected)
     }
 }
 
@@ -85,7 +85,6 @@ public struct AIModelSelector: View {
         onSelect: { _ in }
     )
     .padding(16)
-    .liquidGlassSurface()
     .padding(24)
     .frame(width: 320)
 }

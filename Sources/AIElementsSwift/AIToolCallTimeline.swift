@@ -112,23 +112,16 @@ public struct AIToolCallTimeline: View {
     }
 
     public var body: some View {
-        AILiquidGlassContainer(spacing: 0) {
-            Group {
-                if isLive {
-                    TimelineView(.periodic(from: .now, by: 1)) { context in
-                        timelineContent(now: context.date)
-                    }
-                } else {
-                    timelineContent(now: settledDate)
+        Group {
+            if isLive {
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    timelineContent(now: context.date)
                 }
+            } else {
+                timelineContent(now: settledDate)
             }
-            .padding(12)
-            .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                    .stroke(theme.border, lineWidth: 1)
-            )
         }
+        .aiContentGroup()
         .sensoryFeedback(.success, trigger: finishedCount)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Tool timeline")

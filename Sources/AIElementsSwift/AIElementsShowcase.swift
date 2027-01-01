@@ -286,8 +286,6 @@ private struct ConversationShowcase: View {
         VStack(spacing: 12) {
             AIConversation(items: messages) { message in
                 Text(message.text)
-                    .padding(10)
-                    .background(.quaternary, in: RoundedRectangle(cornerRadius: 10))
             }
             .frame(height: 320)
             Button("Add message") {

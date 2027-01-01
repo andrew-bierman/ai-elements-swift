@@ -127,13 +127,7 @@ public struct AIToolCall: View {
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
             }
         }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-        .overlay(
-            RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                .stroke(status == .failed ? Color.red.opacity(0.35) : theme.border, lineWidth: 1)
-        )
+        .aiContentGroup()
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.2) : nil, value: isExpanded)
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.18) : nil, value: copiedSection)
         .sensoryFeedback(.selection, trigger: isExpanded)
@@ -178,7 +172,6 @@ public struct AIToolCall: View {
             AIIcon(category.iconName, size: iconSize)
                 .foregroundStyle(status == .running ? theme.accent : theme.muted)
                 .frame(width: 28, height: 28)
-                .background(theme.surface, in: RoundedRectangle(cornerRadius: 8))
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(name)
@@ -223,9 +216,6 @@ public struct AIToolCall: View {
             }
         }
         .foregroundStyle(statusTint)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background(statusTint.opacity(0.12), in: Capsule())
     }
 
     // MARK: - Details
@@ -272,9 +262,6 @@ public struct AIToolCall: View {
                     .accessibilityLabel("\(argument.name): \(argument.displayValue)")
                 }
             }
-            .padding(10)
-            .background(theme.surface, in: RoundedRectangle(cornerRadius: 8))
-            .overlay(RoundedRectangle(cornerRadius: 8).stroke(theme.border, lineWidth: 0.75))
         }
     }
 
@@ -319,8 +306,6 @@ public struct AIToolCall: View {
                         .padding(10)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(theme.surface, in: RoundedRectangle(cornerRadius: 8))
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(theme.border, lineWidth: 0.75))
             }
 
             if truncatable && (preview.isTruncated || showFullOutput) {
@@ -360,9 +345,6 @@ public struct AIToolCall: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(10)
-        .background(Color.red.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.red.opacity(0.28), lineWidth: 1))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Tool error: \(message)")
     }
@@ -379,12 +361,8 @@ public struct AIToolCall: View {
                         Text("Retry")
                             .font(.footnote.weight(.medium))
                     }
-                    .padding(.horizontal, 12)
-                    .frame(minHeight: theme.minimumInteractiveSize)
-                    .liquidGlassSurface(style: .interactive, cornerRadius: 10)
-                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(theme.border, lineWidth: 0.75))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.bordered)
                 .accessibilityLabel("Retry \(name)")
             }
 
@@ -398,13 +376,8 @@ public struct AIToolCall: View {
                         Text("Cancel")
                             .font(.footnote.weight(.medium))
                     }
-                    .foregroundStyle(.red)
-                    .padding(.horizontal, 12)
-                    .frame(minHeight: theme.minimumInteractiveSize)
-                    .liquidGlassSurface(style: .interactive, cornerRadius: 10)
-                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.red.opacity(0.3), lineWidth: 0.75))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.bordered)
                 .accessibilityLabel("Cancel \(name)")
             }
         }
@@ -472,66 +445,56 @@ public struct AIToolCallGroup: View {
     }
 
     public var body: some View {
-        AILiquidGlassContainer(spacing: 8) {
-            VStack(alignment: .leading, spacing: 8) {
-                Button {
-                    isExpanded.toggle()
-                } label: {
-                    HStack(spacing: 8) {
-                        AIIcon(.wrench, size: 14)
-                            .foregroundStyle(groupSummary.runningCount > 0 ? theme.accent : theme.muted)
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(title ?? groupSummary.headline)
-                                .font(.footnote.weight(.semibold))
-                            Text(groupSummary.statusSummary)
-                                .font(.caption2)
-                                .foregroundStyle(theme.muted)
-                        }
-                        Spacer(minLength: 8)
-                        if let durationText = AIToolCallFormatter.durationLabel(groupSummary.totalDuration) {
-                            Text(durationText)
-                                .font(.caption2.monospacedDigit())
-                                .foregroundStyle(theme.muted)
-                        }
-                        AIIcon(.chevronDown, size: chevronSize)
+        VStack(alignment: .leading, spacing: 8) {
+            Button {
+                isExpanded.toggle()
+            } label: {
+                HStack(spacing: 8) {
+                    AIIcon(.wrench, size: 14)
+                        .foregroundStyle(groupSummary.runningCount > 0 ? theme.accent : theme.muted)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(title ?? groupSummary.headline)
+                            .font(.footnote.weight(.semibold))
+                        Text(groupSummary.statusSummary)
+                            .font(.caption2)
                             .foregroundStyle(theme.muted)
-                            .rotationEffect(.degrees(isExpanded ? 180 : 0))
                     }
-                    .padding(.horizontal, 12)
-                    .frame(minHeight: theme.minimumInteractiveSize)
-                    .liquidGlassSurface(style: .interactive, cornerRadius: theme.glassCornerRadius)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                            .stroke(theme.border, lineWidth: 1)
-                    )
-                    .contentShape(Rectangle())
+                    Spacer(minLength: 8)
+                    if let durationText = AIToolCallFormatter.durationLabel(groupSummary.totalDuration) {
+                        Text(durationText)
+                            .font(.caption2.monospacedDigit())
+                            .foregroundStyle(theme.muted)
+                    }
+                    AIIcon(.chevronDown, size: chevronSize)
+                        .foregroundStyle(theme.muted)
+                        .rotationEffect(.degrees(isExpanded ? 180 : 0))
                 }
-                .buttonStyle(.plain)
-                .sensoryFeedback(.selection, trigger: isExpanded)
-                .accessibilityLabel("\(title ?? groupSummary.headline), \(groupSummary.statusSummary)")
-                .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
-                .accessibilityHint("Toggle grouped tool calls")
+            }
+            .buttonStyle(.plain)
+            .sensoryFeedback(.selection, trigger: isExpanded)
+            .accessibilityLabel("\(title ?? groupSummary.headline), \(groupSummary.statusSummary)")
+            .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
+            .accessibilityHint("Toggle grouped tool calls")
 
-                if isExpanded {
-                    VStack(alignment: .leading, spacing: 8) {
-                        ForEach(items) { item in
-                            AIToolCall(
-                                name: item.name,
-                                status: item.status,
-                                category: item.category,
-                                summary: item.summary,
-                                duration: item.duration,
-                                arguments: item.arguments,
-                                rawInput: item.rawInput,
-                                output: item.output,
-                                error: item.error,
-                                onRetry: onRetry.map { handler in { handler(item) } },
-                                onCancel: onCancel.map { handler in { handler(item) } }
-                            )
-                        }
+            if isExpanded {
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(items) { item in
+                        AIToolCall(
+                            name: item.name,
+                            status: item.status,
+                            category: item.category,
+                            summary: item.summary,
+                            duration: item.duration,
+                            arguments: item.arguments,
+                            rawInput: item.rawInput,
+                            output: item.output,
+                            error: item.error,
+                            onRetry: onRetry.map { handler in { handler(item) } },
+                            onCancel: onCancel.map { handler in { handler(item) } }
+                        )
                     }
-                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
                 }
+                .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
             }
         }
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.2) : nil, value: isExpanded)

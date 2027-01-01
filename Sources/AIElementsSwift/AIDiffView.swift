@@ -733,13 +733,13 @@ public struct AIDiffView: View {
             } else if files.count == 1, let file = files.first {
                 singleFileHeader(file)
                 if !collapsedFileIDs.contains(file.id) {
-                    Rectangle().fill(theme.border).frame(height: 1)
+                    Divider()
                     fileDiffBody(file)
                 }
             } else {
                 multiFileHeader
                 ForEach(files) { file in
-                    Rectangle().fill(theme.border).frame(height: 1)
+                    Divider()
                     fileSectionSubheader(file)
                     if !collapsedFileIDs.contains(file.id) {
                         Rectangle().fill(theme.border.opacity(0.6)).frame(height: 1)
@@ -748,8 +748,6 @@ public struct AIDiffView: View {
                 }
             }
         }
-        .background(theme.surface, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.border, lineWidth: 1))
         .animation(
             AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.2) : nil,
             value: collapsedFileIDs
@@ -807,9 +805,7 @@ public struct AIDiffView: View {
             deltaBadges(additions: file.additions, deletions: file.deletions)
             toolbarControls
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 4)
-        .liquidGlassSurface(cornerRadius: 12)
+        .aiContentGroup()
     }
 
     private var multiFileHeader: some View {
@@ -828,9 +824,7 @@ public struct AIDiffView: View {
             deltaBadges(additions: summary.additions, deletions: summary.deletions)
             toolbarControls
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 4)
-        .liquidGlassSurface(cornerRadius: 12)
+        .aiContentGroup()
     }
 
     private func fileSectionSubheader(_ file: AIDiffFile) -> some View {
@@ -867,7 +861,7 @@ public struct AIDiffView: View {
             }
             .padding(.horizontal, padding)
             .frame(maxWidth: .infinity, minHeight: AIHIG.hitTargetSize(for: 0, minimum: theme.minimumInteractiveSize))
-            .background(theme.surface)
+            .background(.fill.quaternary)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -882,17 +876,11 @@ public struct AIDiffView: View {
                 Text("+\(additions)")
                     .font(.caption2.monospacedDigit().weight(.semibold))
                     .foregroundStyle(palette.addedAccent)
-                    .padding(.horizontal, 5)
-                    .padding(.vertical, 2)
-                    .background(palette.addedBackground, in: Capsule())
             }
             if deletions > 0 {
                 Text("-\(deletions)")
                     .font(.caption2.monospacedDigit().weight(.semibold))
                     .foregroundStyle(palette.removedAccent)
-                    .padding(.horizontal, 5)
-                    .padding(.vertical, 2)
-                    .background(palette.removedBackground, in: Capsule())
             }
         }
         .accessibilityHidden(true)

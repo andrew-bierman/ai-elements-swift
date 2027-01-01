@@ -112,7 +112,6 @@ public struct AIOpenInChat: View {
     @Environment(\.aiElementsTheme) private var theme
     @Environment(\.openURL) private var openURL
     @ScaledMetric(relativeTo: .caption) private var iconSize: CGFloat = 13
-    @ScaledMetric(relativeTo: .body) private var cornerRadius: CGFloat = 22
 
     public init(
         prompt: String,
@@ -155,7 +154,7 @@ public struct AIOpenInChat: View {
             } label: {
                 pillLabel(text: label ?? "Open in \(single.target.name)", icon: single.target.icon)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.bordered)
             .sensoryFeedback(.selection, trigger: actionTrigger)
             .accessibilityLabel(label ?? "Open in \(single.target.name)")
             .accessibilityHint("Opens this prompt in \(single.target.name)")
@@ -166,7 +165,7 @@ public struct AIOpenInChat: View {
             } label: {
                 pillLabel(text: label ?? "Open in…", icon: .arrowUpRight)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.bordered)
             .sensoryFeedback(.selection, trigger: actionTrigger)
             .sensoryFeedback(.success, trigger: copyTrigger)
             .accessibilityLabel(label ?? "Open in external chat")
@@ -186,14 +185,6 @@ public struct AIOpenInChat: View {
                 .font(.footnote.weight(.medium))
                 .lineLimit(1)
         }
-        .padding(.horizontal, 12)
-        .frame(minHeight: theme.minimumInteractiveSize)
-        .liquidGlassSurface(style: .interactive, cornerRadius: cornerRadius)
-        .overlay(
-            RoundedRectangle(cornerRadius: cornerRadius)
-                .stroke(theme.border, lineWidth: 0.75)
-        )
-        .contentShape(Rectangle())
     }
 
     private var popoverContent: some View {
@@ -227,14 +218,13 @@ public struct AIOpenInChat: View {
                     }
                     .padding(.horizontal, 10)
                     .frame(minHeight: theme.minimumInteractiveSize)
-                    .background(theme.surface, in: RoundedRectangle(cornerRadius: 10))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Open in \(entry.target.name)")
             }
 
-            Divider().overlay(theme.border)
+            Divider()
 
             Button(action: copyPrompt) {
                 HStack(spacing: 8) {

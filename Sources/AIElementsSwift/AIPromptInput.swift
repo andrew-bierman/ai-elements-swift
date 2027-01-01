@@ -2,9 +2,9 @@ import SwiftUI
 
 /// Visual chrome variants for `AIPromptInput`.
 public enum AIPromptSurfaceStyle: String, Equatable, Sendable, CaseIterable {
-    /// Default Liquid Glass input bar with subtle focus ring.
+    /// Default Liquid Glass input bar.
     case glass
-    /// Flat theme surface with a crisp border.
+    /// Flat system fill, for a composer inside other content.
     case bordered
     /// Higher-radius floating Liquid Glass dock suited for bottom chat composers.
     case floating
@@ -50,11 +50,6 @@ public struct AIPromptInput<Header: View, Editor: View, Footer: View>: View {
         self.footer = footer()
     }
 
-    private var strokeColor: Color {
-        if isDisabled { return theme.border.opacity(0.6) }
-        return isFocused ? theme.accent.opacity(0.55) : theme.border
-    }
-
     public var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             header
@@ -63,10 +58,6 @@ public struct AIPromptInput<Header: View, Editor: View, Footer: View>: View {
         }
         .padding(padding)
         .modifier(AIPromptInputSurfaceModifier(style: surfaceStyle))
-        .overlay(
-            RoundedRectangle(cornerRadius: surfaceStyle.cornerRadius)
-                .stroke(strokeColor, lineWidth: isFocused && !isDisabled ? 1.25 : 1)
-        )
         .opacity(isDisabled ? 0.65 : 1.0)
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.16) : nil, value: isFocused)
         .accessibilityLabel("Message input")
@@ -101,7 +92,7 @@ private struct AIPromptInputSurfaceModifier: ViewModifier {
         case .glass, .floating:
             content.liquidGlassSurface(cornerRadius: style.cornerRadius)
         case .bordered:
-            content.background(theme.surface, in: RoundedRectangle(cornerRadius: style.cornerRadius))
+            content.background(.fill.quaternary, in: .rect(cornerRadius: style.cornerRadius))
         }
     }
 }

@@ -516,16 +516,11 @@ public struct AIImagePreview<Content: View>: View {
         VStack(alignment: .leading, spacing: 0) {
             mediaCanvas
             if showsFooter {
-                Rectangle().fill(theme.border).frame(height: 1)
+                Divider()
                 footer
             }
         }
-        .background(theme.surface, in: RoundedRectangle(cornerRadius: theme.glassCornerRadius))
-        .clipShape(RoundedRectangle(cornerRadius: theme.glassCornerRadius))
-        .overlay(
-            RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                .stroke(theme.border, lineWidth: 1)
-        )
+        .clipShape(.rect(cornerRadius: theme.glassCornerRadius))
         .animation(
             AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.2) : nil,
             value: state
@@ -620,7 +615,7 @@ public struct AIImagePreview<Content: View>: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(theme.surface)
+        .background(.fill.quaternary)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(state.accessibilityLabel)
     }
@@ -644,13 +639,8 @@ public struct AIImagePreview<Content: View>: View {
                         Text("Retry")
                             .font(.caption.weight(.semibold))
                     }
-                    .foregroundStyle(theme.accent)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .liquidGlassSurface(style: .interactive, cornerRadius: 999)
-                    .overlay(Capsule().stroke(theme.border, lineWidth: 1))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.bordered)
                 .frame(minHeight: theme.minimumInteractiveSize)
                 .sensoryFeedback(.selection, trigger: retryTrigger)
                 .accessibilityLabel("Retry image")
@@ -660,7 +650,7 @@ public struct AIImagePreview<Content: View>: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(theme.surface)
+        .background(.fill.quaternary)
     }
 
     private func overlayBadgePill(_ text: String) -> some View {
@@ -669,8 +659,7 @@ public struct AIImagePreview<Content: View>: View {
             .foregroundStyle(.primary)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
-            .liquidGlassSurface(style: .regular, cornerRadius: 999)
-            .overlay(Capsule().stroke(theme.border, lineWidth: 1))
+            .background(.regularMaterial, in: .capsule)
             .padding(10)
             .accessibilityHidden(true)
     }
@@ -685,8 +674,7 @@ public struct AIImagePreview<Content: View>: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
-        .liquidGlassSurface(style: .regular, cornerRadius: 999)
-        .overlay(Capsule().stroke(theme.border, lineWidth: 1))
+        .background(.regularMaterial, in: .capsule)
         .padding(10)
         .transition(.opacity)
         .accessibilityHidden(true)
@@ -740,7 +728,6 @@ public struct AIImagePreview<Content: View>: View {
             }
         }
         .liquidGlassSurface(style: .interactive, cornerRadius: 999)
-        .overlay(Capsule().stroke(theme.border, lineWidth: 1))
         .padding(10)
         .sensoryFeedback(.success, trigger: copyTrigger)
         .sensoryFeedback(.success, trigger: saveTrigger)
@@ -883,7 +870,7 @@ public struct AIImagePreviewContent: View {
                         }
                         .padding(16)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(theme.surface)
+                        .background(.fill.quaternary)
 
                     case .success(let image):
                         image
@@ -908,13 +895,8 @@ public struct AIImagePreviewContent: View {
                                     Text("Retry")
                                         .font(.caption.weight(.semibold))
                                 }
-                                .foregroundStyle(theme.accent)
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 6)
-                                .liquidGlassSurface(style: .interactive, cornerRadius: 999)
-                                .overlay(Capsule().stroke(theme.border, lineWidth: 1))
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.bordered)
                             .frame(minHeight: theme.minimumInteractiveSize)
                             .sensoryFeedback(.selection, trigger: localReloadToken)
                             .accessibilityLabel("Retry loading image")
@@ -923,7 +905,7 @@ public struct AIImagePreviewContent: View {
                         }
                         .padding(16)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(theme.surface)
+                        .background(.fill.quaternary)
 
                     @unknown default:
                         EmptyView()
@@ -940,7 +922,7 @@ public struct AIImagePreviewContent: View {
                 }
                 .padding(16)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(theme.surface)
+                .background(.fill.quaternary)
             }
 
         case .placeholder:
@@ -952,7 +934,7 @@ public struct AIImagePreviewContent: View {
                     .foregroundStyle(theme.muted)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(theme.surface)
+            .background(.fill.quaternary)
         }
     }
 }

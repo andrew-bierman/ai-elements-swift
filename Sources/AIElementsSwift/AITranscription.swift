@@ -228,22 +228,16 @@ public struct AITranscription: View {
     }
 
     public var body: some View {
-        AILiquidGlassContainer(spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                header
-                if showsSearch || speakers.count > 1 {
-                    Divider().overlay(theme.border)
-                    controlsBar
-                }
-                Divider().overlay(theme.border)
-                transcriptList
+        VStack(alignment: .leading, spacing: 0) {
+            header
+            if showsSearch || speakers.count > 1 {
+                Divider()
+                controlsBar
             }
-            .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                    .stroke(theme.border, lineWidth: 1)
-            )
+            Divider()
+            transcriptList
         }
+        .aiContentGroup()
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.16) : nil, value: isCopied)
         .sensoryFeedback(.success, trigger: copyTrigger)
         .sensoryFeedback(.selection, trigger: selectTrigger)
@@ -261,9 +255,6 @@ public struct AITranscription: View {
             Text("\(filteredSegments.count)")
                 .font(.caption2.monospacedDigit())
                 .foregroundStyle(theme.muted)
-                .padding(.horizontal, 6)
-                .padding(.vertical, 2)
-                .background(theme.surface, in: Capsule())
             Spacer(minLength: 8)
             if !segments.isEmpty {
                 Button(action: copyExport) {
@@ -309,9 +300,6 @@ public struct AITranscription: View {
                         .accessibilityLabel("Clear transcript search")
                     }
                 }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .background(theme.surface, in: RoundedRectangle(cornerRadius: 8))
             }
 
             if speakers.count > 1 {
@@ -339,11 +327,8 @@ public struct AITranscription: View {
             Text(title)
                 .font(.caption2.weight(isSelected ? .semibold : .medium))
                 .foregroundStyle(isSelected ? theme.accent : theme.muted)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
-                .background(isSelected ? theme.accent.opacity(0.14) : theme.surface, in: Capsule())
         }
-        .buttonStyle(.plain)
+        .aiChoiceButtonStyle(isSelected: isSelected)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : [.isButton])
     }
 
@@ -389,14 +374,7 @@ public struct AITranscription: View {
         }
         .padding(10)
         .frame(minHeight: theme.minimumInteractiveSize)
-        .background(
-            isActive ? theme.accent.opacity(0.12) : theme.surface,
-            in: RoundedRectangle(cornerRadius: 10)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 10)
-                .stroke(isActive ? theme.accent.opacity(0.4) : Color.clear, lineWidth: 1)
-        )
+        .aiSelectionBackground(isActive)
         .contentShape(Rectangle())
 
         return Group {

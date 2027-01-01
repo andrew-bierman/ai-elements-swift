@@ -48,8 +48,8 @@ public struct AICommandMenu: View {
             Divider().opacity(0.35)
             content(sections: currentSections)
         }
-        .frame(width: 320)
-        .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
+        .frame(maxWidth: 320)
+        .aiContentGroup()
         .onAppear { syncSelection() }
         .onChange(of: query) { _, _ in syncSelection() }
         .aiNavigationKeyHandlers(
@@ -105,7 +105,6 @@ public struct AICommandMenu: View {
         }
         .padding(.horizontal, 10)
         .frame(minHeight: 34)
-        .background(theme.surface, in: RoundedRectangle(cornerRadius: 10))
         .padding(.horizontal, 10)
         .padding(.bottom, 8)
     }
@@ -147,7 +146,6 @@ public struct AICommandMenu: View {
             Text(category.title)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(theme.muted)
-                .textCase(.uppercase)
         }
         .padding(.horizontal, 10)
         .padding(.top, 6)
@@ -176,18 +174,12 @@ public struct AICommandMenu: View {
                     Text(shortcut)
                         .font(.caption.monospaced())
                         .foregroundStyle(theme.muted)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(theme.surface, in: RoundedRectangle(cornerRadius: 6))
                 }
             }
             .padding(.horizontal, 10)
             .frame(minHeight: minimumRowHeight)
             .contentShape(Rectangle())
-            .background(
-                isHighlighted ? theme.surface : Color.clear,
-                in: RoundedRectangle(cornerRadius: 10)
-            )
+            .aiSelectionBackground(isHighlighted)
         }
         .buttonStyle(.plain)
         .disabled(!item.isEnabled)

@@ -833,11 +833,9 @@ public struct AIStackTrace: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             header
-            Rectangle().fill(theme.border).frame(height: 1)
+            Divider()
             frameList
         }
-        .background(theme.surface, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.border, lineWidth: 1))
         .animation(
             AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.2) : nil,
             value: showAllFrames
@@ -887,9 +885,7 @@ public struct AIStackTrace: View {
 
             headerControls
         }
-        .padding(.horizontal, padding)
-        .padding(.vertical, 10)
-        .liquidGlassSurface(cornerRadius: 12)
+        .aiContentGroup()
     }
 
     private var frameCountSummary: some View {
@@ -1005,7 +1001,6 @@ public struct AIStackTrace: View {
                 }
                 .padding(.horizontal, padding)
                 .frame(maxWidth: .infinity, minHeight: AIHIG.hitTargetSize(for: 0, minimum: theme.minimumInteractiveSize), alignment: .leading)
-                .background(theme.surface)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -1015,7 +1010,7 @@ public struct AIStackTrace: View {
 
             if isExpanded {
                 ForEach(frames) { frame in
-                    Rectangle().fill(theme.border.opacity(0.4)).frame(height: 1)
+                    Divider()
                     frameRow(frame)
                 }
             }
@@ -1043,20 +1038,11 @@ public struct AIStackTrace: View {
                         Text(module)
                             .font(.caption2.weight(.medium))
                             .foregroundStyle(frame.origin.isDimmed ? theme.muted : theme.accent)
-                            .padding(.horizontal, 5)
-                            .padding(.vertical, 1)
-                            .background(
-                                (frame.origin.isDimmed ? theme.border : theme.accent.opacity(0.12)),
-                                in: Capsule()
-                            )
                             .lineLimit(1)
                     } else if frame.origin.isDimmed {
                         Text(frame.origin.label)
                             .font(.caption2.weight(.medium))
                             .foregroundStyle(theme.muted)
-                            .padding(.horizontal, 5)
-                            .padding(.vertical, 1)
-                            .background(theme.border.opacity(0.7), in: Capsule())
                     }
                 }
 

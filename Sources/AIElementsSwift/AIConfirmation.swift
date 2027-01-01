@@ -152,7 +152,6 @@ public struct AIConfirmation: View {
     @Environment(\.aiElementsTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 16
-    @ScaledMetric(relativeTo: .body) private var contentPadding: CGFloat = 12
     @ScaledMetric(relativeTo: .body) private var spacing: CGFloat = 10
 
     public init(
@@ -191,9 +190,7 @@ public struct AIConfirmation: View {
             if isEditing { editor }
             actionRow
         }
-        .padding(contentPadding)
-        .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-        .overlay(RoundedRectangle(cornerRadius: theme.glassCornerRadius).stroke(theme.border, lineWidth: 1))
+        .aiContentGroup()
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Approval request for \(toolName)")
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.2) : nil, value: state)
@@ -219,8 +216,6 @@ public struct AIConfirmation: View {
             AIIcon(state.iconName, size: 12)
             Text(state.label).font(.caption.weight(.medium))
         }
-        .padding(.horizontal, 8).padding(.vertical, 4)
-        .background(theme.surface, in: Capsule())
         .foregroundStyle(stateTint)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Status: \(state.label)")
@@ -263,11 +258,8 @@ public struct AIConfirmation: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Edit input").font(.caption.weight(.semibold)).foregroundStyle(theme.muted)
             TextField("Input", text: $editedInput, axis: .vertical)
-                .aiPlainTextFieldStyle()
+                .aiTextFieldStyle()
                 .font(.footnote.monospaced())
-                .padding(8)
-                .background(theme.surface, in: RoundedRectangle(cornerRadius: 8))
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(theme.border, lineWidth: 1))
                 .accessibilityLabel("Input")
                 .accessibilityHint("Edit the value before sending it back")
         }

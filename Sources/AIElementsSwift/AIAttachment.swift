@@ -30,10 +30,8 @@ public struct AIAttachment: View {
             .accessibilityHint("Removes this attachment")
             .accessibilityAddTraits(.isButton)
         }
-        .padding(.leading, 10)
-        .padding(.trailing, 4)
-        .liquidGlassSurface(style: .interactive, cornerRadius: 10)
-        .overlay(RoundedRectangle(cornerRadius: 10).stroke(theme.border, lineWidth: 1))
+        .aiContentGroup()
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 

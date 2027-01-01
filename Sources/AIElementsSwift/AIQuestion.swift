@@ -208,7 +208,6 @@ public struct AIQuestion: View {
     @Environment(\.aiElementsTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 16
-    @ScaledMetric(relativeTo: .body) private var contentPadding: CGFloat = 14
     @ScaledMetric(relativeTo: .body) private var spacing: CGFloat = 12
 
     public init(
@@ -271,13 +270,7 @@ public struct AIQuestion: View {
                 actionRow
             }
         }
-        .padding(contentPadding)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-        .overlay(
-            RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                .stroke(theme.border, lineWidth: 1)
-        )
+        .aiContentGroup()
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Clarification question: \(title)")
         .animation(
@@ -316,9 +309,6 @@ public struct AIQuestion: View {
             Text(status.label)
                 .font(.caption.weight(.medium))
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background(theme.surface, in: Capsule())
         .foregroundStyle(statusTint)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Status: \(status.label)")
@@ -365,14 +355,7 @@ public struct AIQuestion: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 10)
             .frame(minHeight: AIHIG.hitTargetSize(for: 0))
-            .background(
-                isSelected ? theme.accent.opacity(0.10) : theme.surface,
-                in: RoundedRectangle(cornerRadius: 10)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 10)
-                    .stroke(isSelected ? theme.accent.opacity(0.5) : theme.border, lineWidth: 1)
-            )
+            .aiSelectionBackground(isSelected)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -390,15 +373,8 @@ public struct AIQuestion: View {
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(theme.muted)
             TextField(freeformPlaceholder, text: $freeformText, axis: .vertical)
-                .aiPlainTextFieldStyle()
+                .aiTextFieldStyle()
                 .font(.subheadline)
-                .padding(10)
-                .frame(minHeight: AIHIG.hitTargetSize(for: 0))
-                .background(theme.surface, in: RoundedRectangle(cornerRadius: 10))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 10)
-                        .stroke(theme.border, lineWidth: 1)
-                )
                 .accessibilityLabel("Additional input")
                 .accessibilityHint("Optional freeform response")
         }
@@ -414,8 +390,6 @@ public struct AIQuestion: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(10)
-        .background(theme.surface, in: RoundedRectangle(cornerRadius: 10))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(status.label): \(summaryText)")
     }

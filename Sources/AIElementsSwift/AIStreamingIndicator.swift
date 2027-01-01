@@ -70,8 +70,6 @@ public struct AIStreamingIndicator: View {
     @Environment(\.aiElementsTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .footnote) private var iconSize: CGFloat = 14
-    @ScaledMetric(relativeTo: .footnote) private var hPadding: CGFloat = 12
-    @ScaledMetric(relativeTo: .footnote) private var vPadding: CGFloat = 8
 
     public init(phase: AIStreamingPhase, startedAt: Date, finishedAt: Date? = nil, detail: String? = nil) {
         self.phase = phase
@@ -115,10 +113,6 @@ public struct AIStreamingIndicator: View {
                 .foregroundStyle(theme.muted)
                 .accessibilityHidden(true)
         }
-        .padding(.horizontal, hPadding)
-        .padding(.vertical, vPadding)
-        .liquidGlassSurface(cornerRadius: 999)
-        .overlay(Capsule().stroke(theme.border, lineWidth: 1))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
         .accessibilityValue(AIStreamingElapsed.spoken(elapsed))

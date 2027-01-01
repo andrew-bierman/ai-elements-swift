@@ -130,7 +130,6 @@ struct ChatTab: View {
             AIMessage(
                 role: .assistant,
                 metadata: AIMessageMetadata(author: "AI Elements", modelName: turn.modelName, timestamp: turn.timestamp),
-                surfaceStyle: .glass,
                 actionBar: actionBar(for: turn)
             ) {
                 VStack(alignment: .leading, spacing: 10) {
@@ -138,8 +137,7 @@ struct ChatTab: View {
                         AIReasoning(
                             summary: reasoning,
                             state: turn.reasoningState,
-                            elapsedSeconds: turn.reasoningSeconds,
-                            surfaceStyle: .glass
+                            elapsedSeconds: turn.reasoningSeconds
                         )
                     }
                     if !turn.tools.isEmpty {

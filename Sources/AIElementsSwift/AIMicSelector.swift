@@ -305,30 +305,24 @@ public struct AIMicSelector: View {
     }
 
     public var body: some View {
-        AILiquidGlassContainer(spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                header
-                if !permission.isAuthorized {
-                    Divider().overlay(theme.border)
-                    permissionBanner
-                }
-                if let level = resolvedLevel, permission.isAuthorized {
-                    Divider().overlay(theme.border)
-                    levelMeterBar(level: isMuted ? 0 : level)
-                }
-                if devices.count >= 4 {
-                    Divider().overlay(theme.border)
-                    searchBar
-                }
-                Divider().overlay(theme.border)
-                deviceList
+        VStack(alignment: .leading, spacing: 0) {
+            header
+            if !permission.isAuthorized {
+                Divider()
+                permissionBanner
             }
-            .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                    .stroke(theme.border, lineWidth: 1)
-            )
+            if let level = resolvedLevel, permission.isAuthorized {
+                Divider()
+                levelMeterBar(level: isMuted ? 0 : level)
+            }
+            if devices.count >= 4 {
+                Divider()
+                searchBar
+            }
+            Divider()
+            deviceList
         }
+        .aiContentGroup()
         .sensoryFeedback(.selection, trigger: selectionTrigger)
         .sensoryFeedback(.impact(flexibility: .soft), trigger: muteTrigger)
         .sensoryFeedback(.selection, trigger: refreshTrigger)
@@ -418,7 +412,6 @@ public struct AIMicSelector: View {
         }
         .padding(.horizontal, padding)
         .padding(.vertical, 6)
-        .background(Color.orange.opacity(0.08))
     }
 
     private func levelMeterBar(level: Double) -> some View {
@@ -534,17 +527,11 @@ public struct AIMicSelector: View {
                             Text("Default")
                                 .font(.caption2.weight(.medium))
                                 .foregroundStyle(theme.accent)
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 2)
-                                .background(theme.accent.opacity(0.14), in: Capsule())
                         }
                         if !device.isAvailable {
                             Text("Offline")
                                 .font(.caption2.weight(.medium))
                                 .foregroundStyle(theme.muted)
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 2)
-                                .background(theme.surface, in: Capsule())
                         }
                     }
 
@@ -565,14 +552,7 @@ public struct AIMicSelector: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
             .frame(minHeight: theme.minimumInteractiveSize)
-            .background(
-                isSelected ? theme.accent.opacity(0.12) : Color.clear,
-                in: RoundedRectangle(cornerRadius: 10)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 10)
-                    .stroke(isSelected ? theme.accent.opacity(0.35) : Color.clear, lineWidth: 1)
-            )
+            .aiSelectionBackground(isSelected)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

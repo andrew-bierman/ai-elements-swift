@@ -346,22 +346,16 @@ public struct AIFileTree: View {
     }
 
     public var body: some View {
-        AILiquidGlassContainer(spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                header
-                if showsSearch {
-                    Rectangle().fill(theme.border).frame(height: 1)
-                    searchBar
-                }
-                Rectangle().fill(theme.border).frame(height: 1)
-                treeContent
+        VStack(alignment: .leading, spacing: 0) {
+            header
+            if showsSearch {
+                Divider()
+                searchBar
             }
-            .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                    .stroke(theme.border, lineWidth: 1)
-            )
+            Divider()
+            treeContent
         }
+        .aiContentGroup()
         .sensoryFeedback(.selection, trigger: interactionTrigger)
     }
 
@@ -382,9 +376,6 @@ public struct AIFileTree: View {
             Text("\(counts.files) \(counts.files == 1 ? "file" : "files")")
                 .font(.caption2.monospacedDigit())
                 .foregroundStyle(theme.muted)
-                .padding(.horizontal, 6)
-                .padding(.vertical, 2)
-                .background(theme.border.opacity(0.6), in: Capsule())
 
             Spacer(minLength: 8)
 
@@ -506,14 +497,11 @@ public struct AIFileTree: View {
                     Text(badge)
                         .font(.caption2.weight(.semibold).monospaced())
                         .foregroundStyle(theme.muted)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(theme.border.opacity(0.6), in: Capsule())
                 }
             }
             .padding(.horizontal, 12)
             .frame(minHeight: AIHIG.hitTargetSize(for: 32, minimum: theme.minimumInteractiveSize))
-            .background(isSelected ? theme.accent.opacity(0.14) : Color.clear)
+            .aiSelectionBackground(isSelected)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

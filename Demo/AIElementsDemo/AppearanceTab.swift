@@ -136,8 +136,7 @@ struct AppearanceTab: View {
                 }
                 AIMessage(
                     role: .assistant,
-                    metadata: AIMessageMetadata(author: "AI Elements", modelName: "Nova 4"),
-                    surfaceStyle: .glass
+                    metadata: AIMessageMetadata(author: "AI Elements", modelName: "Nova 4")
                 ) {
                     Text("Theme tokens flow through every component — messages, prompts, tools, and cards.")
                         .font(.callout)
@@ -146,7 +145,7 @@ struct AppearanceTab: View {
                     Text("Show me the current preset.").font(.callout)
                 }
                 AICodeBlock(
-                    "AIMessage(role: .assistant, surfaceStyle: .glass) {\n    Text(\"Hello\")\n}",
+                    "AIMessage(role: .assistant) {\n    Text(\"Hello\")\n}",
                     language: .swift,
                     title: "Hello.swift",
                     showsLineNumbers: false
