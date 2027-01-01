@@ -29,16 +29,8 @@ struct AISourcesGrouperTests {
         #expect(AISourcesGrouper.uniqueDomains(sampleSources) == ["developer.apple.com", "swift.org"])
     }
 
-    @Test("Computes domain badge overflow and summary labels cleanly")
-    func overflowAndSummary() {
-        let split = AISourcesGrouper.overflowDomains(["a.com", "b.com", "c.com", "d.com", "e.com"], limit: 3)
-        #expect(split.visible == ["a.com", "b.com", "c.com"])
-        #expect(split.overflowCount == 2)
-
-        let noOverflow = AISourcesGrouper.overflowDomains(["a.com", "b.com"], limit: 3)
-        #expect(noOverflow.visible == ["a.com", "b.com"])
-        #expect(noOverflow.overflowCount == 0)
-
+    @Test("Summarizes sources and domains")
+    func summaryLabels() {
         #expect(AISourcesGrouper.summaryLabel(sourceCount: 0, domainCount: 0) == "No sources")
         #expect(AISourcesGrouper.summaryLabel(sourceCount: 1, domainCount: 1) == "1 source")
         #expect(AISourcesGrouper.summaryLabel(sourceCount: 3, domainCount: 1) == "3 sources")

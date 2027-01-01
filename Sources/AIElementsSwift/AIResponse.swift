@@ -5,7 +5,6 @@ public struct AIResponse: View {
     private let blocks: [AIMarkdownBlock]
     private let inlineContent: ((String) -> AttributedString)?
     @Environment(\.aiElementsTheme) private var theme
-    @ScaledMetric(relativeTo: .body) private var cellPadding: CGFloat = 10
 
     /// Supply inlineContent to enforce host-specific link policies or render citations.
     /// Link activation follows SwiftUI's openURL environment. This view loads no remote media.
@@ -30,22 +29,7 @@ public struct AIResponse: View {
                 case .line(let line):
                     lineView(line)
                 case .table(let rows):
-                    ScrollView(.horizontal) {
-                        Grid(alignment: .topLeading, horizontalSpacing: 0, verticalSpacing: 0) {
-                            ForEach(Array(rows.enumerated()), id: \.offset) { index, cells in
-                                GridRow {
-                                    ForEach(Array(cells.enumerated()), id: \.offset) { _, cell in
-                                        Text(attributed(cell))
-                                            .font(.callout.weight(index == 0 ? .semibold : .regular))
-                                            .frame(minWidth: 120, maxWidth: 240, alignment: .leading)
-                                            .padding(cellPadding)
-                                            .background(index == 0 ? theme.surface.opacity(0.7) : theme.surface)
-                                            .overlay(Rectangle().stroke(theme.border, lineWidth: 0.5))
-                                    }
-                                }
-                            }
-                        }.clipShape(RoundedRectangle(cornerRadius: 8))
-                    }.padding(.vertical, 4)
+                    AIMarkdownTable(rows: rows.map { $0.map(attributed) })
                 }
             }
         }.lineSpacing(4).aiTextSelectionEnabled()

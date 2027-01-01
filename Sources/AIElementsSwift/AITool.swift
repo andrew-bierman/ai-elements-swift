@@ -54,21 +54,21 @@ public struct AITool: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, 10)
         } label: {
-            HStack(spacing: 8) {
-                AIIcon(.wrench, size: iconSize).foregroundStyle(theme.muted)
-                Text(title).font(.footnote.weight(.medium))
-                Spacer(minLength: 8)
+            AIAdaptiveRow {
+                HStack(spacing: 8) {
+                    AIIcon(.wrench, size: iconSize).foregroundStyle(theme.muted)
+                    Text(title).font(.footnote.weight(.medium)).multilineTextAlignment(.leading)
+                }
+            } details: {
                 HStack(spacing: 4) {
                     AIExecutionIndicator(state: state).accessibilityHidden(true)
                     Text(state.label).font(.caption).foregroundStyle(theme.muted)
                 }
             }
+            .foregroundStyle(.primary)
             .accessibilityElement(children: .combine)
         }
-        .disclosureGroupStyle(AIElementsDisclosureStyle())
-        .padding(12)
-        .liquidGlassSurface(cornerRadius: 10)
-        .overlay(RoundedRectangle(cornerRadius: 10).stroke(theme.border, lineWidth: 1))
+        .aiContentGroup()
     }
 
     @ViewBuilder private func section(_ title: String, text: String?) -> some View {

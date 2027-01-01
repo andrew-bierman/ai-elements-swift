@@ -39,14 +39,8 @@ public struct AICodeBlock: View {
 
     @State private var isWrapped: Bool
     @State private var showsLineNumbers: Bool
-    @State private var isCopied: Bool
-    @State private var copyTrigger = 0
-    @State private var wrapTrigger = 0
-    @State private var numberTrigger = 0
-    @State private var resetTask: Task<Void, Never>?
 
     @Environment(\.aiElementsTheme) private var theme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .footnote) private var iconSize: CGFloat = 13
 
     public init(
@@ -64,23 +58,14 @@ public struct AICodeBlock: View {
         self.tokenizedLines = code.isEmpty ? [] : AICodeTokenizer.lines(code, language: language)
         _isWrapped = State(initialValue: lineWrap)
         _showsLineNumbers = State(initialValue: showsLineNumbers)
-        _isCopied = State(initialValue: false)
     }
 
     public var body: some View {
-        AILiquidGlassContainer(spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                header
-                Rectangle().fill(theme.border).frame(height: 1)
-                content
-            }
-            .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                    .stroke(theme.border, lineWidth: 1)
-            )
+        VStack(alignment: .leading, spacing: 4) {
+            header
+            content
         }
-        .onDisappear { resetTask?.cancel() }
+        .aiContentGroup()
     }
 
     // MARK: - Header
@@ -94,7 +79,6 @@ public struct AICodeBlock: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(title ?? language.displayName)
                     .font(.footnote.weight(.semibold))
-                    .lineLimit(1)
                 if title != nil {
                     Text(language.displayName)
                         .font(.caption2)
@@ -102,67 +86,26 @@ public struct AICodeBlock: View {
                 }
             }
             Spacer(minLength: 8)
-            if isCopied {
-                Text("Copied")
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(theme.accent)
-                    .transition(.opacity)
-            }
             controls
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.2) : nil, value: isCopied)
     }
 
+    /// Copy stays in reach; the two display options live in a menu.
     private var controls: some View {
         HStack(spacing: 0) {
-            controlButton(
-                systemName: "text.justify.left",
-                label: isWrapped ? "Disable line wrap" : "Wrap lines",
-                value: isWrapped ? "On" : "Off",
-                isActive: isWrapped
-            ) {
-                wrapTrigger += 1
-                isWrapped.toggle()
+            AICopyButton(label: "Copy Code") { code }
+            Menu {
+                Toggle("Wrap Lines", systemImage: "text.justify.left", isOn: $isWrapped)
+                Toggle("Line Numbers", systemImage: "number", isOn: $showsLineNumbers)
+            } label: {
+                Label("Display Options", systemImage: "ellipsis")
+                    .labelStyle(.iconOnly)
+                    .frame(minWidth: theme.minimumInteractiveSize, minHeight: theme.minimumInteractiveSize)
+                    .contentShape(Rectangle())
             }
-            controlButton(
-                systemName: "number",
-                label: showsLineNumbers ? "Hide line numbers" : "Show line numbers",
-                value: showsLineNumbers ? "On" : "Off",
-                isActive: showsLineNumbers
-            ) {
-                numberTrigger += 1
-                showsLineNumbers.toggle()
-            }
-            controlButton(
-                systemName: isCopied ? "checkmark" : "doc.on.doc",
-                label: "Copy code",
-                value: isCopied ? "Copied" : "Not copied",
-                isActive: isCopied
-            ) {
-                copy()
-            }
+            .aiBorderlessMenuStyle()
+            .fixedSize()
         }
-        .sensoryFeedback(.selection, trigger: wrapTrigger)
-        .sensoryFeedback(.selection, trigger: numberTrigger)
-        .sensoryFeedback(.success, trigger: copyTrigger)
-    }
-
-    private func controlButton(systemName: String, label: String, value: String,
-                               isActive: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: systemName)
-                .font(.system(size: iconSize, weight: .medium))
-                .foregroundStyle(isActive ? theme.accent : theme.muted)
-                .frame(width: 28, height: 28)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .frame(minWidth: theme.minimumInteractiveSize, minHeight: theme.minimumInteractiveSize)
-        .accessibilityLabel(label)
-        .accessibilityValue(value)
-        .accessibilityAddTraits(.isButton)
     }
 
     // MARK: - Content
@@ -172,7 +115,6 @@ public struct AICodeBlock: View {
             Text("No code to display")
                 .font(.footnote)
                 .foregroundStyle(theme.muted)
-                .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
         } else {
             if isWrapped {
@@ -181,16 +123,14 @@ public struct AICodeBlock: View {
                         lineRow(index: index, tokens: tokens)
                     }
                 }
-                .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
             } else {
-                ScrollView(.horizontal, showsIndicators: false) {
+                ScrollView(.horizontal) {
                     LazyVStack(alignment: .leading, spacing: 2) {
                         ForEach(Array(tokenizedLines.enumerated()), id: \.offset) { index, tokens in
                             lineRow(index: index, tokens: tokens)
                         }
                     }
-                    .padding(12)
                 }
             }
         }
@@ -232,19 +172,6 @@ public struct AICodeBlock: View {
         }
     }
 
-    // MARK: - Actions
-
-    private func copy() {
-        AIPasteboard.copy(code)
-        copyTrigger += 1
-        isCopied = true
-        resetTask?.cancel()
-        resetTask = Task { @MainActor in
-            try? await Task.sleep(for: .seconds(2))
-            guard !Task.isCancelled else { return }
-            isCopied = false
-        }
-    }
 }
 
 #if DEBUG

@@ -24,7 +24,6 @@ public struct AIReasoning: View {
     private let elapsedSeconds: TimeInterval?
     private let steps: [AIReasoningStep]
     private let tokenCount: Int?
-    private let surfaceStyle: AIReasoningSurfaceStyle
     private let autoExpandWhileStreaming: Bool
     private let autoCollapseOnComplete: Bool
     private let showsCopyButton: Bool
@@ -32,9 +31,6 @@ public struct AIReasoning: View {
 
     @State private var internalExpanded: Bool
     @State private var userToggledManually = false
-    @State private var isCopied = false
-    @State private var copyTrigger = 0
-    @State private var resetTask: Task<Void, Never>?
 
     @Environment(\.aiElementsTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -50,7 +46,6 @@ public struct AIReasoning: View {
         initiallyExpanded: Bool = false,
         steps: [AIReasoningStep] = [],
         tokenCount: Int? = nil,
-        surfaceStyle: AIReasoningSurfaceStyle = .inline,
         autoExpandWhileStreaming: Bool = false,
         autoCollapseOnComplete: Bool = false,
         showsCopyButton: Bool = false
@@ -60,7 +55,6 @@ public struct AIReasoning: View {
         self.elapsedSeconds = elapsedSeconds
         self.steps = steps
         self.tokenCount = tokenCount
-        self.surfaceStyle = surfaceStyle
         self.autoExpandWhileStreaming = autoExpandWhileStreaming
         self.autoCollapseOnComplete = autoCollapseOnComplete
         self.showsCopyButton = showsCopyButton
@@ -76,7 +70,6 @@ public struct AIReasoning: View {
         elapsedSeconds: TimeInterval? = nil,
         steps: [AIReasoningStep] = [],
         tokenCount: Int? = nil,
-        surfaceStyle: AIReasoningSurfaceStyle = .inline,
         showsCopyButton: Bool = false
     ) {
         self.summary = summary
@@ -84,7 +77,6 @@ public struct AIReasoning: View {
         self.elapsedSeconds = elapsedSeconds
         self.steps = steps
         self.tokenCount = tokenCount
-        self.surfaceStyle = surfaceStyle
         self.autoExpandWhileStreaming = false
         self.autoCollapseOnComplete = false
         self.showsCopyButton = showsCopyButton
@@ -111,7 +103,6 @@ public struct AIReasoning: View {
 
     public var body: some View {
         disclosureContent
-            .modifier(AIReasoningSurfaceModifier(style: surfaceStyle))
             .onChange(of: state) { oldValue, newValue in
                 guard externalExpanded == nil else { return }
                 let next = AIReasoningExpansionPolicy.resolvedExpansion(
@@ -132,8 +123,6 @@ public struct AIReasoning: View {
                     }
                 }
             }
-            .sensoryFeedback(.success, trigger: copyTrigger)
-            .onDisappear { resetTask?.cancel() }
     }
 
     private var disclosureContent: some View {
@@ -151,23 +140,7 @@ public struct AIReasoning: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 if showsCopyButton && hasCopyableContent {
-                    HStack {
-                        Spacer()
-                        Button(action: copySummary) {
-                            HStack(spacing: 4) {
-                                AIIcon(isCopied ? .check : .copy, size: 12)
-                                Text(isCopied ? "Copied" : "Copy summary")
-                                    .font(.caption2.weight(.medium))
-                            }
-                            .foregroundStyle(isCopied ? theme.accent : theme.muted)
-                            .padding(.horizontal, 8)
-                            .frame(minHeight: 28)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Copy reasoning summary")
-                        .accessibilityValue(isCopied ? "Copied" : "Not copied")
-                    }
+                    AICopyButton(label: "Copy Reasoning") { summary }
                 }
             }
             .padding(.top, 10)
@@ -189,9 +162,6 @@ public struct AIReasoning: View {
                     Text(stepBadge)
                         .font(.caption2.weight(.medium))
                         .foregroundStyle(theme.muted)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(theme.surface, in: Capsule())
                 }
 
                 Spacer(minLength: 8)
@@ -220,7 +190,6 @@ public struct AIReasoning: View {
             )
         }
         .foregroundStyle(theme.muted)
-        .disclosureGroupStyle(AIElementsDisclosureStyle())
     }
 
     private var stepsSection: some View {
@@ -246,21 +215,6 @@ public struct AIReasoning: View {
                 .accessibilityLabel("\(step.title), \(step.status.label)")
             }
         }
-        .padding(8)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(theme.surface, in: RoundedRectangle(cornerRadius: 8))
-    }
-
-    private func copySummary() {
-        AIPasteboard.copy(summary)
-        copyTrigger += 1
-        isCopied = true
-        resetTask?.cancel()
-        resetTask = Task { @MainActor in
-            try? await Task.sleep(for: .seconds(2))
-            guard !Task.isCancelled else { return }
-            isCopied = false
-        }
     }
 
     // Reasoning is explanatory content, not a source of executable links/actions.
@@ -277,34 +231,6 @@ public struct AIReasoning: View {
         // Avoid overflow for erroneous host durations while preserving useful values.
         let total = Int(min(seconds.rounded(.down), 31_536_000))
         return total < 60 ? "\(total)s" : "\(total / 60)m \(total % 60)s"
-    }
-}
-
-private struct AIReasoningSurfaceModifier: ViewModifier {
-    let style: AIReasoningSurfaceStyle
-    @Environment(\.aiElementsTheme) private var theme
-
-    func body(content: Content) -> some View {
-        switch style {
-        case .inline:
-            content
-        case .glass:
-            content
-                .padding(12)
-                .liquidGlassSurface(cornerRadius: style.cornerRadius)
-                .overlay(
-                    RoundedRectangle(cornerRadius: style.cornerRadius)
-                        .stroke(theme.border, lineWidth: 1)
-                )
-        case .compact:
-            content
-                .padding(10)
-                .background(theme.surface, in: RoundedRectangle(cornerRadius: style.cornerRadius))
-                .overlay(
-                    RoundedRectangle(cornerRadius: style.cornerRadius)
-                        .stroke(theme.border, lineWidth: 0.75)
-                )
-        }
     }
 }
 
@@ -328,7 +254,6 @@ private struct AIReasoningPreviewHost: View {
                     initiallyExpanded: true,
                     steps: sampleSteps,
                     tokenCount: 420,
-                    surfaceStyle: .glass,
                     showsCopyButton: true
                 )
                 AIReasoning(
@@ -337,7 +262,6 @@ private struct AIReasoningPreviewHost: View {
                     isExpanded: $controlledExpanded,
                     elapsedSeconds: 12.0,
                     tokenCount: 1_240,
-                    surfaceStyle: .compact,
                     showsCopyButton: true
                 )
             }

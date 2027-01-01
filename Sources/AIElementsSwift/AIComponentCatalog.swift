@@ -457,7 +457,7 @@ public struct AIComponentCatalog: View {
         case "AIToolCall":
             AIToolCall(name: "search_workspace", status: .completed, category: .search, summary: "4 matches", duration: 0.24)
         case "AIReasoning":
-            AIReasoning(summary: "Comparing citations before responding.", state: .completed, elapsedSeconds: 3.0, surfaceStyle: .glass)
+            AIReasoning(summary: "Comparing citations before responding.", state: .completed, elapsedSeconds: 3.0)
         case "AIPromptComposer":
             AIPromptComposer(text: $sampleDraft, placeholder: "Try typing a message…", onSubmit: { _ in sampleDraft = "" })
         case "AIModelPicker":

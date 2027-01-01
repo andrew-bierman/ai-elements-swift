@@ -249,14 +249,8 @@ public struct AITerminalOutput: View {
     private let collapsedLineLimit: Int
 
     @State private var isExpanded: Bool
-    @State private var isCopied = false
-    @State private var copyTrigger = 0
-    @State private var expandTrigger = 0
-    @State private var resetTask: Task<Void, Never>?
     @Environment(\.aiElementsTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @ScaledMetric(relativeTo: .footnote) private var iconSize: CGFloat = 13
-    @ScaledMetric(relativeTo: .body) private var padding: CGFloat = 12
 
     private struct AIExitStatusInput { let value: AITerminalExitStatus }
 
@@ -281,57 +275,41 @@ public struct AITerminalOutput: View {
     private var isCollapsible: Bool { totalLines > collapsedLineLimit }
 
     public var body: some View {
-        AILiquidGlassContainer(spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                header
-                Rectangle().fill(theme.border).frame(height: 1)
-                outputBody
-                if isCollapsible { footer }
-            }
-            .liquidGlassSurface(cornerRadius: theme.glassCornerRadius)
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.glassCornerRadius)
-                    .stroke(theme.border, lineWidth: 1)
-            )
+        VStack(alignment: .leading, spacing: 4) {
+            header
+            outputBody
+            if isCollapsible { footer }
         }
+        .aiContentGroup()
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.2) : nil, value: isExpanded)
-        .onDisappear { resetTask?.cancel() }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Terminal output")
     }
 
     private var header: some View {
         HStack(spacing: 8) {
-            Image(systemName: "terminal")
-                .font(.system(size: iconSize, weight: .medium))
-                .foregroundStyle(theme.muted)
-                .accessibilityHidden(true)
-            Text(command ?? "Output")
-                .font(.system(.footnote, design: .monospaced).weight(.medium))
-                .lineLimit(1)
-                .truncationMode(.middle)
-            Text("\(totalLines) \(totalLines == 1 ? "line" : "lines")")
-                .font(.caption)
-                .foregroundStyle(theme.muted)
-            Spacer(minLength: 8)
-            statusBadge
-            copyButton
+            AIAdaptiveRow {
+                Label {
+                    Text(command ?? "Output")
+                        .font(.footnote.monospaced().weight(.medium))
+                        .lineLimit(2)
+                        .truncationMode(.middle)
+                } icon: {
+                    Image(systemName: "terminal").foregroundStyle(theme.muted)
+                }
+            } details: {
+                statusLabel
+            }
+            AICopyButton(label: "Copy Output") { plainText }
         }
-        .padding(.horizontal, padding)
-        .frame(minHeight: AIHIG.hitTargetSize(for: 0))
     }
 
-    private var statusBadge: some View {
+    private var statusLabel: some View {
         let status = self.status.value
-        return HStack(spacing: 4) {
-            Image(systemName: status.symbolName).font(.system(size: 11))
-            Text(status.label).font(.caption2.weight(.medium))
-        }
-        .padding(.horizontal, 6).padding(.vertical, 2)
-        .background(badgeTint(status).opacity(0.14), in: Capsule())
-        .foregroundStyle(badgeTint(status))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(status.accessibilityLabel)
+        return Label(status.label, systemImage: status.symbolName)
+            .font(.caption.weight(.medium))
+            .foregroundStyle(badgeTint(status))
+            .accessibilityLabel(status.accessibilityLabel)
     }
 
     private func badgeTint(_ status: AITerminalExitStatus) -> Color {
@@ -342,28 +320,6 @@ public struct AITerminalOutput: View {
         }
     }
 
-    private var copyButton: some View {
-        Button {
-            AIPasteboard.copy(plainText)
-            isCopied = true
-            copyTrigger += 1
-            resetTask?.cancel()
-            resetTask = Task { @MainActor in
-                try? await Task.sleep(for: .seconds(1.5))
-                if !Task.isCancelled { isCopied = false }
-            }
-        } label: {
-            Image(systemName: isCopied ? "checkmark" : "doc.on.doc")
-                .font(.system(size: iconSize, weight: .medium))
-                .frame(width: AIHIG.hitTargetSize(for: 0), height: AIHIG.hitTargetSize(for: 0))
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .foregroundStyle(isCopied ? Color.green : theme.accent)
-        .sensoryFeedback(.success, trigger: copyTrigger)
-        .accessibilityLabel(isCopied ? "Copied" : "Copy output")
-    }
-
     private var outputBody: some View {
         let count = AITerminalCollapse.visibleLineCount(total: totalLines, limit: collapsedLineLimit, isExpanded: isExpanded)
         let visible = Array(lines.prefix(totalLines).suffix(count))
@@ -372,33 +328,18 @@ public struct AITerminalOutput: View {
                 .font(.system(.footnote, design: .monospaced))
                 .aiTextSelectionEnabled()
                 .fixedSize(horizontal: true, vertical: true)
-                .padding(padding)
         }
     }
 
     private var footer: some View {
         let hidden = AITerminalCollapse.hiddenLineCount(total: totalLines, limit: collapsedLineLimit, isExpanded: isExpanded)
-        return VStack(spacing: 0) {
-            Rectangle().fill(theme.border).frame(height: 1)
-            Button {
-                isExpanded.toggle()
-                expandTrigger += 1
-            } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: "chevron.down")
-                        .font(.system(size: 11, weight: .semibold))
-                        .rotationEffect(.degrees(isExpanded ? 180 : 0))
-                    Text(isExpanded ? "Show less" : "Show \(hidden) more \(hidden == 1 ? "line" : "lines")")
-                        .font(.caption.weight(.medium))
-                }
-                .frame(maxWidth: .infinity, minHeight: AIHIG.hitTargetSize(for: 0))
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .foregroundStyle(theme.accent)
-            .sensoryFeedback(.selection, trigger: expandTrigger)
-            .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
+        return Button(isExpanded ? "Show Less" : "Show \(hidden) More \(hidden == 1 ? "Line" : "Lines")") {
+            isExpanded.toggle()
         }
+        .font(.footnote)
+        .buttonStyle(.borderless)
+        .frame(minHeight: theme.minimumInteractiveSize)
+        .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
     }
 
     private func attributed(_ visible: [[AIANSISegment]]) -> AttributedString {

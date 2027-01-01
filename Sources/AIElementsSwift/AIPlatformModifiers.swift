@@ -106,6 +106,16 @@ extension View {
         #endif
     }
 
+    /// Applies `.controlSize(.regular)` where supported; no-op on tvOS.
+    @ViewBuilder
+    func aiRegularControlSize() -> some View {
+        #if !os(tvOS)
+        controlSize(.regular)
+        #else
+        self
+        #endif
+    }
+
     /// Attaches pointer hover tracking on macOS, iOS, iPadOS, and visionOS; no-op on tvOS and watchOS.
     @ViewBuilder
     func aiOnHover(_ action: @escaping (Bool) -> Void) -> some View {
@@ -121,6 +131,16 @@ extension View {
     func aiBorderlessMenuStyle() -> some View {
         #if !os(tvOS) && !os(watchOS)
         menuStyle(.borderlessButton)
+        #else
+        self
+        #endif
+    }
+
+    /// Applies `.pickerStyle(.segmented)` where supported; falls back to the platform default on watchOS.
+    @ViewBuilder
+    func aiSegmentedPickerStyle() -> some View {
+        #if !os(watchOS)
+        pickerStyle(.segmented)
         #else
         self
         #endif
