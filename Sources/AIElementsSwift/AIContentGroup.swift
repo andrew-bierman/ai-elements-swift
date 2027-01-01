@@ -41,6 +41,10 @@ private struct AIContentGroupModifier: ViewModifier {
                 content
                     .frame(maxWidth: maxWidth, alignment: .leading)
                     .environment(\.aiIsInContentGroup, true)
+                    #if os(macOS)
+                    // The Mac's group box is made for form controls and leaves only a hairline around text.
+                    .padding(6)
+                    #endif
             }
         }
         #endif
