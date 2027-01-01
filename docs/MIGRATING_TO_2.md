@@ -30,6 +30,10 @@ Most apps need to change only the lines the compiler points at. Nothing about th
 - The rest of the theme: `muted` colours secondary text, `border` colours rules and tracks, and `glassCornerRadius` shapes floating controls.
 - `liquidGlassSurface(style:cornerRadius:)` is still there, for your own controls that float above content.
 
+## Platforms
+
+tvOS and watchOS are no longer listed. 1.0.0 named them but never built there.
+
 ## New
 
 - `AIMarkdownTable` shows a table that wraps long cells and scrolls sideways when it is still too wide.

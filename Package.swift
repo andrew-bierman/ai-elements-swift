@@ -6,8 +6,6 @@ let package = Package(
     platforms: [
         .macOS("14.2"),
         .iOS(.v17),
-        .tvOS(.v17),
-        .watchOS(.v10),
         .visionOS(.v1)
     ],
     products: [.library(name: "AIElementsSwift", targets: ["AIElementsSwift"])],

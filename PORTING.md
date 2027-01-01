@@ -2,7 +2,7 @@
 
 Tracks SwiftUI adaptation coverage against [Vercel AI Elements](https://github.com/vercel/ai-elements) (pinned audit revision `6a9d5b1822ffb10bba4bd97175f01edd7d8651cd`) across the foundation work, 5-lane expansion, flagship upgrades, multi-platform Apple portability, and Swift 6 strict concurrency hardening tracked in [Issue #1](https://github.com/andrew-bierman/ai-elements-swift/issues/1).
 
-This package is a native SwiftUI adaptation for macOS 14.2+, iOS 17+, iPadOS 17+, visionOS 1+, tvOS 17+, and watchOS 10+ (with Liquid Glass on OS 26+), not a 1:1 API port of the React/TypeScript library.
+This package is a native SwiftUI adaptation for macOS 14.2+, iOS 17+, iPadOS 17+, and visionOS 1+ (with Liquid Glass on OS 26+), not a 1:1 API port of the React/TypeScript library.
 
 ## Expansion milestones landed on `main`
 

@@ -49,16 +49,12 @@ public struct AIToolInput: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityElement(children: .combine)
                 }
-                #if os(tvOS) || os(watchOS)
-                raw
-                #else
                 DisclosureGroup(isExpanded: $showsRaw) {
                     raw.padding(.top, 6)
                 } label: {
                     Text("Raw Input").font(.caption).foregroundStyle(theme.muted)
                 }
                 .aiDisclosureStyle()
-                #endif
             }
         } else {
             VStack(alignment: .leading, spacing: 6) {

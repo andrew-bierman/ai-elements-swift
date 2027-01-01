@@ -9,7 +9,7 @@ The library adapts component patterns from [Vercel AI Elements](https://github.c
 - **47 SF Symbols:** verified coverage of the upstream Chatbot component scope described below.
 - **Liquid Glass:** only on controls that float above content, as Apple asks, with material fallbacks for earlier systems and Reduce Transparency. Content uses `GroupBox` and standard button styles.
 - **Apple HIG:** Dynamic Type (`@ScaledMetric`), VoiceOver labels and hints, Reduce Motion, 44 pt touch areas on icon buttons and rows, and `sensoryFeedback` haptics on interactive elements.
-- **All Apple platforms & Swift 6:** targets macOS 14.2+, iOS 17+, iPadOS 17+, visionOS 1+, tvOS 17+, and watchOS 10+ with `Sendable` value types, `AIElementsSwift.docc` documentation, and CI verification across all 44 Swift Testing suites (`swift test`) alongside iOS Simulator builds (`xcodebuild`).
+- **Mac, iPhone, iPad and Vision Pro, Swift 6:** macOS 14.2+, iOS 17+, iPadOS 17+ and visionOS 1+, with `Sendable` value types, `AIElementsSwift.docc` documentation, and CI that runs the tests on the Mac and builds for the iOS Simulator.
 
 ## Install
 
