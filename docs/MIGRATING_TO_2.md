@@ -18,7 +18,7 @@ Most apps need to change only the lines the compiler points at. Nothing about th
 | `AIDensity`, `AIElementsTheme.withDensity(_:)`, `.aiElementsDensity(_:)`, `EnvironmentValues.aiElementsDensity`, `AISpacingScale`, `AIRadiusScale` | `.controlSize(_:)` |
 | `AIElementsTheme.glassSpacing` and its initializer argument | Nothing. It had no effect. |
 | `AISRGBColor`, `AIWCAGContrast`, `AIWCAGLevel`, `AIContrastCheckResult`, `AIElementsThemeAudit` | Nothing. Colours are the system's, which follow Increase Contrast. |
-| `AIPlatformCapabilities`, `AIPasteboard.isSupported` | Nothing. They are true on every platform the package builds for. |
+| `AIPlatformCapabilities`, `AIPasteboard.isSupported` | Nothing. All but `supportsNativeLiquidGlass` were always true. For that one use `#available(iOS 26, macOS 26, *)`. |
 | `AIComponentCatalog`, `AIComponentCatalogRegistry`, `AIComponentCatalogSection`, `AIComponentCategory`, `AIComponentDescriptor` | The demo app in `Demo/` |
 
 ## Look

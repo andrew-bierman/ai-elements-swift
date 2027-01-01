@@ -205,7 +205,7 @@ public struct AIConfirmation: View {
         .aiContentGroup()
         .onChange(of: proposedInput) { old, _ in
             // An edit of the earlier proposal must not be sent as an answer to this one.
-            didDiscardEdit = state == .pending && approvedEdit(of: old) != nil && editedInput != proposedInput
+            if state == .pending, approvedEdit(of: old) != nil, editedInput != proposedInput { didDiscardEdit = true }
             editedInput = nil
             isEditing = false
         }

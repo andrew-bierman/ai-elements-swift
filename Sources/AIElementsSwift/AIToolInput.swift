@@ -165,7 +165,12 @@ public struct AIToolInput: View {
     static func masking(names: Set<String>, values: [String], in text: String) -> String? {
         // A shorter value would match too much. It is still hidden in its own field.
         let long = values.filter { $0.count >= 4 }.sorted { $0.count > $1.count }
-        func hiding(_ value: String) -> String { long.reduce(value) { $0.replacingOccurrences(of: $1, with: mask, options: .literal) } }
+        func hiding(_ value: String) -> String {
+            long.reduce(value) {
+                // Once as written, in case a mark joins its last letter, and once for an accent encoded differently.
+                $0.replacingOccurrences(of: $1, with: mask, options: .literal).replacingOccurrences(of: $1, with: mask)
+            }
+        }
 
         let scalars = Array(text.unicodeScalars)
         guard (try? JSONSerialization.jsonObject(with: Data(text.utf8), options: .fragmentsAllowed)) != nil else {
