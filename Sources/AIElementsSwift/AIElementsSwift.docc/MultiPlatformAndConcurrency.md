@@ -10,7 +10,7 @@ Adopt `AIElementsSwift` safely across macOS, iOS, iPadOS, and visionOS under Swi
 | --- | --- | --- |
 | macOS | 14.2+ | Native `.glassEffect` on macOS 26+, `.ultraThinMaterial` earlier, `.regularMaterial` under Reduce Transparency |
 | iOS & iPadOS | 17.0+ | Native `.glassEffect` on iOS 26+, `.ultraThinMaterial` earlier, `.regularMaterial` under Reduce Transparency |
-| visionOS | 1.0+ | Material fallbacks (`.ultraThinMaterial` / `.regularMaterial` under Reduce Transparency); `.glassEffect` is excluded at compile time |
+| visionOS | 26.0+ | Material fallbacks (`.ultraThinMaterial` / `.regularMaterial` under Reduce Transparency); `.glassEffect` is excluded at compile time |
 
 ## Platform-Guarded Affordances
 

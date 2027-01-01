@@ -32,7 +32,7 @@ Most apps need to change only the lines the compiler points at. Nothing about th
 
 ## Platforms
 
-tvOS and watchOS are no longer listed. 1.0.0 named them but never built there.
+tvOS and watchOS are no longer listed, and visionOS now starts at 26. 1.0.0 named all three but built for none of them.
 
 ## New
 
