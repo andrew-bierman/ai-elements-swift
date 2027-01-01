@@ -4,7 +4,7 @@ Native SwiftUI components for AI chat interfaces, maintained by [andrew-bierman]
 
 The library adapts component patterns from [Vercel AI Elements](https://github.com/vercel/ai-elements) and renders icons as SF Symbols. It is an independent community project, with no affiliation with Vercel.
 
-- **Native UI:** 79 curated SwiftUI components across 89 source files, with no web view or JavaScript runtime.
+- **Native UI:** More than 70 SwiftUI components, with no web view or JavaScript runtime.
 - **Zero package dependencies:** bring your own model provider, networking, and persistence.
 - **47 SF Symbols:** verified coverage of the upstream Chatbot component scope described below.
 - **Liquid Glass:** only on controls that float above content, as Apple asks, with material fallbacks for earlier systems and Reduce Transparency. Content uses `GroupBox` and standard button styles.

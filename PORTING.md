@@ -6,7 +6,7 @@ This package is a native SwiftUI adaptation for macOS 14.2+, iOS 17+, iPadOS 17+
 
 ## Expansion milestones landed on `main`
 
-All planned PRs and follow-up component issues (`#23`–`#30`, `#35`–`#38`) have landed on `main` (**79 curated components across 89 source files, verified by 44 Swift Testing suites and DocC documentation**):
+All planned PRs and follow-up component issues (`#23`–`#30`, `#35`–`#38`) have landed on `main`:
 
 | Milestone | PRs | Landed components & infrastructure |
 | --- | --- | --- |
