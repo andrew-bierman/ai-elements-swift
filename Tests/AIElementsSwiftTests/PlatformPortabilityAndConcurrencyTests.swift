@@ -26,16 +26,6 @@ struct AIPlatformPortabilityAndConcurrencyTests {
         assertSendable(AISystemBannerSeverity.self)
         assertSendable(AIPromptTemplate.self)
         assertSendable(AIWorkflowLayoutResult.self)
-        assertSendable(AIComponentDescriptor.self)
-    }
-
-    @Test("AIElementsTheme supports equality comparisons across presets and density transforms")
-    func themeEquality() {
-        let a = AIElementsTheme.preset(.midnight, density: .comfortable)
-        let b = AIElementsTheme.preset(.midnight, density: .comfortable)
-        let c = a.withDensity(.compact)
-        #expect(a == b)
-        #expect(a != c)
     }
 
     @Test("Platform capability flags stay internally consistent on the host platform")

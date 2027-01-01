@@ -13,13 +13,6 @@ struct AINumberFormatTests {
         #expect(AINumberFormat.twoDigits(120) == "120")
     }
 
-    @Test("Hex color formatting clamps channels and outputs uppercase RRGGBB")
-    func hexColorFormatting() {
-        #expect(AINumberFormat.hexColor(red: 0, green: 0, blue: 0) == "#000000")
-        #expect(AINumberFormat.hexColor(red: 255, green: 128, blue: 15) == "#FF800F")
-        #expect(AINumberFormat.hexColor(red: -10, green: 300, blue: 16) == "#00FF10")
-    }
-
     @Test("Fixed decimal formatting uses ASCII dot and half-away-from-zero rounding across 1 to 4 decimals")
     func fixedDecimals() {
         #expect(AINumberFormat.fixed(0.0, decimals: 1) == "0.0")

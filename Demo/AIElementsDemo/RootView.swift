@@ -1,81 +1,109 @@
 import SwiftUI
-import AIElementsSwift
 
 struct RootView: View {
-    @AppStorage("demo.preset") private var presetRaw = AIThemePreset.standard.rawValue
-    @AppStorage("demo.density") private var densityRaw = AIDensity.comfortable.rawValue
-    @AppStorage("demo.appearance") private var appearanceRaw = DemoAppearance.system.rawValue
-    @State private var selection: DemoSection = RootView.initialSection()
-
-    /// Debug builds can open straight to a tab for screenshots: `SIMCTL_CHILD_DEMO_TAB=gallery`.
-    private static func initialSection() -> DemoSection {
-        #if DEBUG
-        if let raw = ProcessInfo.processInfo.environment["DEMO_TAB"],
-           let section = DemoSection(rawValue: raw) {
-            return section
-        }
-        #endif
-        return .chat
-    }
-
-    private var preset: AIThemePreset { AIThemePreset(rawValue: presetRaw) ?? .standard }
-    private var density: AIDensity { AIDensity(rawValue: densityRaw) ?? .comfortable }
-    private var appearance: DemoAppearance { DemoAppearance(rawValue: appearanceRaw) ?? .system }
+    @AppStorage("demo.appearance") private var appearance = DemoAppearance.system
+    #if os(macOS)
+    @State private var selection: DemoDestination? = DemoLaunch.destination
+    @State private var query = ""
+    #else
+    @State private var tab = DemoLaunch.destination.isChat ? "chat" : "components"
+    #endif
 
     var body: some View {
-        shell
-            .aiElementsPreset(preset, density: density)
-            .preferredColorScheme(appearance.colorScheme)
-    }
-
-    @ViewBuilder private var shell: some View {
-        #if os(macOS)
-        NavigationSplitView {
-            List(DemoSection.allCases, selection: sidebarSelection) { section in
-                Label(section.title, systemImage: section.systemImage)
-                    .tag(section)
-            }
-            .navigationSplitViewColumnWidth(min: 190, ideal: 210)
-        } detail: {
-            detail(for: selection)
-        }
-        .frame(minWidth: 860, minHeight: 620)
-        #else
-        TabView(selection: $selection) {
-            ForEach(DemoSection.allCases) { section in
-                NavigationStack {
-                    detail(for: section)
-                }
-                .tabItem {
-                    Label(section.title, systemImage: section.systemImage)
-                }
-                .tag(section)
-            }
-        }
-        #endif
+        content
+            .environment(\.demoAppearance, $appearance)
+            .preferredColorScheme(DemoLaunch.appearance?.colorScheme ?? appearance.colorScheme)
     }
 
     #if os(macOS)
-    private var sidebarSelection: Binding<DemoSection?> {
-        Binding(
-            get: { selection },
-            set: { newValue in
-                if let newValue { selection = newValue }
+    private var content: some View {
+        NavigationSplitView {
+            List(selection: $selection) {
+                if query.isEmpty {
+                    Label("Chat", systemImage: "bubble.left.and.text.bubble.right").tag(DemoDestination.chat)
+                }
+                ComponentSections(query: query)
             }
-        )
+            .searchable(text: $query, placement: .sidebar, prompt: "Components")
+        } detail: {
+            NavigationStack {
+                switch selection {
+                case .component(let component): ComponentPage(component: component).id(component.id)
+                case .chat, nil: ChatTab()
+                }
+            }
+        }
+        .frame(minWidth: 720, minHeight: 480)
+    }
+    #else
+    private var content: some View {
+        TabView(selection: $tab) {
+            NavigationStack { ChatTab() }
+                .tabItem { Label("Chat", systemImage: "bubble.left.and.text.bubble.right") }
+                .tag("chat")
+            ComponentsTab()
+                .tabItem { Label("Components", systemImage: "square.grid.2x2") }
+                .tag("components")
+        }
     }
     #endif
+}
 
-    @ViewBuilder private func detail(for section: DemoSection) -> some View {
-        switch section {
-        case .chat:
-            ChatTab()
-        case .gallery:
-            GalleryTab()
-        case .workbench:
-            WorkbenchTab()
-        case .appearance:
-            AppearanceTab(presetRaw: $presetRaw, densityRaw: $densityRaw, appearanceRaw: $appearanceRaw)
+enum DemoDestination: Hashable {
+    case chat
+    case component(DemoComponent)
+
+    var isChat: Bool { self == .chat }
+}
+
+/// Opens the app straight on one page for screenshots, for example `SIMCTL_CHILD_DEMO_COMPONENT=AISources`
+/// and `SIMCTL_CHILD_DEMO_APPEARANCE=dark`.
+enum DemoLaunch {
+    static let component = ProcessInfo.processInfo.environment["DEMO_COMPONENT"]
+        .flatMap { name in DemoComponent.all.first { $0.name == name } }
+    static let appearance = ProcessInfo.processInfo.environment["DEMO_APPEARANCE"].flatMap(DemoAppearance.init(launchValue:))
+    static let destination = component.map(DemoDestination.component) ?? .chat
+}
+
+enum DemoAppearance: String, CaseIterable, Identifiable {
+    case system = "System"
+    case light = "Light"
+    case dark = "Dark"
+
+    init?(launchValue: String) { self.init(rawValue: launchValue.capitalized) }
+
+    var id: String { rawValue }
+
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system: nil
+        case .light: .light
+        case .dark: .dark
+        }
+    }
+}
+
+private struct DemoAppearanceKey: EnvironmentKey {
+    static let defaultValue = Binding.constant(DemoAppearance.system)
+}
+
+extension EnvironmentValues {
+    var demoAppearance: Binding<DemoAppearance> {
+        get { self[DemoAppearanceKey.self] }
+        set { self[DemoAppearanceKey.self] = newValue }
+    }
+}
+
+/// Light, dark or system, and a link to the source.
+struct DemoOptionsMenu: View {
+    @Environment(\.demoAppearance) private var appearance
+
+    var body: some View {
+        Menu("Options", systemImage: "ellipsis") {
+            Picker("Appearance", selection: appearance) {
+                ForEach(DemoAppearance.allCases) { Text($0.rawValue).tag($0) }
+            }
+            Link(destination: DemoData.repoURL) { Label("Source Code", systemImage: "link") }
         }
     }
 }

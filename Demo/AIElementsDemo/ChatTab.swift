@@ -21,81 +21,44 @@ struct ChatTab: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            topBar
-            Divider()
+        Group {
             if turns.isEmpty {
                 welcome
             } else {
                 AIConversation(items: turns, scrollTrigger: streamTick) { turn in
-                    row(for: turn)
+                    row(for: turn).demoReadableWidth()
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            composer
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .safeAreaInset(edge: .bottom) { composer }
         .navigationTitle("Chat")
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
+        .toolbar {
+            Button("New Chat", systemImage: "square.and.pencil", action: newChat)
+            DemoOptionsMenu()
+        }
         .onDisappear { streamTask?.cancel() }
     }
 
-    private var topBar: some View {
-        HStack(spacing: 10) {
-            AIModelPicker(
-                models: DemoData.models,
-                selectedID: selectedModelID,
-                recentIDs: ["atlas-reason"],
-                onSelect: { selectedModelID = $0 }
-            )
-            Spacer(minLength: 8)
-            if isStreaming {
-                Text("Streaming")
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(.secondary)
-            }
-            Button {
-                newChat()
-            } label: {
-                Image(systemName: "square.and.pencil")
-                    .font(.system(size: 15, weight: .medium))
-                    .frame(width: 36, height: 36)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Start a new chat")
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-    }
-
     private var welcome: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                HStack(spacing: 12) {
-                    Image(systemName: "sparkles")
-                        .font(.system(size: 26, weight: .semibold))
-                        .foregroundStyle(.tint)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Ask the demo assistant")
-                            .font(.title2.weight(.semibold))
-                        Text("Seeded responses stream locally. No network or API key required.")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                AISuggestions(
-                    suggestions: [
-                        AISuggestion(title: "Draft a launch agenda", icon: .fileText),
-                        AISuggestion(title: "Show a SwiftUI code sample", icon: .squarePen),
-                        AISuggestion(title: "Summarize launch risks", icon: .check)
-                    ],
-                    layout: .wrapping
-                ) { suggestion in
-                    send(suggestion.title)
-                }
+        ContentUnavailableView {
+            Label("Ask the Demo Assistant", systemImage: "sparkles")
+        } description: {
+            Text("Replies are written in advance and stream on this device. No account or network needed.")
+        } actions: {
+            AISuggestions(
+                suggestions: [
+                    AISuggestion(title: "Draft a launch agenda", icon: .fileText),
+                    AISuggestion(title: "Show a SwiftUI code sample", icon: .squarePen),
+                    AISuggestion(title: "Summarize launch risks", icon: .check)
+                ],
+                layout: .wrapping
+            ) { suggestion in
+                send(suggestion.title)
             }
-            .padding(20)
-            .demoReadableWidth(680)
-            .frame(maxHeight: .infinity, alignment: .top)
         }
     }
 
@@ -111,11 +74,19 @@ struct ChatTab: View {
             },
             onAttach: attachSample,
             onSubmit: { text in send(text) },
-            onStop: { stopStreaming() }
+            onStop: { stopStreaming() },
+            leadingTools: {
+                AIModelPicker(
+                    models: DemoData.models,
+                    selectedID: selectedModelID,
+                    recentIDs: ["atlas-reason"],
+                    onSelect: { selectedModelID = $0 }
+                )
+            },
+            trailingTools: { EmptyView() }
         )
-        .padding(.horizontal, 14)
-        .padding(.top, 8)
-        .padding(.bottom, 10)
+        .padding()
+        .demoReadableWidth()
     }
 
     @ViewBuilder
@@ -129,7 +100,7 @@ struct ChatTab: View {
         } else {
             AIMessage(
                 role: .assistant,
-                metadata: AIMessageMetadata(author: "AI Elements", modelName: turn.modelName, timestamp: turn.timestamp),
+                metadata: AIMessageMetadata(author: "Assistant", modelName: turn.modelName, timestamp: turn.timestamp),
                 actionBar: actionBar(for: turn)
             ) {
                 VStack(alignment: .leading, spacing: 10) {

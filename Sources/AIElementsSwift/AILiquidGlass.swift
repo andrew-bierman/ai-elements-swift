@@ -25,10 +25,9 @@ public enum AILiquidGlassStyle: Sendable, Equatable {
 }
 
 public extension View {
-    /// Applies Liquid Glass on iOS 26 / macOS 26 (Swift 6.2+), falling back
-    /// to a material surface when the platform is older or Reduce
-    /// Transparency is on. The corner radius is a HIG token, not a
-    /// hard-coded magic number at call sites that care.
+    /// Liquid Glass for a control that floats above scrolling content, such as a composer. Apple keeps glass
+    /// out of the content layer, so never put it on messages, rows or cards, or on top of other glass.
+    /// Falls back to a material on older systems and with Reduce Transparency.
     func liquidGlassSurface(
         style: AILiquidGlassStyle = .regular,
         cornerRadius: CGFloat = 16
@@ -83,55 +82,17 @@ private struct AILiquidGlassSurfaceModifier: ViewModifier {
     #endif
 }
 
-/// Groups sibling glass surfaces so they blend as one material, per the
-/// Liquid Glass guidance. On older platforms / compilers it degrades to a
-/// plain stack with the same spacing.
-public struct AILiquidGlassContainer<Content: View>: View {
-    private let spacing: CGFloat
-    private let content: () -> Content
-
-    public init(spacing: CGFloat = 0, @ViewBuilder content: @escaping () -> Content) {
-        self.spacing = spacing
-        self.content = content
-    }
-
-    public var body: some View {
-        #if compiler(>=6.2) && !os(visionOS)
-        if #available(iOS 26.0, macOS 26.0, tvOS 26.0, watchOS 26.0, *) {
-            GlassEffectContainer(spacing: spacing) {
-                content()
-            }
-        } else {
-            VStack(spacing: spacing) { content() }
-        }
-        #else
-        VStack(spacing: spacing) { content() }
-        #endif
-    }
-}
-
 #if DEBUG
-#Preview("Liquid Glass surfaces") {
-    AILiquidGlassContainer(spacing: 12) {
-        VStack(spacing: 12) {
-            Text("Regular glass surface")
-                .font(.footnote.weight(.medium))
-                .padding(14)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .liquidGlassSurface(style: .regular)
-            Text("Clear glass surface")
-                .font(.footnote.weight(.medium))
-                .padding(14)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .liquidGlassSurface(style: .clear)
-            Text("Interactive glass surface")
-                .font(.footnote.weight(.medium))
-                .padding(14)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .liquidGlassSurface(style: .interactive)
-        }
+#Preview("Floating control") {
+    ScrollView {
+        Text(String(repeating: "Content scrolls behind the floating control. ", count: 40)).padding()
     }
-    .padding(24)
-    .frame(width: 360)
+    .overlay(alignment: .bottom) {
+        Text("3 new messages")
+            .padding()
+            .liquidGlassSurface(style: .interactive, cornerRadius: 22)
+            .padding()
+    }
+    .frame(width: 360, height: 300)
 }
 #endif
