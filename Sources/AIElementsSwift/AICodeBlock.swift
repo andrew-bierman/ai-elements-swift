@@ -72,21 +72,23 @@ public struct AICodeBlock: View {
     // MARK: - Header
 
     private var header: some View {
-        HStack(spacing: 8) {
-            Image(systemName: language.systemName)
-                .font(.system(size: iconSize, weight: .medium))
-                .foregroundStyle(theme.muted)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(title ?? language.displayName)
-                    .font(.footnote.weight(.semibold))
-                if title != nil {
-                    Text(language.displayName)
-                        .font(.caption2)
-                        .foregroundStyle(theme.muted)
+        AIAdaptiveRow {
+            HStack(spacing: 8) {
+                Image(systemName: language.systemName)
+                    .font(.system(size: iconSize, weight: .medium))
+                    .foregroundStyle(theme.muted)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(title ?? language.displayName)
+                        .font(.footnote.weight(.semibold))
+                    if title != nil {
+                        Text(language.displayName)
+                            .font(.caption2)
+                            .foregroundStyle(theme.muted)
+                    }
                 }
             }
-            Spacer(minLength: 8)
+        } details: {
             controls
         }
     }
