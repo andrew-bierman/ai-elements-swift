@@ -108,7 +108,7 @@ public struct AICitation: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Close source")
             }
-            Text(source.title).font(.callout.weight(.semibold)).lineLimit(2)
+            Text(source.title).font(.callout.weight(.semibold))
             HStack(spacing: 6) {
                 AIIcon(.globe, size: iconSize).foregroundStyle(theme.muted)
                 Text(source.domain).font(.caption).foregroundStyle(theme.muted)

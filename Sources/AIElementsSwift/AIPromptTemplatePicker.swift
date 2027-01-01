@@ -310,7 +310,6 @@ public struct AIPromptTemplatePicker: View {
                         Text(template.summary)
                             .font(.caption)
                             .foregroundStyle(theme.muted)
-                            .lineLimit(2)
                     }
 
                     Spacer(minLength: 6)

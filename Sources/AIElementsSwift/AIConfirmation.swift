@@ -145,7 +145,8 @@ public struct AIConfirmation: View {
 
     @State private var state: AIApprovalState
     @State private var isEditing: Bool
-    @State private var editedInput: String
+    /// What the person changed the input to, or `nil` while it is still what was proposed.
+    @State private var editedInput: String?
     @State private var approveCount: Int = 0
     @State private var denyCount: Int = 0
     @State private var editCount: Int = 0
@@ -179,7 +180,6 @@ public struct AIConfirmation: View {
         self.onStateChange = onStateChange
         _state = State(initialValue: initialState)
         _isEditing = State(initialValue: false)
-        _editedInput = State(initialValue: proposedInput ?? "")
     }
 
     public var body: some View {
@@ -189,12 +189,17 @@ public struct AIConfirmation: View {
             riskRow
             if isEditing {
                 editor
-            } else if !editedInput.isEmpty {
+            } else if !input.isEmpty || approvedEdit != nil {
                 inputSection
             }
             actionRow
         }
         .aiContentGroup()
+        .onChange(of: proposedInput) {
+            // An edit of the earlier proposal must not be sent as an answer to this one.
+            editedInput = nil
+            isEditing = false
+        }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Approval request for \(toolName)")
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.2) : nil, value: state)
@@ -227,17 +232,18 @@ public struct AIConfirmation: View {
 
     private var parameterList: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Parameters").font(.caption.weight(.semibold)).foregroundStyle(theme.muted)
+            Text(approvedEdit == nil ? "Parameters" : "Original parameters").font(.caption.weight(.semibold)).foregroundStyle(theme.muted)
             ForEach(parameters) { parameter in
+                let value = AIToolInput.revealingHiddenCharacters(in: parameter.displayValue)
                 AIWrappingRow(alignment: .firstTextBaseline, spacing: 6) {
                     Text(parameter.name).font(.footnote).foregroundStyle(theme.muted)
-                    Text(parameter.displayValue).font(.footnote.monospaced())
+                    Text(verbatim: value).font(.footnote.monospaced())
                         .aiTextSelectionEnabled()
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                 }
                 .accessibilityElement(children: .combine)
-                .accessibilityLabel("\(parameter.name): \(parameter.displayValue)")
+                .accessibilityLabel("\(parameter.name): \(value)")
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -263,29 +269,36 @@ public struct AIConfirmation: View {
             Text(approvedEdit == nil ? "Input" : "Input (edited)")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(theme.muted)
-            AIToolInput(Self.masking(parameters, in: editedInput))
+            if input.isEmpty {
+                Text("Empty").font(.footnote).foregroundStyle(theme.muted)
+            } else {
+                AIToolInput(Self.masking(parameters, in: input))
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var approvedEdit: String? { Self.edit(editedInput, of: proposedInput) }
+    private var input: String { editedInput ?? proposedInput ?? "" }
+
+    private var approvedEdit: String? { Self.edit(input, of: proposedInput) }
 
     /// The edited input, or `nil` when it is still what was proposed.
     static func edit(_ input: String, of proposed: String?) -> String? {
-        input == (proposed ?? "") ? nil : input
+        input.utf8.elementsEqual((proposed ?? "").utf8) ? nil : input
     }
 
     /// Hides the values of sensitive parameters wherever the input repeats them.
     static func masking(_ parameters: [AIConfirmationParameter], in input: String) -> String {
-        parameters.filter { $0.isSensitive && !$0.value.isEmpty }.reduce(input) {
-            $0.replacingOccurrences(of: $1.value, with: $1.displayValue)
-        }
+        let sensitive = parameters.filter(\.isSensitive)
+        guard !sensitive.isEmpty else { return input }
+        return AIToolInput.masking(
+            names: Set(sensitive.map(\.name)), values: sensitive.map(\.value).filter { !$0.isEmpty }, in: input)
     }
 
     @ViewBuilder private var editor: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Edit input").font(.caption.weight(.semibold)).foregroundStyle(theme.muted)
-            TextField("Input", text: $editedInput, axis: .vertical)
+            TextField("Input", text: Binding(get: { input }, set: { editedInput = $0 }), axis: .vertical)
                 .aiTextFieldStyle()
                 .font(.footnote.monospaced())
                 .accessibilityLabel("Input")
@@ -374,7 +387,7 @@ public struct AIConfirmation: View {
         guard let next = state.transition(.respond) else { return }
         state = next
         isEditing = false
-        onRespond(editedInput)
+        onRespond(input)
         onStateChange(next)
     }
 

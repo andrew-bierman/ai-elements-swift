@@ -376,7 +376,6 @@ public struct AITokenUsageCard: View {
                             Text(modelName)
                                 .font(.caption2)
                                 .foregroundStyle(theme.muted)
-                                .lineLimit(1)
                         }
                     }
 
@@ -492,12 +491,10 @@ public struct AITokenUsageCard: View {
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(entry.label)
                                     .font(.caption.weight(.medium))
-                                    .lineLimit(1)
                                 if let model = entry.modelName, !model.isEmpty {
                                     Text(model)
                                         .font(.caption2)
                                         .foregroundStyle(theme.muted)
-                                        .lineLimit(1)
                                 }
                             }
                             Spacer(minLength: 8)

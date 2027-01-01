@@ -125,7 +125,7 @@ All planned PRs and follow-up component issues (`#23`–`#30`, `#35`–`#38`) ha
 | Gallery & DocC | `Demo/`, `AIElementsSwift.docc` | Native | The demo app shows every component with sample content, plus an Apple DocC catalog |
 | Theme & HIG | `AIElementsTheme`, `AIHIG` | Ported | A few shared colours and sizes, 44 pt interactive targets |
 | Icons | `AIIcon` (`Equatable`), `AIIconName` (47 cases) | Ported | Semantic SF Symbols covering all 33 audited Chatbot/dependency Lucide imports plus 14 supporting icons |
-| Liquid Glass & multi-platform | `.liquidGlassSurface(...)`, `AIPlatformModifiers`, `AIPlatformCapabilities`, `AIPasteboard` | Ported | Native iOS/macOS/tvOS/watchOS 26 `.glassEffect`, visionOS & older-OS material fallbacks, Reduce Transparency `.regularMaterial`, and compile-time platform guards across macOS/iOS/iPadOS/visionOS/tvOS/watchOS |
+| Liquid Glass & multi-platform | `.liquidGlassSurface(...)`, `AIPlatformModifiers`, `AIPlatformCapabilities`, `AIPasteboard` | Ported | Native iOS and macOS 26 `.glassEffect`, visionOS & older-OS material fallbacks, Reduce Transparency `.regularMaterial`, and compile-time platform guards across macOS, iOS, iPadOS and visionOS |
 
 ## Intentionally out of scope
 

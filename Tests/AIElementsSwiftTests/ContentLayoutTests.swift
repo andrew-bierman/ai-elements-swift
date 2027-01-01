@@ -107,23 +107,89 @@ struct ConfirmationInputTests {
 
 @Suite("Rows at accessibility text sizes")
 struct WrappingRowTests {
-    private func shape(_ widths: [CGFloat]) -> [[Int]] {
-        AIWrappingRowLayout.lines(widths: widths, available: 300, spacing: 8).map { $0.map(\.index) }
+    private func lines(_ parts: [AIWrappingRowLayout.Part]) -> [[AIWrappingRowLayout.Placement]] {
+        AIWrappingRowLayout.lines(parts, available: 300, spacing: 8)
     }
 
+    private func shape(_ parts: [AIWrappingRowLayout.Part]) -> [[Int]] { lines(parts).map { $0.map(\.index) } }
+
     @Test("Parts that fit share a line")
-    func fits() { #expect(shape([20, 100, 100]) == [[0, 1, 2]]) }
+    func fits() { #expect(shape([.content(20), .content(100), .content(100)]) == [[0, 1, 2]]) }
 
     @Test("Long text stays beside its icon, and what follows moves below")
-    func iconAndTitle() { #expect(shape([30, 500, 120, 20]) == [[0, 1], [2, 3]]) }
+    func iconAndTitle() {
+        let placed = lines([.content(30), .content(500), .spacer, .content(120), .content(20)])
+        #expect(placed.map { $0.map(\.index) } == [[0, 1, 2], [3, 4]])
+        #expect(placed[1][0].x == 0)
+    }
 
-    @Test("Long text after other text starts its own line")
-    func titleAndDetails() { #expect(shape([200, 250]) == [[0], [1]]) }
+    @Test("A spacer pushes what follows it to the end of the line, and adds no line of its own")
+    func spacers() {
+        #expect(lines([.content(30), .spacer, .content(40)])[0].last == .init(index: 2, x: 260, width: 40))
+        #expect(shape([.content(200), .content(250), .spacer]) == [[0], [1, 2]])
+    }
+
+    @Test("A part that grows takes the room left")
+    func growing() {
+        #expect(lines([.content(30), .content(50, grows: true), .content(40)])[0].map(\.x) == [0, 38, 260])
+    }
+
+    @Test("A second button is not squeezed beside the first")
+    func buttons() { #expect(shape([.content(30), .content(60), .content(250)]) == [[0, 1], [2]]) }
+
+    @Test("A row fits in the width it asked for")
+    func rounding() {
+        for first in stride(from: CGFloat(10), to: 90, by: 1.0 / 3) {
+            for second in stride(from: CGFloat(100), to: 130, by: 1.0 / 3) {
+                let parts: [AIWrappingRowLayout.Part] = [.content(first), .content(40), .content(second)]
+                let asked = AIWrappingRowLayout.lines(parts, available: .infinity, spacing: 8)[0].last!
+                #expect(AIWrappingRowLayout.lines(parts, available: asked.x + asked.width, spacing: 8).count == 1)
+            }
+        }
+    }
 
     @Test("No part is wider than the row")
     func widths() {
-        for line in AIWrappingRowLayout.lines(widths: [30, 500, 900, 40], available: 300, spacing: 8) {
+        for line in lines([.content(30), .content(500), .content(900), .content(40)]) {
             for part in line { #expect(part.x + part.width <= 300) }
         }
     }
+}
+
+@Suite("Secrets in an input waiting for approval")
+struct InputMaskingTests {
+    private func masked(_ input: String, name: String = "token", value: String) -> String {
+        AIConfirmation.masking([AIConfirmationParameter(name: name, value: value, isSensitive: true)], in: input)
+    }
+
+    @Test("A secret with escapes is hidden")
+    func escaped() {
+        #expect(masked(#"{"token": "a\"b\/c"}"#, value: #"a"b/c"#) == #"{"token": "••••••"}"#)
+        #expect(masked(#"{"header": "Bearer s\u0065cret"}"#, value: "secret") == #"{"header": "Bearer ••••••"}"#)
+    }
+
+    @Test("A short secret hides its own field, not every digit")
+    func short() { #expect(masked(#"{"token": "1", "page": 10}"#, value: "1") == #"{"token": "••••••", "page": 10}"#) }
+
+    @Test("A named field is hidden whole, also when its value has changed or is nested")
+    func named() {
+        #expect(masked(#"{"token": {"a": "x", "b": [1]}, "to": "me"}"#, value: "old")
+            == #"{"token": {"a": "••••••", "b": ["••••••"]}, "to": "me"}"#)
+    }
+
+    @Test("The longer of two overlapping secrets goes first")
+    func overlapping() {
+        let parameters = ["abcd", "abcdefgh"].map { AIConfirmationParameter(name: $0, value: $0, isSensitive: true) }
+        #expect(AIConfirmation.masking(parameters, in: "use abcdefgh") == "use ••••••")
+    }
+
+    @Test("Ordinary line endings and joined scripts are not flagged")
+    func ordinaryText() {
+        #expect(AIToolInput.revealingHiddenCharacters(in: "a\r\nb") == "a\r\nb")
+        #expect(AIToolInput.revealingHiddenCharacters(in: "می\u{200C}خواهم") == "می\u{200C}خواهم")
+        #expect(AIToolInput.revealingHiddenCharacters(in: "a\u{200C}b") == "a\\u{200C}b")
+    }
+
+    @Test("An edit that only changes how a character is encoded still counts")
+    func normalization() { #expect(AIConfirmation.edit("e\u{301}", of: "\u{E9}") != nil) }
 }

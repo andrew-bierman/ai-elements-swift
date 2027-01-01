@@ -243,18 +243,19 @@ public struct AIToolCall: View {
                 .foregroundStyle(theme.muted)
             VStack(alignment: .leading, spacing: 4) {
                 ForEach(arguments) { argument in
+                    let value = AIToolInput.revealingHiddenCharacters(in: argument.displayValue)
                     AIWrappingRow(alignment: .firstTextBaseline, spacing: 8) {
                         Text(argument.name)
                             .font(.caption.weight(.medium))
                             .foregroundStyle(theme.muted)
-                        Text(verbatim: argument.displayValue)
+                        Text(verbatim: value)
                             .font(.footnote.monospaced())
                             .aiTextSelectionEnabled()
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 0)
                     }
                     .accessibilityElement(children: .combine)
-                    .accessibilityLabel("\(argument.name): \(argument.displayValue)")
+                    .accessibilityLabel("\(argument.name): \(value)")
                 }
             }
         }

@@ -17,57 +17,99 @@ struct AIWrappingRow<Content: View>: View {
 }
 
 struct AIWrappingRowLayout: Layout {
+    enum Part: Equatable {
+        /// Content this wide; `grows` when it takes the room left on its line.
+        case content(CGFloat, grows: Bool = false)
+        case spacer
+    }
+
+    struct Placement: Equatable {
+        let index: Int
+        var x: CGFloat
+        var width: CGFloat
+    }
+
     var spacing: CGFloat = 8
 
-    /// The line offsets and widths for parts of these widths. A part that does not fit starts a new line, except
-    /// after something as narrow as an icon: then it wraps in the space beside it.
-    static func lines(widths: [CGFloat], available: CGFloat, spacing: CGFloat) -> [[(index: Int, x: CGFloat, width: CGFloat)]] {
-        var lines: [[(index: Int, x: CGFloat, width: CGFloat)]] = []
-        var line: [(index: Int, x: CGFloat, width: CGFloat)] = []
+    /// A part that does not fit starts a new line, except after an icon: then it wraps in the space beside it.
+    static func lines(_ parts: [Part], available: CGFloat, spacing: CGFloat) -> [[Placement]] {
+        var lines: [[Placement]] = [[]]
         var x: CGFloat = 0
-        for (index, width) in widths.enumerated() {
-            let remaining = available - x
-            if width <= remaining || (!line.isEmpty && x <= available * 0.35) {
-                line.append((index, x, min(width, remaining)))
-            } else {
-                if !line.isEmpty { lines.append(line) }
-                x = 0
-                line = [(index, 0, min(width, available))]
+        for (index, part) in parts.enumerated() {
+            guard case .content(let width, _) = part else {
+                lines[lines.count - 1].append(Placement(index: index, x: x, width: 0))
+                continue
             }
-            x += line[line.count - 1].width + spacing
+            let before = lines[lines.count - 1].filter { parts[$0.index] != .spacer }
+            let isBesideIcon = before.count == 1 && before[0].width <= available * 0.25
+            // Half a point covers the rounding in a width this layout itself asked for.
+            if !before.isEmpty, width > available - x + 0.5, !isBesideIcon {
+                lines.append([])
+                x = 0
+            }
+            let placed = min(width, available - x)
+            lines[lines.count - 1].append(Placement(index: index, x: x, width: placed))
+            x += placed + spacing
         }
-        if !line.isEmpty { lines.append(line) }
-        return lines
+        return lines.enumerated().map { number, line in
+            number > 0 && !line.contains { parts[$0.index] != .spacer }
+                ? [] : sharingSlack(line, parts: parts, available: available)
+        }
+    }
+
+    /// Gives the room left on a line to its spacers and to parts that grow.
+    private static func sharingSlack(_ line: [Placement], parts: [Part], available: CGFloat) -> [Placement] {
+        let takers = line.filter {
+            switch parts[$0.index] {
+            case .content(_, let grows): grows
+            case .spacer: true
+            }
+        }
+        let end = line.map { $0.x + $0.width }.max() ?? 0
+        guard available.isFinite, !takers.isEmpty, end < available else { return line }
+        let share = (available - end) / CGFloat(takers.count)
+        var shift: CGFloat = 0
+        return line.map { placement in
+            var moved = placement
+            moved.x += shift
+            if takers.contains(placement) {
+                moved.width += share
+                shift += share
+            }
+            return moved
+        }
     }
 
     private func arrange(_ subviews: Subviews, width: CGFloat?) -> (size: CGSize, frames: [CGRect]) {
-        let available = width ?? .infinity
-        let ideal = subviews.map { $0.sizeThatFits(.unspecified).width }
+        let parts = subviews.map { subview -> Part in
+            let widest = subview.sizeThatFits(.infinity)
+            // Outside a stack only a spacer grows both ways.
+            if widest.width == .infinity, widest.height == .infinity { return .spacer }
+            return .content(subview.sizeThatFits(.unspecified).width, grows: widest.width == .infinity)
+        }
         var frames = [CGRect](repeating: .zero, count: subviews.count)
         var y: CGFloat = 0
-        var widest: CGFloat = 0
-        for line in Self.lines(widths: ideal, available: available, spacing: spacing) {
+        var end: CGFloat = 0
+        for line in Self.lines(parts, available: width ?? .infinity, spacing: spacing) where !line.isEmpty {
             var height: CGFloat = 0
             for part in line {
                 let size = subviews[part.index].sizeThatFits(ProposedViewSize(width: part.width, height: nil))
-                frames[part.index] = CGRect(x: part.x, y: y, width: part.width, height: size.height)
-                height = max(height, size.height)
-                widest = max(widest, part.x + part.width)
+                let partHeight = parts[part.index] == .spacer ? 0 : size.height
+                frames[part.index] = CGRect(x: part.x, y: y, width: part.width, height: partHeight)
+                height = max(height, partHeight)
+                end = max(end, part.x + part.width)
             }
-            // Centre an icon on the first line of the text beside it only when both are one line high.
+            // Centre parts on each other, unless one has wrapped: then an icon stays by the first line.
             for part in line where height < frames[part.index].height * 2 {
                 frames[part.index].origin.y = y + (height - frames[part.index].height) / 2
             }
             y += height + 4
         }
-        return (CGSize(width: widest, height: max(0, y - 4)), frames)
+        return (CGSize(width: end, height: max(0, y - 4)), frames)
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let width = proposal.width.flatMap { $0.isFinite ? $0 : nil }
-        let size = arrange(subviews, width: width).size
-        // Rows fill their width, as the spacers in them would.
-        return CGSize(width: width ?? size.width, height: size.height)
+        arrange(subviews, width: proposal.width.flatMap { $0.isFinite ? $0 : nil }).size
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {

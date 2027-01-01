@@ -421,7 +421,7 @@ public struct AIMicSelector: View {
             Text(isMuted ? "Muted" : "Input")
                 .font(.caption2.weight(.medium))
                 .foregroundStyle(theme.muted)
-                .frame(width: 42, alignment: .leading)
+                .frame(minWidth: 42, alignment: .leading)
 
             HStack(spacing: 3) {
                 ForEach(segments) { segment in
@@ -522,7 +522,6 @@ public struct AIMicSelector: View {
                         Text(device.name)
                             .font(.callout.weight(isSelected ? .semibold : .regular))
                             .foregroundStyle(device.isAvailable ? .primary : theme.muted)
-                            .lineLimit(1)
                         if device.isDefault {
                             Text("Default")
                                 .font(.caption2.weight(.medium))
@@ -538,7 +537,6 @@ public struct AIMicSelector: View {
                     Text(device.subtitle ?? device.technicalSummary)
                         .font(.caption)
                         .foregroundStyle(theme.muted)
-                        .lineLimit(1)
                 }
 
                 Spacer(minLength: 8)

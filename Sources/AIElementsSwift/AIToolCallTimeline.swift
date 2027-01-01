@@ -204,7 +204,7 @@ public struct AIToolCallTimeline: View {
         if let text, !text.isEmpty {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.caption.weight(.semibold)).foregroundStyle(theme.muted)
-                Text(verbatim: text).font(.footnote.monospaced())
+                Text(verbatim: AIToolInput.revealingHiddenCharacters(in: text)).font(.footnote.monospaced())
                     .aiTextSelectionEnabled()
                     .fixedSize(horizontal: false, vertical: true)
             }

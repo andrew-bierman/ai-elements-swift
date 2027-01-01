@@ -728,7 +728,6 @@ public struct AIPackageInfo: View {
                     Text(verbatim: summary)
                         .font(.caption)
                         .foregroundStyle(theme.muted)
-                        .lineLimit(2)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

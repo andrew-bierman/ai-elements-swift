@@ -264,7 +264,6 @@ public struct AISchemaDisplay: View {
                     .foregroundStyle(theme.accent)
                 Text(title)
                     .font(.footnote.weight(.semibold))
-                    .lineLimit(1)
                 Text(summary.headline)
                     .font(.caption2)
                     .foregroundStyle(theme.muted)

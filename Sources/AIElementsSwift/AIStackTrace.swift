@@ -867,7 +867,6 @@ public struct AIStackTrace: View {
                     Text(errorType)
                         .font(.system(.footnote, design: .monospaced).weight(.semibold))
                         .foregroundStyle(.red)
-                        .lineLimit(2)
                 }
                 if let message = parsed.message, !message.isEmpty {
                     Text(message)
@@ -1029,7 +1028,6 @@ public struct AIStackTrace: View {
                     Text(frame.displaySymbol)
                         .font(.system(.footnote, design: .monospaced).weight(frame.origin.isDimmed ? .regular : .semibold))
                         .foregroundStyle(frame.origin.isDimmed ? theme.muted : Color.primary)
-                        .lineLimit(2)
                         .aiTextSelectionEnabled()
 
                     if let module = frame.module, !module.isEmpty {

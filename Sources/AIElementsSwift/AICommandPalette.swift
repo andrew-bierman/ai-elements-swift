@@ -169,13 +169,11 @@ public struct AICommandPalette: View {
                         Text(verbatim: item.displayTrigger)
                             .font(.caption.monospaced())
                             .foregroundStyle(theme.muted)
-                            .lineLimit(1)
                     }
                     if let subtitle = item.subtitle, !subtitle.isEmpty {
                         Text(subtitle)
                             .font(.caption)
                             .foregroundStyle(theme.muted)
-                            .lineLimit(2)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

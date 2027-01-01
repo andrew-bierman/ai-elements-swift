@@ -371,7 +371,6 @@ public struct AIFileTree: View {
 
             Text(title)
                 .font(.footnote.weight(.semibold))
-                .lineLimit(1)
 
             Text("\(counts.files) \(counts.files == 1 ? "file" : "files")")
                 .font(.caption2.monospacedDigit())

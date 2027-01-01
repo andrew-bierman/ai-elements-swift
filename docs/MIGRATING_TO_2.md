@@ -10,13 +10,13 @@ Most apps need to change only the lines the compiler points at. Nothing about th
 | `AIReasoningSurfaceStyle`, `AIReasoning(surfaceStyle:)` | Nothing. It is a standard disclosure group. |
 | `AIPromptSurfaceStyle.floating` and `.cornerRadius` | `.glass`, now also the default of `AIPromptComposer` |
 | `AISnippetStyle`, `AISnippet(style:)` | Nothing. A snippet is as wide as its command. |
-| `AIElementsTheme.surface` | `.groupBoxStyle(_:)` |
+| `AIElementsTheme.surface` and its initializer argument | `.groupBoxStyle(_:)` |
 | `AISources(maxDomainBadges:)`, `AISourcesGrouper.overflowDomains(_:limit:)` | Nothing. The header wraps and the list shows every domain. |
 | `AILiquidGlassContainer` | SwiftUI's `GlassEffectContainer` |
 | `AIWorkflowViewport.offset` | Nothing. The canvas scrolls. |
 | `AIThemePreset`, `AIElementsTheme.preset(_:density:)`, `.aiElementsPreset(_:density:)` | `.aiElementsTheme(AIElementsTheme(...))`, `.groupBoxStyle(_:)` |
 | `AIDensity`, `AIElementsTheme.withDensity(_:)`, `.aiElementsDensity(_:)`, `EnvironmentValues.aiElementsDensity`, `AISpacingScale`, `AIRadiusScale` | `.controlSize(_:)` |
-| `AIElementsTheme.glassSpacing` | Nothing. It had no effect. |
+| `AIElementsTheme.glassSpacing` and its initializer argument | Nothing. It had no effect. |
 | `AISRGBColor`, `AIWCAGContrast`, `AIWCAGLevel`, `AIContrastCheckResult`, `AIElementsThemeAudit` | Nothing. Colours are the system's, which follow Increase Contrast. |
 | `AIComponentCatalog`, `AIComponentCatalogRegistry`, `AIComponentCatalogSection`, `AIComponentCategory`, `AIComponentDescriptor` | The demo app in `Demo/` |
 

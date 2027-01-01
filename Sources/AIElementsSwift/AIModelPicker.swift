@@ -482,7 +482,6 @@ public struct AIModelPickerCatalog: View {
                     AIWrappingRow(spacing: 6) {
                         Text(model.name)
                             .font(.callout.weight(isSelected ? .semibold : .medium))
-                            .lineLimit(1)
                         if model.isRecommended {
                             Text("Recommended")
                                 .font(.caption2.weight(.semibold))

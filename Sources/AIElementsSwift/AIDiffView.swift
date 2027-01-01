@@ -809,7 +809,6 @@ public struct AIDiffView: View {
 
             Text("\(summary.fileCount) files changed")
                 .font(.footnote.weight(.semibold))
-                .lineLimit(1)
 
             Spacer(minLength: 8)
 

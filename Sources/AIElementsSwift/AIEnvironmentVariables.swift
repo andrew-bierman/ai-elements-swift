@@ -678,7 +678,6 @@ public struct AIEnvironmentVariables: View {
                 AIWrappingRow(spacing: 6) {
                     Text(verbatim: title)
                         .font(.footnote.weight(.semibold))
-                        .lineLimit(1)
 
                     Text("\(summary.totalCount)")
                         .font(.caption2.monospacedDigit().weight(.medium))
@@ -930,7 +929,6 @@ public struct AIEnvironmentVariables: View {
                     Text(verbatim: description)
                         .font(.caption2)
                         .foregroundStyle(theme.muted)
-                        .lineLimit(2)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

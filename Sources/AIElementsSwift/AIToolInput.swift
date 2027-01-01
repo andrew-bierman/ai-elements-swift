@@ -124,7 +124,7 @@ public struct AIToolInput: View {
     }
 
     /// The quoted text at the start of `text`, with its quotes.
-    private static func stringToken(at text: Substring) -> Substring {
+    static func stringToken(at text: Substring) -> Substring {
         var isEscaped = false
         var index = text.unicodeScalars.index(after: text.startIndex)
         while index < text.endIndex {
@@ -155,6 +155,67 @@ public struct AIToolInput: View {
         return looksLikeAnotherType ? "\"\(value)\"" : value
     }
 
+    // MARK: - Secrets
+
+    private static let mask = "••••••"
+
+    /// The input with every value of the named fields hidden, and every other value that is or contains one of
+    /// `values`. Values are compared after decoding, so an escaped secret is found too.
+    static func masking(names: Set<String>, values: [String], in text: String) -> String {
+        let values = values.sorted { $0.count > $1.count }
+        guard (try? JSONSerialization.jsonObject(with: Data(text.utf8), options: .fragmentsAllowed)) != nil else {
+            return values.reduce(text) { $0.replacingOccurrences(of: $1, with: mask) }
+        }
+        var shown = ""
+        var rest = Substring(text)
+        // Whether the value being read, and each object or array around it, belongs to a named field.
+        var isNamed = false
+        var enclosing: [Bool] = []
+        while let character = rest.first {
+            if character == "\"" {
+                let token = stringToken(at: rest)
+                rest = rest[token.endIndex...]
+                let value = decoded(String(token)) ?? String(token)
+                if rest.drop(while: \.isWhitespace).first == ":" {
+                    isNamed = names.contains(value) || enclosing.last == true
+                    shown += token
+                } else if isNamed || values.contains(value) {
+                    shown += "\"\(mask)\""
+                } else {
+                    // Very short secrets match too much to hide inside other text.
+                    let hidden = values.filter { $0.count >= 4 }
+                        .reduce(value) { $0.replacingOccurrences(of: $1, with: mask) }
+                    shown += hidden == value ? String(token) : encoded(hidden)
+                }
+            } else if character == "{" || character == "[" {
+                enclosing.append(isNamed)
+                shown.append(character)
+                rest = rest.dropFirst()
+            } else if character == "}" || character == "]" {
+                enclosing.removeLast()
+                isNamed = enclosing.last ?? false
+                shown.append(character)
+                rest = rest.dropFirst()
+            } else if character == "," || character == ":" || character.isWhitespace {
+                if character == "," { isNamed = enclosing.last ?? false }
+                shown.append(character)
+                rest = rest.dropFirst()
+            } else {
+                let token = rest.prefix { !",]}".contains($0) && !$0.isWhitespace }
+                rest = rest[token.endIndex...]
+                shown += isNamed || values.contains(String(token)) ? "\"\(mask)\"" : String(token)
+            }
+        }
+        return shown
+    }
+
+    private static func encoded(_ value: String) -> String {
+        guard let data = try? JSONSerialization.data(
+            withJSONObject: value, options: [.fragmentsAllowed, .withoutEscapingSlashes])
+        else { return "\"\(mask)\"" }
+        return String(decoding: data, as: UTF8.self)
+    }
+
     // MARK: - Hidden characters
 
     /// Replaces characters that draw nothing, look like a plain space or reorder the text around them with a
@@ -162,8 +223,9 @@ public struct AIToolInput: View {
     static func revealingHiddenCharacters(in text: String) -> String {
         var shown = String.UnicodeScalarView()
         var previous: Unicode.Scalar?
-        for scalar in text.unicodeScalars {
-            if isHidden(scalar, after: previous) {
+        let scalars = Array(text.unicodeScalars)
+        for (index, scalar) in scalars.enumerated() {
+            if isHidden(scalar, after: previous, before: index + 1 < scalars.count ? scalars[index + 1] : nil) {
                 shown.append(contentsOf: "\\u{\(String(scalar.value, radix: 16, uppercase: true))}".unicodeScalars)
             } else {
                 shown.append(scalar)
@@ -173,7 +235,16 @@ public struct AIToolInput: View {
         return String(shown)
     }
 
-    private static func isHidden(_ scalar: Unicode.Scalar, after previous: Unicode.Scalar?) -> Bool {
+    private static func isHidden(
+        _ scalar: Unicode.Scalar, after previous: Unicode.Scalar?, before next: Unicode.Scalar?
+    ) -> Bool {
+        if scalar == "\r", next == "\n" { return false }
+        // Arabic and Indic scripts use these two to shape the letters around them.
+        let shaped: ClosedRange<UInt32> = 0x600...0xDFF
+        if scalar == "\u{200C}" || scalar == "\u{200D}", let previous, let next,
+           shaped.contains(previous.value), shaped.contains(next.value) {
+            return false
+        }
         if scalar == " " || scalar == "\n" || scalar == "\t" || scalar == "\u{3000}" { return false }
         // Emoji are built from these.
         if scalar == "\u{200D}" || scalar == "\u{FE0F}", let previous, !previous.isASCII,

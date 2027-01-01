@@ -528,7 +528,6 @@ public struct AITestResults: View {
                         Text(location)
                             .font(.caption2.monospaced())
                             .foregroundStyle(theme.muted)
-                            .lineLimit(1)
                     }
                 }
 

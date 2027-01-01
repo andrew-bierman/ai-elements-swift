@@ -472,7 +472,6 @@ public struct AIJSONInspector: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(title)
                     .font(.footnote.weight(.semibold))
-                    .lineLimit(1)
                 if let stats {
                     Text("\(stats.totalNodes) nodes · depth \(stats.maxDepth)")
                         .font(.caption2.monospacedDigit())
@@ -607,12 +606,13 @@ public struct AIJSONInspector: View {
             }
 
             if let keyLabel = row.keyLabel {
-                Text(keyLabel)
-                    .font(.caption.monospaced().weight(.semibold))
-                    .foregroundStyle(.primary)
-                Text(":")
-                    .font(.caption.monospaced())
-                    .foregroundStyle(theme.muted)
+                HStack(spacing: 6) {
+                    Text(keyLabel)
+                        .fontWeight(.semibold)
+                    Text(":")
+                        .foregroundStyle(theme.muted)
+                }
+                .font(.caption.monospaced())
             } else {
                 Text("$")
                     .font(.caption.monospaced().weight(.semibold))

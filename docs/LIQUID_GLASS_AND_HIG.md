@@ -23,7 +23,7 @@ ChatView().groupBoxStyle(MyGroupBoxStyle())
 
 ### Content sets its own size
 
-Text wraps. Code, terminal output, wide tables and the workflow graph scroll sideways inside their own box. A title and its details stack when they no longer fit side by side. Only file names and paths, addresses, hashes, a queue's next-up line and the labels inside a workflow graph are shortened.
+Text wraps. Code, terminal output, wide tables and the workflow graph scroll sideways inside their own box. A title and its details stack when they no longer fit side by side. What may be shortened to one line is a name or value with the whole of it nearby or a tap away: file names, paths, addresses, hashes, variable names, a collapsed JSON value, a queue's next-up line, chips and the labels inside a workflow graph.
 
 ### What people approve is what is sent
 

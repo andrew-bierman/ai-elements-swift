@@ -404,7 +404,6 @@ public struct AIMCPServerCard: View {
                     Text(summary)
                         .font(.caption2)
                         .foregroundStyle(theme.muted)
-                        .lineLimit(2)
                 }
             }
 
