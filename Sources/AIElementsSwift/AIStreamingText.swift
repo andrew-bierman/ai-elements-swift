@@ -80,7 +80,7 @@ public struct AIStreamingText: View {
             }
         }
         .lineSpacing(4)
-        .aiTextSelectionEnabled()
+        .textSelection(.enabled)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
         .accessibilityValue(state.label)

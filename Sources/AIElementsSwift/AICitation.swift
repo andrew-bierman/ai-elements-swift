@@ -82,7 +82,7 @@ public struct AICitation: View {
         }
         .buttonStyle(.bordered)
         .buttonBorderShape(.capsule)
-        .aiSmallControlSize()
+        .controlSize(.small)
         .sensoryFeedback(.selection, trigger: isPresented)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: isPresented)
         .aiRectBoundsPopover(isPresented: $isPresented) {
@@ -97,20 +97,20 @@ public struct AICitation: View {
     private var sourceDetail: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
-                AIIcon(.bookOpen, size: iconSize).foregroundStyle(theme.muted)
+                AIIcon(.bookOpen, scaledSize: iconSize).foregroundStyle(theme.muted)
                 Text("Source \(number)").font(.caption.weight(.semibold)).foregroundStyle(theme.muted)
                 Spacer()
                 Button {
                     isPresented = false
                 } label: {
-                    AIIcon(.x, size: iconSize)
+                    AIIcon(.x, scaledSize: iconSize)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Close source")
             }
             Text(source.title).font(.callout.weight(.semibold))
             HStack(spacing: 6) {
-                AIIcon(.globe, size: iconSize).foregroundStyle(theme.muted)
+                AIIcon(.globe, scaledSize: iconSize).foregroundStyle(theme.muted)
                 Text(source.domain).font(.caption).foregroundStyle(theme.muted)
                     .lineLimit(1).truncationMode(.middle)
                 Spacer()
@@ -118,7 +118,7 @@ public struct AICitation: View {
                     openSource()
                 } label: {
                     HStack(spacing: 4) {
-                        AIIcon(.arrowUpRight, size: iconSize)
+                        AIIcon(.arrowUpRight, scaledSize: iconSize)
                         Text("Open").font(.caption.weight(.semibold))
                     }
                     .foregroundStyle(theme.accent)

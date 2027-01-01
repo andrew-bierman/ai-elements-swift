@@ -117,7 +117,7 @@ public struct AISources: View {
                         Picker("Arrange Sources", selection: $displayMode) {
                             ForEach(AISourcesDisplayMode.allCases, id: \.self) { Text($0.label).tag($0) }
                         }
-                        .aiSegmentedPickerStyle()
+                        .pickerStyle(.segmented)
                         .labelsHidden()
                     }
                     if displayMode == .byDomain, domainGroups.count > 1 {

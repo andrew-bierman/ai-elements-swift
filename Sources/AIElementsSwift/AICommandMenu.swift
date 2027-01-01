@@ -89,7 +89,7 @@ public struct AICommandMenu: View {
         HStack(spacing: 6) {
             AIIcon(.search, size: 13)
             TextField("Search \(kind.label.lowercased())", text: $query)
-                .aiPlainTextFieldStyle()
+                .textFieldStyle(.plain)
                 .font(.callout)
                 .autocorrectionDisabled()
                 .onSubmit { selectHighlighted() }

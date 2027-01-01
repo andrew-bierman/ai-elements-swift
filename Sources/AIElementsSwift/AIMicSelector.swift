@@ -372,7 +372,7 @@ public struct AIMicSelector: View {
                     refreshTrigger += 1
                     onRefresh()
                 } label: {
-                    AIIcon(.rotateCcw, size: iconSize)
+                    AIIcon(.rotateCcw, scaledSize: iconSize)
                         .foregroundStyle(theme.muted)
                         .frame(
                             minWidth: theme.minimumInteractiveSize,
@@ -462,7 +462,7 @@ public struct AIMicSelector: View {
                 .foregroundStyle(theme.muted)
                 .accessibilityHidden(true)
             TextField("Filter microphones", text: $searchQuery)
-                .aiPlainTextFieldStyle()
+                .textFieldStyle(.plain)
                 .font(.footnote)
             if !searchQuery.isEmpty {
                 Button {

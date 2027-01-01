@@ -719,7 +719,7 @@ public struct AIEnvironmentVariables: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .aiTooltip(areAllSecretsRevealed ? "Hide all secrets" : "Reveal all secrets")
+                .help(areAllSecretsRevealed ? "Hide all secrets" : "Reveal all secrets")
                 .accessibilityLabel(areAllSecretsRevealed ? "Hide all secrets" : "Reveal all secrets")
                 .accessibilityValue(areAllSecretsRevealed ? "Revealed" : "Masked")
                 .accessibilityHint("Toggles visibility for all secret environment variables")
@@ -761,7 +761,7 @@ public struct AIEnvironmentVariables: View {
                 exportChipLabel(isCopied: isExportCopied)
             }
             .buttonStyle(.plain)
-            .aiTooltip("Copy .env block")
+            .help("Copy .env block")
             .accessibilityLabel("Export .env options")
             .accessibilityHint("Choose redacted or raw .env clipboard export")
         } else {
@@ -774,14 +774,14 @@ public struct AIEnvironmentVariables: View {
                 exportChipLabel(isCopied: isExportCopied)
             }
             .buttonStyle(.plain)
-            .aiTooltip("Copy .env block")
+            .help("Copy .env block")
             .accessibilityLabel(isExportCopied ? "Copied .env block" : "Copy .env block")
         }
     }
 
     private func exportChipLabel(isCopied: Bool) -> some View {
         HStack(spacing: 4) {
-            AIIcon(isCopied ? .check : .copy, size: badgeIconSize)
+            AIIcon(isCopied ? .check : .copy, scaledSize: badgeIconSize)
             Text(isCopied ? "Copied" : ".env")
                 .font(.caption2.weight(.semibold).monospaced())
         }
@@ -795,12 +795,12 @@ public struct AIEnvironmentVariables: View {
 
     private var searchBar: some View {
         HStack(spacing: 8) {
-            AIIcon(.search, size: iconSize)
+            AIIcon(.search, scaledSize: iconSize)
                 .foregroundStyle(theme.muted)
 
             TextField("Filter variables…", text: $searchQuery)
                 .font(.footnote)
-                .aiPlainTextFieldStyle()
+                .textFieldStyle(.plain)
                 .autocorrectionDisabled()
                 .accessibilityLabel("Filter environment variables")
 
@@ -809,7 +809,7 @@ public struct AIEnvironmentVariables: View {
                     searchQuery = ""
                     filterTrigger += 1
                 } label: {
-                    AIIcon(.circleX, size: iconSize)
+                    AIIcon(.circleX, scaledSize: iconSize)
                         .foregroundStyle(theme.muted)
                         .frame(
                             minWidth: AIHIG.hitTargetSize(for: 24, minimum: theme.minimumInteractiveSize),
@@ -950,7 +950,7 @@ public struct AIEnvironmentVariables: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .aiTooltip(isRevealed ? "Hide value" : "Reveal value")
+                    .help(isRevealed ? "Hide value" : "Reveal value")
                     .accessibilityLabel(isRevealed ? "Hide \(variable.key)" : "Reveal \(variable.key)")
                     .accessibilityValue(isRevealed ? "Revealed" : "Masked")
                 }
@@ -958,7 +958,7 @@ public struct AIEnvironmentVariables: View {
                 Button {
                     copyValue(variable.value, target: "row-\(variable.id)")
                 } label: {
-                    AIIcon(isCopied ? .check : .copy, size: iconSize - 1)
+                    AIIcon(isCopied ? .check : .copy, scaledSize: iconSize - 1)
                         .foregroundStyle(isCopied ? Color.green : theme.muted)
                         .frame(
                             minWidth: AIHIG.hitTargetSize(for: 28, minimum: theme.minimumInteractiveSize),
@@ -967,7 +967,7 @@ public struct AIEnvironmentVariables: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .aiTooltip(isCopied ? "Copied" : "Copy value")
+                .help(isCopied ? "Copied" : "Copy value")
                 .accessibilityLabel(isCopied ? "Copied \(variable.key)" : "Copy value for \(variable.key)")
             }
         }
@@ -986,7 +986,7 @@ public struct AIEnvironmentVariables: View {
             Text(verbatim: display)
                 .font(.footnote.monospaced())
                 .foregroundStyle(.secondary)
-                .aiTextSelectionEnabled()
+                .textSelection(.enabled)
                 .lineLimit(2)
                 .truncationMode(.tail)
         } else {

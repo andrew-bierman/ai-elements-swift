@@ -86,7 +86,7 @@ public struct AISuggestions: View {
         } label: {
             HStack(spacing: 6) {
                 if let icon = suggestion.icon {
-                    AIIcon(icon, size: iconSize)
+                    AIIcon(icon, scaledSize: iconSize)
                 }
                 Text(suggestion.title)
                     .font(.callout)
@@ -95,10 +95,10 @@ public struct AISuggestions: View {
         }
         .buttonStyle(.bordered)
         .buttonBorderShape(.capsule)
-        .aiRegularControlSize()
+        .controlSize(.regular)
         .accessibilityLabel(suggestion.title)
         .accessibilityHint("Use this suggestion")
-        .aiTooltip(suggestion.title)
+        .help(suggestion.title)
     }
 }
 

@@ -44,37 +44,6 @@ public struct AIThinkingSlider: View {
                 Spacer()
                 Text(valueLabel).font(.footnote.weight(.medium)).foregroundStyle(theme.muted)
             }
-            #if os(tvOS)
-            HStack(spacing: 12) {
-                Button {
-                    guard let idx = selectedIndex, idx > 0 else { return }
-                    onSelect(available[idx - 1].id)
-                } label: {
-                    AIIcon(.chevronLeft, size: 14)
-                        .frame(minWidth: theme.minimumInteractiveSize, minHeight: theme.minimumInteractiveSize)
-                }
-                .disabled(available.count < 2 || (selectedIndex ?? 0) <= 0)
-                .accessibilityLabel("Decrease \(title)")
-
-                Spacer()
-
-                Text(valueLabel)
-                    .font(.callout.weight(.semibold))
-
-                Spacer()
-
-                Button {
-                    guard let idx = selectedIndex, idx + 1 < available.count else { return }
-                    onSelect(available[idx + 1].id)
-                } label: {
-                    AIIcon(.chevronRight, size: 14)
-                        .frame(minWidth: theme.minimumInteractiveSize, minHeight: theme.minimumInteractiveSize)
-                }
-                .disabled(available.count < 2 || (selectedIndex ?? available.count) >= available.count - 1)
-                .accessibilityLabel("Increase \(title)")
-            }
-            .sensoryFeedback(.selection, trigger: selectedID)
-            #else
             Slider(value: Binding(get: { Double(selectedIndex ?? 0) }, set: { value in
                 guard selectedIndex != nil,
                       let choice = AIThinkingScale.choice(at: value, in: available), choice.id != selectedID else { return }
@@ -86,7 +55,6 @@ public struct AIThinkingSlider: View {
                 .accessibilityLabel(title)
                 .accessibilityHint("Adjust thinking level")
                 .accessibilityValue(valueLabel)
-            #endif
             if available.count > 1 {
                 HStack(spacing: 0) {
                     ForEach(Array(available.enumerated()), id: \.element.id) { index, _ in

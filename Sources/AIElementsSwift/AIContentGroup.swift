@@ -31,9 +31,6 @@ private struct AIContentGroupModifier: ViewModifier {
     @Environment(\.aiIsInContentGroup) private var isNested
 
     func body(content: Content) -> some View {
-        #if os(tvOS) || os(watchOS)
-        content.frame(maxWidth: maxWidth, alignment: .leading)
-        #else
         if isNested {
             content.frame(maxWidth: maxWidth, alignment: .leading)
         } else {
@@ -47,7 +44,6 @@ private struct AIContentGroupModifier: ViewModifier {
                     #endif
             }
         }
-        #endif
     }
 }
 
@@ -90,7 +86,7 @@ struct AICopyButton: View {
         }
         .buttonStyle(.borderless)
         .sensoryFeedback(.success, trigger: copyCount)
-        .aiTooltip(label)
+        .help(label)
         .task(id: copyCount) {
             guard copyCount > 0 else { return }
             try? await Task.sleep(for: .seconds(2))
@@ -117,7 +113,7 @@ struct AIMoreMenu<Content: View>: View {
                 .contentShape(Rectangle())
                 #endif
         }
-        .aiBorderlessMenuStyle()
+        .menuStyle(.borderlessButton)
         .fixedSize()
         #if os(macOS)
         .menuIndicator(.hidden)
@@ -125,6 +121,6 @@ struct AIMoreMenu<Content: View>: View {
         // A menu ignores a larger content shape, so give back the space its touch area adds.
         .padding(-max(0, (theme.minimumInteractiveSize - iconSize) / 2))
         #endif
-        .aiTooltip(label)
+        .help(label)
     }
 }

@@ -32,7 +32,7 @@ public struct AIMarkdownTable: View {
             }
         }
         .padding(.vertical, 4)
-        .aiTextSelectionEnabled()
+        .textSelection(.enabled)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Table with \(rows.first?.count ?? 0) columns and \(max(rows.count - 1, 0)) rows")
     }

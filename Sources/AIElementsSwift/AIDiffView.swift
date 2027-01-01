@@ -963,7 +963,7 @@ public struct AIDiffView: View {
                 .foregroundStyle(line.kind == .metadata ? theme.muted : Color.primary)
                 .fixedSize(horizontal: !isWrapped, vertical: true)
                 .frame(maxWidth: isWrapped ? CGFloat.infinity : nil, alignment: .leading)
-                .aiTextSelectionEnabled()
+                .textSelection(.enabled)
 
             if !isWrapped {
                 Spacer(minLength: 0)

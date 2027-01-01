@@ -364,7 +364,7 @@ public struct AITokenUsageCard: View {
                 isExpanded.toggle()
             } label: {
                 AIWrappingRow(spacing: 8) {
-                    AIIcon(.cpu, size: iconSize)
+                    AIIcon(.cpu, scaledSize: iconSize)
                         .foregroundStyle(theme.accent)
                         .accessibilityHidden(true)
 
@@ -402,7 +402,7 @@ public struct AITokenUsageCard: View {
             .accessibilityHint("Shows or hides detailed token and latency breakdown")
 
             Button(action: copyTelemetry) {
-                AIIcon(isCopied ? .check : .copy, size: iconSize)
+                AIIcon(isCopied ? .check : .copy, scaledSize: iconSize)
                     .foregroundStyle(isCopied ? .green : theme.muted)
                     .frame(
                         minWidth: theme.minimumInteractiveSize,

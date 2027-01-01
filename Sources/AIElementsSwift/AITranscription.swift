@@ -284,7 +284,7 @@ public struct AITranscription: View {
                     AIIcon(.search, size: 12)
                         .foregroundStyle(theme.muted)
                     TextField("Search transcript…", text: $query)
-                        .aiPlainTextFieldStyle()
+                        .textFieldStyle(.plain)
                         .font(.footnote)
                         .accessibilityLabel("Search transcript")
                     if !query.isEmpty {
@@ -293,7 +293,7 @@ public struct AITranscription: View {
                         } label: {
                             AIIcon(.x, size: 11)
                                 .foregroundStyle(theme.muted)
-                                .frame(width: 28, height: 28)
+                                .frame(minWidth: 28, minHeight: 28)
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -367,7 +367,7 @@ public struct AITranscription: View {
                 Text(segment.text)
                     .font(.footnote)
                     .foregroundStyle(.primary)
-                    .aiTextSelectionEnabled()
+                    .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)

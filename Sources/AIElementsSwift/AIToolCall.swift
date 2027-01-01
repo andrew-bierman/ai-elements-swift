@@ -168,7 +168,7 @@ public struct AIToolCall: View {
 
     private func headerRow(showsChevron: Bool) -> some View {
         AIWrappingRow(spacing: 10) {
-            AIIcon(category.iconName, size: iconSize)
+            AIIcon(category.iconName, scaledSize: iconSize)
                 .foregroundStyle(status == .running ? theme.accent : theme.muted)
                 .frame(width: 28, height: 28)
 
@@ -201,7 +201,7 @@ public struct AIToolCall: View {
 
     private var statusPill: some View {
         HStack(spacing: 4) {
-            AIIcon(status.iconName, size: badgeIconSize)
+            AIIcon(status.iconName, scaledSize: badgeIconSize)
             if status == .running && AIHIG.shouldAnimate(reduceMotion: reduceMotion) {
                 AIShimmer(status.label)
                     .font(.caption2.weight(.medium))
@@ -250,7 +250,7 @@ public struct AIToolCall: View {
                             .foregroundStyle(theme.muted)
                         Text(verbatim: value)
                             .font(.footnote.monospaced())
-                            .aiTextSelectionEnabled()
+                            .textSelection(.enabled)
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 0)
                     }
@@ -311,7 +311,7 @@ public struct AIToolCall: View {
                 AISidewaysScroll(showsIndicators: false) {
                     Text(verbatim: preview.text)
                         .font(.footnote.monospaced())
-                        .aiTextSelectionEnabled()
+                        .textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(10)
                 }
@@ -350,7 +350,7 @@ public struct AIToolCall: View {
                 Text(verbatim: message)
                     .font(.footnote.monospaced())
                     .foregroundStyle(.primary)
-                    .aiTextSelectionEnabled()
+                    .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)

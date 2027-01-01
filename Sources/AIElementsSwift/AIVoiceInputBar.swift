@@ -104,7 +104,7 @@ private struct AIVoiceInputBarPreviewHost: View {
             AIPromptInput {
                 EmptyView()
             } editor: {
-                TextField("Ask anything…", text: .constant("")).aiPlainTextFieldStyle()
+                TextField("Ask anything…", text: .constant("")).textFieldStyle(.plain)
             } footer: {
                 HStack { Spacer(); AIVoiceInputBar(state: .idle, onStart: {}, onCancel: {}, onSend: {}) }
             }

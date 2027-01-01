@@ -135,7 +135,7 @@ public struct AIReasoning: View {
                     AIResponse(summary, inlineContent: Self.summaryInlineContent)
                         .font(.footnote)
                         .foregroundStyle(theme.muted)
-                        .aiTextSelectionEnabled()
+                        .textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -146,7 +146,7 @@ public struct AIReasoning: View {
             .padding(.top, 10)
         } label: {
             AIWrappingRow(spacing: 8) {
-                AIIcon(.brain, size: iconSize)
+                AIIcon(.brain, scaledSize: iconSize)
                     .foregroundStyle(state == .streaming ? theme.accent : theme.muted)
                     .accessibilityHidden(true)
                 Group {
@@ -197,7 +197,7 @@ public struct AIReasoning: View {
         VStack(alignment: .leading, spacing: 6) {
             ForEach(steps) { step in
                 HStack(alignment: .top, spacing: 8) {
-                    AIIcon(step.status.iconName, size: stepIconSize)
+                    AIIcon(step.status.iconName, scaledSize: stepIconSize)
                         .foregroundStyle(step.status == .active ? theme.accent : theme.muted)
                         .padding(.top, 2)
                     VStack(alignment: .leading, spacing: 2) {

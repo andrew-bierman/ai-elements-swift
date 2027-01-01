@@ -172,7 +172,7 @@ public struct AIAgentCard: View {
 
     private var headerRow: some View {
         AIWrappingRow(alignment: .center, spacing: 10) {
-            AIIcon(.cpu, size: iconSize)
+            AIIcon(.cpu, scaledSize: iconSize)
                 .foregroundStyle(status.isActive ? theme.accent : theme.muted)
                 .frame(width: 30, height: 30)
 

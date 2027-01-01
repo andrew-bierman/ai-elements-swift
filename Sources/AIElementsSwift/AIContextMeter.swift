@@ -211,7 +211,7 @@ public struct AIContextMeter: View {
                             .foregroundStyle(levelColor)
                     }
                 }
-                AIIcon(.chevronDown, size: iconSize)
+                AIIcon(.chevronDown, scaledSize: iconSize)
                     .rotationEffect(.degrees(isPresented ? 180 : 0))
                     .foregroundStyle(theme.muted)
             }
@@ -249,7 +249,7 @@ public struct AIContextMeter: View {
     private var breakdownPopover: some View {
         VStack(alignment: .leading, spacing: 12) {
             AIWrappingRow(spacing: 8) {
-                AIIcon(.cpu, size: iconSize).foregroundStyle(theme.muted)
+                AIIcon(.cpu, scaledSize: iconSize).foregroundStyle(theme.muted)
                 Text("Context breakdown").font(.callout.weight(.semibold))
                 Spacer()
                 Text(breakdown.level.title)
@@ -284,7 +284,7 @@ public struct AIContextMeter: View {
     private func breakdownRow(_ entry: AIContextBreakdownEntry) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             AIWrappingRow(spacing: 8) {
-                AIIcon(entry.icon, size: iconSize).foregroundStyle(entry.color)
+                AIIcon(entry.icon, scaledSize: iconSize).foregroundStyle(entry.color)
                 Text(entry.title).font(.caption.weight(.medium))
                 Spacer()
                 Text("\(entry.formattedTokens) · \(Int((entry.fractionOfCapacity * 100).rounded()))%")

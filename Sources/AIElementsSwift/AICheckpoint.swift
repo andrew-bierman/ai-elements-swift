@@ -309,7 +309,7 @@ public struct AICheckpoint: View {
 
     private var header: some View {
         AIWrappingRow(alignment: .top, spacing: 8) {
-            AIIcon(status.iconName, size: iconSize)
+            AIIcon(status.iconName, scaledSize: iconSize)
                 .foregroundStyle(statusTint)
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 3) {

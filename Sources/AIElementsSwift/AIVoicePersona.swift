@@ -118,7 +118,7 @@ public struct AIVoiceSelector: View {
                     AIIcon(.search, size: 12)
                         .foregroundStyle(theme.muted)
                     TextField("Search voices or styles…", text: $query)
-                        .aiPlainTextFieldStyle()
+                        .textFieldStyle(.plain)
                         .font(.footnote)
                         .accessibilityLabel("Search voices")
                 }
@@ -180,7 +180,7 @@ public struct AIVoiceSelector: View {
                 } label: {
                     AIIcon(isPreviewing ? .square : .music2, size: 13)
                         .foregroundStyle(isPreviewing ? theme.accent : theme.muted)
-                        .frame(width: 32, height: 32)
+                        .frame(minWidth: 32, minHeight: 32)
                         .frame(minWidth: theme.minimumInteractiveSize, minHeight: theme.minimumInteractiveSize)
                         .contentShape(Rectangle())
                 }

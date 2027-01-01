@@ -142,7 +142,7 @@ public struct AIWorkflowStep: View {
         return AIWrappingRow(alignment: .center, spacing: 10) {
             ZStack {
                 Circle().fill(tint.opacity(0.14))
-                AIIcon(status.icon, size: badgeIconSize + 2)
+                AIIcon(status.icon, scaledSize: badgeIconSize + 2)
                     .foregroundStyle(tint)
             }
             .frame(width: indicatorSize, height: indicatorSize)
@@ -164,7 +164,7 @@ public struct AIWorkflowStep: View {
 
             VStack(alignment: .trailing, spacing: 4) {
                 HStack(spacing: 4) {
-                    AIIcon(status.icon, size: badgeIconSize)
+                    AIIcon(status.icon, scaledSize: badgeIconSize)
                     Text(status.label)
                 }
                 .font(.caption2.weight(.medium))
@@ -172,7 +172,7 @@ public struct AIWorkflowStep: View {
 
                 if let durationText = Self.durationLabel(duration) {
                     HStack(spacing: 3) {
-                        AIIcon(.clock, size: badgeIconSize)
+                        AIIcon(.clock, scaledSize: badgeIconSize)
                         Text(durationText)
                             .font(.caption2.monospacedDigit())
                     }
@@ -208,7 +208,7 @@ public struct AIWorkflowStep: View {
                     .foregroundStyle(theme.muted)
                 Text(verbatim: text)
                     .font(monospaced ? .footnote.monospaced() : .footnote)
-                    .aiTextSelectionEnabled()
+                    .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

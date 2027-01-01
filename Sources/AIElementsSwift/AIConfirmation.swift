@@ -205,7 +205,7 @@ public struct AIConfirmation: View {
         .aiContentGroup()
         .onChange(of: proposedInput) { old, _ in
             // An edit of the earlier proposal must not be sent as an answer to this one.
-            didDiscardEdit = state == .pending && approvedEdit(of: old) != nil && editedInput != proposedInput
+            if state == .pending, approvedEdit(of: old) != nil, editedInput != proposedInput { didDiscardEdit = true }
             editedInput = nil
             isEditing = false
         }
@@ -219,7 +219,7 @@ public struct AIConfirmation: View {
 
     private var header: some View {
         AIWrappingRow(alignment: .top, spacing: 8) {
-            AIIcon(.wrench, size: iconSize).foregroundStyle(theme.accent)
+            AIIcon(.wrench, scaledSize: iconSize).foregroundStyle(theme.accent)
             VStack(alignment: .leading, spacing: 2) {
                 Text(toolName).font(.headline).fixedSize(horizontal: false, vertical: true)
                 Text(state.label).font(.caption).foregroundStyle(theme.muted)
@@ -247,7 +247,7 @@ public struct AIConfirmation: View {
                 AIWrappingRow(alignment: .firstTextBaseline, spacing: 6) {
                     Text(parameter.name).font(.footnote).foregroundStyle(theme.muted)
                     Text(verbatim: value).font(.footnote.monospaced())
-                        .aiTextSelectionEnabled()
+                        .textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                 }
@@ -318,7 +318,7 @@ public struct AIConfirmation: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Edit input").font(.caption.weight(.semibold)).foregroundStyle(theme.muted)
             TextField("Input", text: Binding(get: { input }, set: { editedInput = $0 }), axis: .vertical)
-                .aiTextFieldStyle()
+                .textFieldStyle(.roundedBorder)
                 .font(.footnote.monospaced())
                 .accessibilityLabel("Input")
                 .accessibilityHint("Edit the value before sending it back")

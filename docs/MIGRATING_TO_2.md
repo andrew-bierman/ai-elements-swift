@@ -18,6 +18,7 @@ Most apps need to change only the lines the compiler points at. Nothing about th
 | `AIDensity`, `AIElementsTheme.withDensity(_:)`, `.aiElementsDensity(_:)`, `EnvironmentValues.aiElementsDensity`, `AISpacingScale`, `AIRadiusScale` | `.controlSize(_:)` |
 | `AIElementsTheme.glassSpacing` and its initializer argument | Nothing. It had no effect. |
 | `AISRGBColor`, `AIWCAGContrast`, `AIWCAGLevel`, `AIContrastCheckResult`, `AIElementsThemeAudit` | Nothing. Colours are the system's, which follow Increase Contrast. |
+| `AIPlatformCapabilities`, `AIPasteboard.isSupported` | Nothing. All but `supportsNativeLiquidGlass` were always true. For that one use `#available(iOS 26, macOS 26, *)`. |
 | `AIComponentCatalog`, `AIComponentCatalogRegistry`, `AIComponentCatalogSection`, `AIComponentCategory`, `AIComponentDescriptor` | The demo app in `Demo/` |
 
 ## Look
@@ -28,6 +29,7 @@ Most apps need to change only the lines the compiler points at. Nothing about th
 - Everything that opens in place uses the same arrow: right when closed, down when open. `.disclosureGroupStyle(.aiElements)` gives your own groups the same look.
 - Buttons use the system bordered styles with `AIElementsTheme.accent`, which is the app's accent colour unless you set it.
 - The rest of the theme: `muted` colours secondary text, `border` colours rules and tracks, and `glassCornerRadius` shapes floating controls.
+- `AIIcon` now grows with the text size. `size` is its size at the default one.
 - `liquidGlassSurface(style:cornerRadius:)` is still there, for your own controls that float above content.
 
 ## Platforms

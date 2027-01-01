@@ -163,26 +163,42 @@ public enum AIIconName: String, CaseIterable, Sendable {
     }
 }
 
-/// An SF Symbol rendered at a fixed point size. Decorative by default; the
+/// An SF Symbol whose size follows the reader's text size. Decorative by default; the
 /// enclosing control supplies its accessible label. Use
 /// `accessibilityLabel` on the icon itself only when it stands alone.
 public struct AIIcon: View, Equatable {
     public let name: AIIconName
+    /// The side of its box at the default text size.
     public let size: CGFloat
+    private let scales: Bool
+    @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
 
     public init(_ name: AIIconName, size: CGFloat = 16) {
         self.name = name
         self.size = size
+        scales = true
+    }
+
+    /// For a size the caller has already scaled.
+    init(_ name: AIIconName, scaledSize: CGFloat) {
+        self.name = name
+        size = scaledSize
+        scales = false
+    }
+
+    nonisolated public static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.name == rhs.name && lhs.size == rhs.size && lhs.scales == rhs.scales
     }
 
     /// The SF Symbol name this icon renders.
     public var systemName: String { name.systemName }
 
     public var body: some View {
+        let side = scales ? size * textScale : size
         Image(systemName: name.systemName)
             .resizable()
             .scaledToFit()
-            .frame(width: size, height: size)
+            .frame(width: side, height: side)
             .accessibilityHidden(true)
     }
 }

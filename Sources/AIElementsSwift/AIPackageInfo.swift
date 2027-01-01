@@ -749,7 +749,7 @@ public struct AIPackageInfo: View {
                 Button {
                     copySpec()
                 } label: {
-                    AIIcon(copiedSpec ? .check : .copy, size: iconSize - 2)
+                    AIIcon(copiedSpec ? .check : .copy, scaledSize: iconSize - 2)
                         .foregroundStyle(copiedSpec ? Color.green : theme.muted)
                         .frame(
                             minWidth: AIHIG.hitTargetSize(for: 28, minimum: theme.minimumInteractiveSize),
@@ -758,7 +758,7 @@ public struct AIPackageInfo: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .aiTooltip(copiedSpec ? "Copied" : "Copy package identifier")
+                .help(copiedSpec ? "Copied" : "Copy package identifier")
                 .accessibilityLabel(copiedSpec ? "Copied package identifier" : "Copy package identifier for \(name)")
 
                 if hasDetails {
@@ -774,7 +774,7 @@ public struct AIPackageInfo: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .aiTooltip(isExpanded ? "Hide details" : "Show details")
+                    .help(isExpanded ? "Hide details" : "Show details")
                     .accessibilityLabel("Toggle package details for \(name)")
                     .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
                     .accessibilityHint("Shows dependencies, changelog notes, and advisories")
@@ -791,7 +791,7 @@ public struct AIPackageInfo: View {
                let targetVersion, hasNonEmpty(targetVersion)
             {
                 versionTag(currentVersion, muted: versionDiff?.bump != .unchanged)
-                AIIcon(.arrowRight, size: badgeIconSize)
+                AIIcon(.arrowRight, scaledSize: badgeIconSize)
                     .foregroundStyle(theme.muted)
                 versionTag(targetVersion, muted: false)
 
@@ -810,7 +810,7 @@ public struct AIPackageInfo: View {
                     onUpdate()
                 } label: {
                     HStack(spacing: 4) {
-                        AIIcon(.download, size: badgeIconSize)
+                        AIIcon(.download, scaledSize: badgeIconSize)
                         Text("Update")
                             .font(.caption.weight(.semibold))
                     }
@@ -942,7 +942,7 @@ public struct AIPackageInfo: View {
         HStack(spacing: 4) {
             Text("Repo")
                 .font(.caption2.weight(.medium))
-            AIIcon(.arrowUpRight, size: max(9, badgeIconSize - 1))
+            AIIcon(.arrowUpRight, scaledSize: max(9, badgeIconSize - 1))
         }
         .foregroundStyle(theme.accent)
     }

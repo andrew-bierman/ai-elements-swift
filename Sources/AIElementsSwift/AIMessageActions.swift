@@ -187,7 +187,7 @@ public struct AIMessageActionBar: View {
     private var copyButton: some View {
         Button(action: performCopy) {
             HStack(spacing: 4) {
-                AIIcon(isCopied ? .check : .copy, size: iconSize)
+                AIIcon(isCopied ? .check : .copy, scaledSize: iconSize)
                     .foregroundStyle(isCopied ? theme.accent : theme.muted)
                 if isCopied {
                     Text("Copied")
@@ -242,7 +242,7 @@ public struct AIMessageActionBar: View {
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            AIIcon(icon, size: iconSize)
+            AIIcon(icon, scaledSize: iconSize)
                 .foregroundStyle(isActive ? theme.accent : theme.muted)
                 .opacity(isDisabled ? 0.4 : 1.0)
                 .frame(minWidth: theme.minimumInteractiveSize, minHeight: theme.minimumInteractiveSize)

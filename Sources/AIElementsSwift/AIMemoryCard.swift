@@ -224,7 +224,7 @@ public struct AIMemoryCard: View {
                 .font(.footnote)
                 .foregroundStyle(.primary)
                 .fixedSize(horizontal: false, vertical: true)
-                .aiTextSelectionEnabled()
+                .textSelection(.enabled)
 
             if !item.tags.isEmpty || (item.source != nil && !(item.source?.isEmpty ?? true)) {
                 AIWrappingRow(spacing: 6) {
@@ -344,7 +344,7 @@ public struct AIMemoryList: View {
                     .foregroundStyle(theme.muted)
                     .accessibilityHidden(true)
                 TextField("Search memories…", text: $searchQuery)
-                    .aiPlainTextFieldStyle()
+                    .textFieldStyle(.plain)
                     .font(.footnote)
                 if !searchQuery.isEmpty {
                     Button {

@@ -170,7 +170,7 @@ public struct AIQueue: View {
             isExpanded.toggle()
         } label: {
             AIWrappingRow(spacing: 8) {
-                AIIcon(.panelLeft, size: iconSize).foregroundStyle(theme.accent)
+                AIIcon(.panelLeft, scaledSize: iconSize).foregroundStyle(theme.accent)
                 Text("Queue").font(.footnote.weight(.semibold))
                 Text("\(items.count)")
                     .font(.caption.weight(.medium))

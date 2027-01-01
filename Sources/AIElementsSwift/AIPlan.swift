@@ -117,7 +117,7 @@ public struct AIPlan: View {
         } label: {
             VStack(alignment: .leading, spacing: 8) {
                 AIWrappingRow(spacing: 8) {
-                    AIIcon(.bookOpen, size: iconSize)
+                    AIIcon(.bookOpen, scaledSize: iconSize)
                         .foregroundStyle(theme.accent)
                     Text(title)
                         .font(.headline)
@@ -162,7 +162,7 @@ public struct AIPlan: View {
     private func stepRow(_ step: AIPlanStep) -> some View {
         let tint = statusTint(step.status)
         return AIWrappingRow(alignment: .top, spacing: 10) {
-            AIIcon(step.status.icon, size: indicatorSize)
+            AIIcon(step.status.icon, scaledSize: indicatorSize)
                 .foregroundStyle(tint)
                 .frame(width: indicatorSize, height: indicatorSize)
                 .accessibilityHidden(true)

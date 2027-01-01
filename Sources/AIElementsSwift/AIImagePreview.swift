@@ -622,7 +622,7 @@ public struct AIImagePreview<Content: View>: View {
 
     private var failedStage: some View {
         VStack(spacing: 10) {
-            AIIcon(.circleAlert, size: statusIconSize)
+            AIIcon(.circleAlert, scaledSize: statusIconSize)
                 .foregroundStyle(theme.muted)
             Text(state.statusLabel)
                 .font(.footnote.weight(.medium))
@@ -635,7 +635,7 @@ public struct AIImagePreview<Content: View>: View {
                     onRetry()
                 } label: {
                     HStack(spacing: 6) {
-                        AIIcon(.rotateCcw, size: iconSize)
+                        AIIcon(.rotateCcw, scaledSize: iconSize)
                         Text("Retry")
                             .font(.caption.weight(.semibold))
                     }
@@ -666,7 +666,7 @@ public struct AIImagePreview<Content: View>: View {
 
     private func confirmationPill(_ text: String) -> some View {
         HStack(spacing: 4) {
-            AIIcon(.check, size: iconSize - 2)
+            AIIcon(.check, scaledSize: iconSize - 2)
                 .foregroundStyle(theme.accent)
             Text(text)
                 .font(.caption.weight(.semibold))
@@ -695,7 +695,7 @@ public struct AIImagePreview<Content: View>: View {
                     hint: "Copies the image",
                     isActive: didCopy
                 ) {
-                    AIIcon(didCopy ? .check : .copy, size: iconSize)
+                    AIIcon(didCopy ? .check : .copy, scaledSize: iconSize)
                 } action: {
                     performCopy()
                 }
@@ -707,7 +707,7 @@ public struct AIImagePreview<Content: View>: View {
                     hint: "Saves the image",
                     isActive: didSave
                 ) {
-                    AIIcon(didSave ? .check : .download, size: iconSize)
+                    AIIcon(didSave ? .check : .download, scaledSize: iconSize)
                 } action: {
                     performSave()
                 }
@@ -806,7 +806,7 @@ public struct AIImagePreview<Content: View>: View {
                 AIWrappingRow(spacing: 8) {
                     if let fileName = metadata.trimmedFileName {
                         HStack(spacing: 4) {
-                            AIIcon(.image, size: iconSize - 2)
+                            AIIcon(.image, scaledSize: iconSize - 2)
                                 .foregroundStyle(theme.muted)
                             Text(fileName)
                                 .font(.caption.weight(.medium))
@@ -881,7 +881,7 @@ public struct AIImagePreviewContent: View {
 
                     case .failure:
                         VStack(spacing: 10) {
-                            AIIcon(.circleAlert, size: statusIconSize)
+                            AIIcon(.circleAlert, scaledSize: statusIconSize)
                                 .foregroundStyle(theme.muted)
                             Text("Failed to load image")
                                 .font(.footnote.weight(.medium))
@@ -891,7 +891,7 @@ public struct AIImagePreviewContent: View {
                                 onRetry?()
                             } label: {
                                 HStack(spacing: 6) {
-                                    AIIcon(.rotateCcw, size: iconSize)
+                                    AIIcon(.rotateCcw, scaledSize: iconSize)
                                     Text("Retry")
                                         .font(.caption.weight(.semibold))
                                 }
@@ -914,7 +914,7 @@ public struct AIImagePreviewContent: View {
                 .id(localReloadToken)
             } else {
                 VStack(spacing: 10) {
-                    AIIcon(.circleAlert, size: statusIconSize)
+                    AIIcon(.circleAlert, scaledSize: statusIconSize)
                         .foregroundStyle(theme.muted)
                     Text("No image URL")
                         .font(.footnote.weight(.medium))
@@ -927,7 +927,7 @@ public struct AIImagePreviewContent: View {
 
         case .placeholder:
             VStack(spacing: 8) {
-                AIIcon(.image, size: statusIconSize)
+                AIIcon(.image, scaledSize: statusIconSize)
                     .foregroundStyle(theme.muted)
                 Text("Image preview")
                     .font(.footnote)

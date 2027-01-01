@@ -23,7 +23,6 @@ struct AIHitTarget: Shape {
     }
 }
 
-#if !os(tvOS) && !os(watchOS)
 /// The disclosure the components use: the whole title opens it on every platform, the title keeps its own
 /// colour instead of the app's tint, and the arrow is quiet. Use it on your own groups to match:
 /// `.disclosureGroupStyle(.aiElements)`.
@@ -57,16 +56,11 @@ public struct AIDisclosureStyle: DisclosureGroupStyle {
 public extension DisclosureGroupStyle where Self == AIDisclosureStyle {
     static var aiElements: AIDisclosureStyle { AIDisclosureStyle() }
 }
-#endif
 
 extension View {
     @ViewBuilder
     func aiDisclosureStyle() -> some View {
-        #if !os(tvOS) && !os(watchOS)
         disclosureGroupStyle(AIDisclosureStyle())
-        #else
-        self
-        #endif
     }
 }
 

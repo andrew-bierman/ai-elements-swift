@@ -352,7 +352,7 @@ public struct AIMCPServerCard: View {
                     interactionTrigger += 1
                     onReconnect(server)
                 } label: {
-                    AIIcon(.rotateCcw, size: iconSize)
+                    AIIcon(.rotateCcw, scaledSize: iconSize)
                         .foregroundStyle(server.state.needsAttention ? theme.accent : theme.muted)
                         .frame(
                             minWidth: theme.minimumInteractiveSize,
@@ -375,7 +375,7 @@ public struct AIMCPServerCard: View {
                     AIIcon(.search, size: 12)
                         .foregroundStyle(theme.muted)
                     TextField("Filter tools…", text: $toolQuery)
-                        .aiPlainTextFieldStyle()
+                        .textFieldStyle(.plain)
                         .font(.caption)
                 }
             }
@@ -508,7 +508,7 @@ public struct AIMCPServerList: View {
                     AIIcon(.search, size: 13)
                         .foregroundStyle(theme.muted)
                     TextField("Search servers or tools…", text: $searchQuery)
-                        .aiPlainTextFieldStyle()
+                        .textFieldStyle(.plain)
                         .font(.footnote)
                 }
                 .padding(.horizontal, 12)

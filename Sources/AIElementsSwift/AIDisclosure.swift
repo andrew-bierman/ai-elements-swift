@@ -29,7 +29,7 @@ public struct AIDisclosure<Content: View>: View {
                 .padding(.top, 8)
         } label: {
             HStack(spacing: 6) {
-                if let icon { AIIcon(icon, size: iconSize) }
+                if let icon { AIIcon(icon, scaledSize: iconSize) }
                 Text(title).font(.footnote.weight(.medium)).multilineTextAlignment(.leading)
             }
             .foregroundStyle(theme.muted)

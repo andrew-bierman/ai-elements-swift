@@ -326,7 +326,7 @@ public struct AITerminalOutput: View {
         return AISidewaysScroll {
             Text(attributed(visible))
                 .font(.system(.footnote, design: .monospaced))
-                .aiTextSelectionEnabled()
+                .textSelection(.enabled)
                 .fixedSize(horizontal: true, vertical: true)
         }
     }

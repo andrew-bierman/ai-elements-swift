@@ -15,13 +15,13 @@ public struct AIAttachment: View {
 
     public var body: some View {
         HStack(spacing: 6) {
-            AIIcon(.fileText, size: iconSize).foregroundStyle(theme.muted).accessibilityHidden(true)
+            AIIcon(.fileText, scaledSize: iconSize).foregroundStyle(theme.muted).accessibilityHidden(true)
             Text(title).font(.footnote).lineLimit(1).truncationMode(.middle)
             Button {
                 removalCount += 1
                 onRemove()
             } label: {
-                AIIcon(.x, size: iconSize).foregroundStyle(theme.muted)
+                AIIcon(.x, scaledSize: iconSize).foregroundStyle(theme.muted)
                     .contentShape(AIHitTarget(minimum: theme.minimumInteractiveSize))
             }
             .buttonStyle(.plain)

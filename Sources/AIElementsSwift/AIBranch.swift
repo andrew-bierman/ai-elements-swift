@@ -162,7 +162,7 @@ public struct AIBranch: View {
         return Button {
             if let target { select(target) }
         } label: {
-            AIIcon(icon, size: iconSize)
+            AIIcon(icon, scaledSize: iconSize)
                 .foregroundStyle(enabled ? theme.muted : theme.muted.opacity(0.35))
                 .frame(minWidth: controlSize, minHeight: controlSize)
                 .contentShape(Rectangle())
@@ -199,13 +199,13 @@ public struct AIBranch: View {
                             .lineLimit(1)
                     }
                 }
-                AIIcon(.chevronsUpDown, size: pickerIconSize)
+                AIIcon(.chevronsUpDown, scaledSize: pickerIconSize)
                     .foregroundStyle(theme.muted)
             }
             .frame(minHeight: controlSize)
             .contentShape(Rectangle())
         }
-        .aiBorderlessMenuStyle()
+        .menuStyle(.borderlessButton)
         .accessibilityLabel("Choose branch")
         .accessibilityValue(currentSummary?.title ?? AIBranchNavigation.accessibilityValue(selection: selection, count: count))
         .accessibilityHint("Select a conversation branch")

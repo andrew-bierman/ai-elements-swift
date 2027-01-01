@@ -260,7 +260,7 @@ public struct AIChainOfThought: View {
             isExpanded.toggle()
         } label: {
             AIWrappingRow(spacing: 10) {
-                AIIcon(.brain, size: headerIconSize)
+                AIIcon(.brain, scaledSize: headerIconSize)
                     .foregroundStyle(summary.isActive ? theme.accent : theme.muted)
 
                 VStack(alignment: .leading, spacing: 2) {

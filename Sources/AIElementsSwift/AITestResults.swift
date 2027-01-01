@@ -575,14 +575,14 @@ public struct AITestResults: View {
             Text(message)
                 .font(.caption.monospaced())
                 .foregroundStyle(.red)
-                .aiTextSelectionEnabled()
+                .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             Button {
                 AIPasteboard.copy(message)
                 copyTrigger += 1
             } label: {
-                AIIcon(.copy, size: iconSize - 1)
+                AIIcon(.copy, scaledSize: iconSize - 1)
                     .foregroundStyle(theme.muted)
                     .frame(
                         minWidth: AIHIG.hitTargetSize(for: 28, minimum: theme.minimumInteractiveSize),
