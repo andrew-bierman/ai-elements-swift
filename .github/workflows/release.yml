@@ -1,10 +1,22 @@
 name: Release
 
-# Publishes the GitHub release for a library version tag. version.yml starts it on each new tag.
-# By hand: gh workflow run release.yml --ref vX.Y.Z. The run must be on a tag.
+# Publishes the GitHub release for a library version tag through the shared reusable workflow.
+# version.yml starts it on each new tag. By hand: gh workflow run release.yml --ref vX.Y.Z.
+# To check the wiring from main without releasing:
+#   gh workflow run release.yml --ref main -f tag=vX.Y.Z -f dry_run=true
 # Only the library tag starts this workflow; TestFlight uploads are started by testflight.yml.
 on:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to release (defaults to the tag ref this run is on)
+        required: false
+        type: string
+      dry_run:
+        description: Validate and print the release command without creating the release
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -15,21 +27,13 @@ concurrency:
 
 jobs:
   release:
-    if: github.ref_type == 'tag'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    if: github.ref_type == 'tag' || inputs.tag != ''
     permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Publish GitHub release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
-        run: |
-          prerelease=""
-          case "$TAG" in *-*) prerelease="--prerelease" ;; esac
-          gh release create "$TAG" --verify-tag --title "AI Elements Swift $TAG" \
-            --generate-notes $prerelease
+      contents: write # create the GitHub release
+    uses: andrew-bierman/.github/.github/workflows/github-release.yml@main
+    with:
+      tag: ${{ inputs.tag }}
+      title: AI Elements Swift ${{ inputs.tag || github.ref_name }}
+      prerelease: auto
+      generate_notes: true
+      dry_run: ${{ inputs.dry_run == true }}
