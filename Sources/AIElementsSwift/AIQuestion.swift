@@ -287,7 +287,7 @@ public struct AIQuestion: View {
 
     private var header: some View {
         AIWrappingRow(alignment: .top, spacing: 8) {
-            AIIcon(.squarePen, size: iconSize)
+            AIIcon(.squarePen, scaledSize: iconSize)
                 .foregroundStyle(theme.accent)
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 2) {
@@ -334,7 +334,7 @@ public struct AIQuestion: View {
             toggleOption(option.id)
         } label: {
             HStack(alignment: .top, spacing: 10) {
-                AIIcon(indicator, size: iconSize)
+                AIIcon(indicator, scaledSize: iconSize)
                     .foregroundStyle(isSelected ? theme.accent : theme.muted)
                     .padding(.top, 1)
                 VStack(alignment: .leading, spacing: 2) {

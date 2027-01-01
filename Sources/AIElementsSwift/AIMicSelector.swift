@@ -372,7 +372,7 @@ public struct AIMicSelector: View {
                     refreshTrigger += 1
                     onRefresh()
                 } label: {
-                    AIIcon(.rotateCcw, size: iconSize)
+                    AIIcon(.rotateCcw, scaledSize: iconSize)
                         .foregroundStyle(theme.muted)
                         .frame(
                             minWidth: theme.minimumInteractiveSize,

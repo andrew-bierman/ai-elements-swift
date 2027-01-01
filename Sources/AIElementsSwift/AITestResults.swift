@@ -582,7 +582,7 @@ public struct AITestResults: View {
                 AIPasteboard.copy(message)
                 copyTrigger += 1
             } label: {
-                AIIcon(.copy, size: iconSize - 1)
+                AIIcon(.copy, scaledSize: iconSize - 1)
                     .foregroundStyle(theme.muted)
                     .frame(
                         minWidth: AIHIG.hitTargetSize(for: 28, minimum: theme.minimumInteractiveSize),

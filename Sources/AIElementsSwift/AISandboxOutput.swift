@@ -314,7 +314,7 @@ public struct AISandboxOutput: View {
                 Label {
                     Text(title).font(.footnote.weight(.semibold))
                 } icon: {
-                    AIIcon(.monitor, size: iconSize).foregroundStyle(theme.muted)
+                    AIIcon(.monitor, scaledSize: iconSize).foregroundStyle(theme.muted)
                 }
                 AIAdaptiveRow {
                     statusLabel
@@ -338,7 +338,7 @@ public struct AISandboxOutput: View {
     private var statusLabel: some View {
         let text = AISandboxOutputHelper.exitBadgeLabel(exitCode: exitCode, status: status)
         return HStack(spacing: 4) {
-            AIIcon(status.iconName, size: iconSize)
+            AIIcon(status.iconName, scaledSize: iconSize)
             if status.isRunning && AIHIG.shouldAnimate(reduceMotion: reduceMotion) {
                 AIShimmer(text)
             } else {
@@ -440,7 +440,7 @@ public struct AISandboxOutput: View {
     private func artifactRow(_ artifact: AISandboxArtifact) -> some View {
         AIAdaptiveRow {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                AIIcon(.fileText, size: iconSize).foregroundStyle(theme.muted)
+                AIIcon(.fileText, scaledSize: iconSize).foregroundStyle(theme.muted)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(artifact.name).font(.footnote.weight(.medium))
                     if let preview = artifact.preview, !preview.isEmpty {

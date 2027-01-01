@@ -62,7 +62,7 @@ public struct AITool: View {
         } label: {
             AIAdaptiveRow {
                 HStack(spacing: 8) {
-                    AIIcon(.wrench, size: iconSize).foregroundStyle(theme.muted)
+                    AIIcon(.wrench, scaledSize: iconSize).foregroundStyle(theme.muted)
                     Text(title).font(.footnote.weight(.medium)).multilineTextAlignment(.leading)
                 }
             } details: {
@@ -102,11 +102,11 @@ struct AIExecutionIndicator: View {
     var body: some View {
         Group {
             switch state {
-            case .pending: AIIcon(.circle, size: size).foregroundStyle(theme.muted)
-            case .running: AIIcon(.clock, size: size).foregroundStyle(theme.accent)
-            case .completed: AIIcon(.circleCheckBig, size: size).foregroundStyle(theme.muted)
-            case .failed: AIIcon(.circleX, size: size).foregroundStyle(.red)
-            case .cancelled: AIIcon(.circleX, size: size).foregroundStyle(theme.muted)
+            case .pending: AIIcon(.circle, scaledSize: size).foregroundStyle(theme.muted)
+            case .running: AIIcon(.clock, scaledSize: size).foregroundStyle(theme.accent)
+            case .completed: AIIcon(.circleCheckBig, scaledSize: size).foregroundStyle(theme.muted)
+            case .failed: AIIcon(.circleX, scaledSize: size).foregroundStyle(.red)
+            case .cancelled: AIIcon(.circleX, scaledSize: size).foregroundStyle(theme.muted)
             }
         }.frame(width: size + 2, height: size + 2)
     }

@@ -352,7 +352,7 @@ public struct AIMCPServerCard: View {
                     interactionTrigger += 1
                     onReconnect(server)
                 } label: {
-                    AIIcon(.rotateCcw, size: iconSize)
+                    AIIcon(.rotateCcw, scaledSize: iconSize)
                         .foregroundStyle(server.state.needsAttention ? theme.accent : theme.muted)
                         .frame(
                             minWidth: theme.minimumInteractiveSize,

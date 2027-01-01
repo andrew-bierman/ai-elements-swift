@@ -176,7 +176,7 @@ public struct AIModelCapabilitySheet: View {
                     ForEach(model.sortedModalities) { modality in
                         Image(systemName: modality.systemImage)
                             .font(.caption)
-                            .frame(width: 22, height: 22)
+                            .frame(minWidth: 22, minHeight: 22)
                             .accessibilityLabel(modality.label)
                     }
                     if model.supportsReasoning { badge("Reasoning", highlighted: false) }

@@ -781,7 +781,7 @@ public struct AIEnvironmentVariables: View {
 
     private func exportChipLabel(isCopied: Bool) -> some View {
         HStack(spacing: 4) {
-            AIIcon(isCopied ? .check : .copy, size: badgeIconSize)
+            AIIcon(isCopied ? .check : .copy, scaledSize: badgeIconSize)
             Text(isCopied ? "Copied" : ".env")
                 .font(.caption2.weight(.semibold).monospaced())
         }
@@ -795,7 +795,7 @@ public struct AIEnvironmentVariables: View {
 
     private var searchBar: some View {
         HStack(spacing: 8) {
-            AIIcon(.search, size: iconSize)
+            AIIcon(.search, scaledSize: iconSize)
                 .foregroundStyle(theme.muted)
 
             TextField("Filter variables…", text: $searchQuery)
@@ -809,7 +809,7 @@ public struct AIEnvironmentVariables: View {
                     searchQuery = ""
                     filterTrigger += 1
                 } label: {
-                    AIIcon(.circleX, size: iconSize)
+                    AIIcon(.circleX, scaledSize: iconSize)
                         .foregroundStyle(theme.muted)
                         .frame(
                             minWidth: AIHIG.hitTargetSize(for: 24, minimum: theme.minimumInteractiveSize),
@@ -958,7 +958,7 @@ public struct AIEnvironmentVariables: View {
                 Button {
                     copyValue(variable.value, target: "row-\(variable.id)")
                 } label: {
-                    AIIcon(isCopied ? .check : .copy, size: iconSize - 1)
+                    AIIcon(isCopied ? .check : .copy, scaledSize: iconSize - 1)
                         .foregroundStyle(isCopied ? Color.green : theme.muted)
                         .frame(
                             minWidth: AIHIG.hitTargetSize(for: 28, minimum: theme.minimumInteractiveSize),

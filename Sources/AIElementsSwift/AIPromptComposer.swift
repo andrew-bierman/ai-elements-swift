@@ -296,7 +296,7 @@ public struct AIPromptComposer<LeadingTools: View, TrailingTools: View>: View {
                     attachTrigger += 1
                     onAttach()
                 } label: {
-                    AIIcon(.paperclip, size: actionIconSize)
+                    AIIcon(.paperclip, scaledSize: actionIconSize)
                         .foregroundStyle(theme.muted)
                         .frame(minWidth: theme.minimumInteractiveSize, minHeight: theme.minimumInteractiveSize)
                         .contentShape(Rectangle())
@@ -328,7 +328,7 @@ public struct AIPromptComposer<LeadingTools: View, TrailingTools: View>: View {
         switch primaryAction {
         case .send(let enabled):
             Button(action: submitIfAllowed) {
-                AIIcon(.arrowUp, size: actionIconSize)
+                AIIcon(.arrowUp, scaledSize: actionIconSize)
             }
             .aiCircleButtonStyle(isProminent: true)
             .disabled(!enabled)

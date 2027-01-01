@@ -101,7 +101,7 @@ public struct AIStreamingIndicator: View {
         let end = phase.isActive ? finishedAt : (finishedAt ?? now)
         let elapsed = AIStreamingElapsed.seconds(startedAt: startedAt, finishedAt: end, now: now)
         return HStack(spacing: 8) {
-            AIIcon(phase.icon, size: iconSize)
+            AIIcon(phase.icon, scaledSize: iconSize)
                 .foregroundStyle(phase.isActive ? theme.accent : theme.muted)
                 .opacity(phase.isActive && !reduceMotion ? 0.9 : 1)
                 .accessibilityHidden(true)

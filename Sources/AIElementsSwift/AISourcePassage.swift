@@ -31,7 +31,7 @@ public struct AISourcePassage: View {
                     Text(preview).font(.footnote)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                AIIcon(.arrowUpRight, size: iconSize).foregroundStyle(theme.muted).accessibilityHidden(true)
+                AIIcon(.arrowUpRight, scaledSize: iconSize).foregroundStyle(theme.muted).accessibilityHidden(true)
             }
             .padding(.vertical, 8)
             .frame(minHeight: theme.minimumInteractiveSize)

@@ -288,7 +288,7 @@ public struct AISnippet: View {
 
     private var copyButton: some View {
         Button(action: copy) {
-            AIIcon(isCopied ? .check : .copy, size: iconSize)
+            AIIcon(isCopied ? .check : .copy, scaledSize: iconSize)
                 .foregroundStyle(isCopied ? theme.accent : theme.muted)
                 .frame(minWidth: theme.minimumInteractiveSize, minHeight: theme.minimumInteractiveSize)
                 .contentShape(Rectangle())

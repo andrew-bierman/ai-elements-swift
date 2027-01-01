@@ -219,7 +219,7 @@ public struct AIConfirmation: View {
 
     private var header: some View {
         AIWrappingRow(alignment: .top, spacing: 8) {
-            AIIcon(.wrench, size: iconSize).foregroundStyle(theme.accent)
+            AIIcon(.wrench, scaledSize: iconSize).foregroundStyle(theme.accent)
             VStack(alignment: .leading, spacing: 2) {
                 Text(toolName).font(.headline).fixedSize(horizontal: false, vertical: true)
                 Text(state.label).font(.caption).foregroundStyle(theme.muted)

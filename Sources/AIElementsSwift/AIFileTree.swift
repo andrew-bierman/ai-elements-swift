@@ -402,7 +402,7 @@ public struct AIFileTree: View {
 
     private var searchBar: some View {
         HStack(spacing: 8) {
-            AIIcon(.search, size: iconSize)
+            AIIcon(.search, scaledSize: iconSize)
                 .foregroundStyle(theme.muted)
             TextField("Filter files…", text: $searchQuery)
                 .font(.footnote)
@@ -413,7 +413,7 @@ public struct AIFileTree: View {
                     searchQuery = ""
                     interactionTrigger += 1
                 } label: {
-                    AIIcon(.circleX, size: iconSize)
+                    AIIcon(.circleX, scaledSize: iconSize)
                         .foregroundStyle(theme.muted)
                         .frame(
                             minWidth: AIHIG.hitTargetSize(for: 24, minimum: theme.minimumInteractiveSize),

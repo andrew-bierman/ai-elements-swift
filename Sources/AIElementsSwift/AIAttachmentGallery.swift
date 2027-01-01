@@ -255,7 +255,7 @@ public struct AIAttachmentGallery: View {
     private func gridCard(_ item: AIAttachmentEntry) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .top) {
-                AIIcon(item.kind.iconName, size: iconSize)
+                AIIcon(item.kind.iconName, scaledSize: iconSize)
                     .foregroundStyle(theme.accent)
                     .frame(width: 34, height: 34)
                 Spacer()
@@ -289,7 +289,7 @@ public struct AIAttachmentGallery: View {
         AIWrappingRow(spacing: 10) {
             AIIcon(item.kind.iconName, size: 15)
                 .foregroundStyle(theme.accent)
-                .frame(width: 32, height: 32)
+                .frame(minWidth: 32, minHeight: 32)
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(item.title)

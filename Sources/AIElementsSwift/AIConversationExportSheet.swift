@@ -164,7 +164,7 @@ public struct AIConversationExportSheet: View {
     }
 
     private func footer(exported: String) -> some View {
-        HStack(spacing: 10) {
+        AIWrappingRow(spacing: 10) {
             Button {
                 AIPasteboard.copy(exported)
                 didCopy = true

@@ -307,7 +307,7 @@ public struct AITaskList: View {
     private func taskRow(_ item: AITaskItem, depth: Int) -> some View {
         let clampedDepth = min(depth, 4)
         let rowContent = AIWrappingRow(alignment: .top, spacing: 8) {
-            AIIcon(item.status.iconName, size: iconSize)
+            AIIcon(item.status.iconName, scaledSize: iconSize)
                 .foregroundStyle(tint(for: item.status))
                 .padding(.top, 2)
 

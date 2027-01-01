@@ -293,7 +293,7 @@ public struct AITranscription: View {
                         } label: {
                             AIIcon(.x, size: 11)
                                 .foregroundStyle(theme.muted)
-                                .frame(width: 28, height: 28)
+                                .frame(minWidth: 28, minHeight: 28)
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)

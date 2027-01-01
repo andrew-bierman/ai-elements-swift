@@ -180,7 +180,7 @@ public struct AIVoiceSelector: View {
                 } label: {
                     AIIcon(isPreviewing ? .square : .music2, size: 13)
                         .foregroundStyle(isPreviewing ? theme.accent : theme.muted)
-                        .frame(width: 32, height: 32)
+                        .frame(minWidth: 32, minHeight: 32)
                         .frame(minWidth: theme.minimumInteractiveSize, minHeight: theme.minimumInteractiveSize)
                         .contentShape(Rectangle())
                 }

@@ -29,6 +29,7 @@ Most apps need to change only the lines the compiler points at. Nothing about th
 - Everything that opens in place uses the same arrow: right when closed, down when open. `.disclosureGroupStyle(.aiElements)` gives your own groups the same look.
 - Buttons use the system bordered styles with `AIElementsTheme.accent`, which is the app's accent colour unless you set it.
 - The rest of the theme: `muted` colours secondary text, `border` colours rules and tracks, and `glassCornerRadius` shapes floating controls.
+- `AIIcon` now grows with the text size. `size` is its size at the default one.
 - `liquidGlassSurface(style:cornerRadius:)` is still there, for your own controls that float above content.
 
 ## Platforms

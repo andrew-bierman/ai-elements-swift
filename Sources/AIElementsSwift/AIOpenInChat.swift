@@ -179,7 +179,7 @@ public struct AIOpenInChat: View {
 
     private func pillLabel(text: String, icon: AIIconName) -> some View {
         HStack(spacing: 6) {
-            AIIcon(icon, size: iconSize)
+            AIIcon(icon, scaledSize: iconSize)
                 .foregroundStyle(theme.accent)
             Text(text)
                 .font(.footnote.weight(.medium))

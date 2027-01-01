@@ -95,7 +95,7 @@ public struct AICommandPalette: View {
 
     private var header: some View {
         AIWrappingRow(spacing: 8) {
-            AIIcon(match.kind.iconName, size: headerIconSize)
+            AIIcon(match.kind.iconName, scaledSize: headerIconSize)
                 .foregroundStyle(theme.accent)
             Text(match.kind.label)
                 .font(.caption.weight(.semibold))
@@ -158,7 +158,7 @@ public struct AICommandPalette: View {
             onSelect(item)
         } label: {
             AIWrappingRow(spacing: 10) {
-                AIIcon(item.icon, size: rowIconSize)
+                AIIcon(item.icon, scaledSize: rowIconSize)
                     .foregroundStyle(isHighlighted ? theme.accent : theme.muted)
                     .frame(width: 26, height: 26)
 
