@@ -211,21 +211,15 @@ public struct AIPromptTemplatePicker: View {
                     } label: {
                         AIIcon(.x, size: 12)
                             .foregroundStyle(theme.muted)
-                            .frame(
-                                minWidth: theme.minimumInteractiveSize,
-                                minHeight: theme.minimumInteractiveSize
-                            )
-                            .contentShape(Rectangle())
+                            .contentShape(AIHitTarget(minimum: theme.minimumInteractiveSize))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Clear template search")
                 }
             }
-            .padding(.horizontal, 12)
-            .frame(minHeight: theme.minimumInteractiveSize)
             .aiContentGroup()
 
-            ScrollView(.horizontal, showsIndicators: false) {
+            AISidewaysScroll(showsIndicators: false) {
                 HStack(spacing: 6) {
                     categoryChip(title: "All", isSelected: selectedCategory == nil) {
                         selectedCategory = nil
@@ -266,8 +260,6 @@ public struct AIPromptTemplatePicker: View {
         } label: {
             Text(title)
                 .font(.caption.weight(.medium))
-                .padding(.horizontal, 10)
-                .frame(minHeight: theme.minimumInteractiveSize)
                 .foregroundStyle(isSelected ? theme.accent : theme.muted)
         }
         .aiChoiceButtonStyle(isSelected: isSelected)

@@ -266,7 +266,7 @@ public struct AIConfirmation: View {
     }
 
     private var actionRow: some View {
-        HStack(spacing: 8) {
+        AIFlowLayout(spacing: 8) {
             if state == .pending {
                 Button(action: approve) {
                     controlLabel("Approve", icon: .check)
@@ -279,8 +279,8 @@ public struct AIConfirmation: View {
                 Button(action: deny) {
                     controlLabel("Deny", icon: .x)
                 }
-                .buttonStyle(.plain)
-                .foregroundStyle(.red)
+                .buttonStyle(.bordered)
+                .tint(.red)
                 .sensoryFeedback(.warning, trigger: denyCount)
                 .accessibilityLabel("Deny")
                 .accessibilityHint("Refuses the request")
@@ -290,8 +290,7 @@ public struct AIConfirmation: View {
                 Button(action: toggleEditor) {
                     controlLabel(isEditing ? "Done" : "Edit input", icon: .squarePen)
                 }
-                .buttonStyle(.plain)
-                .foregroundStyle(theme.muted)
+                .buttonStyle(.bordered)
                 .sensoryFeedback(.selection, trigger: editCount)
                 .accessibilityLabel(isEditing ? "Done editing" : "Edit input")
                 .accessibilityHint("Change the input before sending it back")
@@ -316,8 +315,6 @@ public struct AIConfirmation: View {
             AIIcon(icon, size: 13)
             Text(title).font(.footnote.weight(.medium))
         }
-        .frame(maxWidth: .infinity)
-        .frame(minHeight: AIHIG.hitTargetSize(for: 0))
     }
 
     private func approve() {

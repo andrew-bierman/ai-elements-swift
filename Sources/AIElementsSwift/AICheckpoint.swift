@@ -363,7 +363,7 @@ public struct AICheckpoint: View {
     }
 
     private var actionRow: some View {
-        HStack(spacing: 8) {
+        AIFlowLayout(spacing: 8) {
             ForEach(actions, id: \.self) { action in
                 actionButton(for: action)
             }
@@ -380,8 +380,6 @@ public struct AICheckpoint: View {
                 Text(action.label)
                     .font(.footnote.weight(.medium))
             }
-            .padding(.horizontal, 10)
-            .frame(minHeight: AIHIG.hitTargetSize(for: 0))
         }
         .accessibilityLabel(action.label)
         .accessibilityHint(action.accessibilityHint)
@@ -397,8 +395,7 @@ public struct AICheckpoint: View {
                 .sensoryFeedback(.selection, trigger: branchCount)
         case .inspect:
             button
-                .buttonStyle(.plain)
-                .foregroundStyle(theme.muted)
+                .buttonStyle(.bordered)
                 .sensoryFeedback(.selection, trigger: inspectCount)
         }
     }

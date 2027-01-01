@@ -827,7 +827,7 @@ public struct AIEnvironmentVariables: View {
     }
 
     private var filterBar: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
+        AISidewaysScroll(showsIndicators: false) {
             HStack(spacing: 6) {
                 ForEach(AIEnvironmentFilter.allCases) { filter in
                     filterChip(filter)

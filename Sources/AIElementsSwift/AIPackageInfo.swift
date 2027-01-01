@@ -815,6 +815,7 @@ public struct AIPackageInfo: View {
                         Text("Update")
                             .font(.caption.weight(.semibold))
                     }
+                    .fixedSize()
                 }
                 .buttonStyle(.bordered)
                 .accessibilityLabel("Update \(name)")
@@ -866,7 +867,7 @@ public struct AIPackageInfo: View {
     // MARK: - Metadata Pills
 
     private var metadataStrip: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
+        AISidewaysScroll(showsIndicators: false) {
             HStack(spacing: 6) {
                 if let license, !license.isEmpty {
                     metadataPill(systemName: "checkmark.seal", text: license, tint: theme.muted)

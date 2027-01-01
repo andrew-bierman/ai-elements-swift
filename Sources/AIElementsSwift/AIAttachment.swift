@@ -22,10 +22,10 @@ public struct AIAttachment: View {
                 onRemove()
             } label: {
                 AIIcon(.x, size: iconSize).foregroundStyle(theme.muted)
+                    .contentShape(AIHitTarget(minimum: theme.minimumInteractiveSize))
             }
             .buttonStyle(.plain)
             .sensoryFeedback(.selection, trigger: removalCount)
-            .frame(minWidth: theme.minimumInteractiveSize, minHeight: theme.minimumInteractiveSize)
             .accessibilityLabel("Remove \(title)")
             .accessibilityHint("Removes this attachment")
             .accessibilityAddTraits(.isButton)

@@ -497,8 +497,6 @@ public struct AIMCPServerList: View {
                     } label: {
                         Text(label(for: option))
                             .font(.caption.weight(.medium))
-                            .padding(.horizontal, 10)
-                            .frame(minHeight: theme.minimumInteractiveSize)
                             .foregroundStyle(isSelected ? theme.accent : theme.muted)
                     }
                     .aiChoiceButtonStyle(isSelected: isSelected)

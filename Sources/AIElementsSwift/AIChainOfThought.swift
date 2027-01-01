@@ -348,7 +348,7 @@ public struct AIChainOfThought: View {
 
                 let queries = step.searchQueries.filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
                 if !queries.isEmpty {
-                    ScrollView(.horizontal, showsIndicators: false) {
+                    AISidewaysScroll(showsIndicators: false) {
                         HStack(spacing: 6) {
                             ForEach(Array(queries.enumerated()), id: \.offset) { _, query in
                                 HStack(spacing: 4) {
@@ -364,7 +364,7 @@ public struct AIChainOfThought: View {
                 }
 
                 if !step.sources.isEmpty {
-                    ScrollView(.horizontal, showsIndicators: false) {
+                    AISidewaysScroll(showsIndicators: false) {
                         HStack(spacing: 6) {
                             ForEach(step.sources) { source in
                                 Button {

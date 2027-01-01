@@ -286,7 +286,7 @@ public struct AITaskList: View {
     }
 
     private var filterBar: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
+        AISidewaysScroll(showsIndicators: false) {
             HStack(spacing: 6) {
                 ForEach(AITaskFilter.allCases, id: \.self) { filter in
                     let isSelected = selectedFilter == filter

@@ -41,7 +41,6 @@ public struct AICodeBlock: View {
     @State private var showsLineNumbers: Bool
 
     @Environment(\.aiElementsTheme) private var theme
-    @ScaledMetric(relativeTo: .body) private var menuIconSize: CGFloat = 20
     @ScaledMetric(relativeTo: .footnote) private var iconSize: CGFloat = 13
 
     public init(
@@ -97,25 +96,10 @@ public struct AICodeBlock: View {
     private var controls: some View {
         HStack(spacing: 24) {
             AICopyButton(label: "Copy Code") { code }
-            Menu {
+            AIMoreMenu(label: "Display Options") {
                 Toggle("Wrap Lines", systemImage: "text.justify.left", isOn: $isWrapped)
                 Toggle("Line Numbers", systemImage: "number", isOn: $showsLineNumbers)
-            } label: {
-                Label("Display Options", systemImage: "ellipsis")
-                    .labelStyle(.iconOnly)
-                    #if !os(macOS)
-                    .frame(minWidth: theme.minimumInteractiveSize, minHeight: theme.minimumInteractiveSize)
-                    .contentShape(Rectangle())
-                    #endif
             }
-            .aiBorderlessMenuStyle()
-            .fixedSize()
-            #if os(macOS)
-            .menuIndicator(.hidden)
-            #else
-            // A menu ignores a larger content shape, so give back the space its touch area adds.
-            .padding(-max(0, (theme.minimumInteractiveSize - menuIconSize) / 2))
-            #endif
         }
     }
 

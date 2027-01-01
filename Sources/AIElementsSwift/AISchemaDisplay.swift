@@ -339,7 +339,7 @@ public struct AISchemaDisplay: View {
             }
 
             if !field.enumValues.isEmpty {
-                ScrollView(.horizontal, showsIndicators: false) {
+                AISidewaysScroll(showsIndicators: false) {
                     HStack(spacing: 4) {
                         ForEach(Array(field.enumValues.enumerated()), id: \.offset) { _, value in
                             Text(verbatim: value)

@@ -675,10 +675,7 @@ public struct AIDiffView: View {
     @State private var showsLineNumbers: Bool
     @State private var isWrapped: Bool
     @State private var collapsedFileIDs: Set<String>
-    @State private var isCopied = false
-    @State private var copyTrigger = 0
     @State private var toggleTrigger = 0
-    @State private var resetTask: Task<Void, Never>?
 
     @Environment(\.aiElementsTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -754,8 +751,6 @@ public struct AIDiffView: View {
             value: collapsedFileIDs
         )
         .sensoryFeedback(.selection, trigger: toggleTrigger)
-        .sensoryFeedback(.success, trigger: copyTrigger)
-        .onDisappear { resetTask?.cancel() }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(files.isEmpty ? "Empty diff" : "Diff: \(summary.accessibilitySummary)")
     }
@@ -880,58 +875,13 @@ public struct AIDiffView: View {
     }
 
     private var toolbarControls: some View {
-        HStack(spacing: 0) {
-            toolbarButton(
-                systemName: "text.justify.left",
-                label: isWrapped ? "Disable line wrap" : "Wrap lines",
-                value: isWrapped ? "On" : "Off",
-                isActive: isWrapped
-            ) {
-                toggleTrigger += 1
-                isWrapped.toggle()
-            }
-
-            toolbarButton(
-                systemName: "number",
-                label: showsLineNumbers ? "Hide line numbers" : "Show line numbers",
-                value: showsLineNumbers ? "On" : "Off",
-                isActive: showsLineNumbers
-            ) {
-                toggleTrigger += 1
-                showsLineNumbers.toggle()
-            }
-
-            toolbarButton(
-                systemName: isCopied ? "checkmark" : "doc.on.doc",
-                label: isCopied ? "Copied diff" : "Copy diff",
-                value: isCopied ? "Copied" : "Not copied",
-                isActive: isCopied
-            ) {
-                copyDiff()
+        HStack(spacing: 24) {
+            AICopyButton(label: "Copy Diff") { rawDiff }
+            AIMoreMenu(label: "Display Options") {
+                Toggle("Wrap Lines", systemImage: "text.justify.left", isOn: $isWrapped)
+                Toggle("Line Numbers", systemImage: "number", isOn: $showsLineNumbers)
             }
         }
-    }
-
-    private func toolbarButton(
-        systemName: String,
-        label: String,
-        value: String,
-        isActive: Bool,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            Image(systemName: systemName)
-                .font(.system(size: iconSize, weight: .medium))
-                .foregroundStyle(isActive ? theme.accent : theme.muted)
-                .frame(
-                    minWidth: AIHIG.hitTargetSize(for: 0, minimum: theme.minimumInteractiveSize),
-                    minHeight: AIHIG.hitTargetSize(for: 0, minimum: theme.minimumInteractiveSize)
-                )
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
-        .accessibilityValue(value)
     }
 
     // MARK: - Hunks and Lines
@@ -954,7 +904,7 @@ public struct AIDiffView: View {
             hunksStack(file.hunks)
                 .frame(maxWidth: .infinity, alignment: .leading)
         } else {
-            ScrollView(.horizontal, showsIndicators: false) {
+            AISidewaysScroll(showsIndicators: false) {
                 hunksStack(file.hunks)
             }
         }
@@ -1063,18 +1013,6 @@ public struct AIDiffView: View {
             collapsedFileIDs.remove(id)
         } else {
             collapsedFileIDs.insert(id)
-        }
-    }
-
-    private func copyDiff() {
-        AIPasteboard.copy(rawDiff)
-        copyTrigger += 1
-        isCopied = true
-        resetTask?.cancel()
-        resetTask = Task { @MainActor in
-            try? await Task.sleep(for: .seconds(1.5))
-            guard !Task.isCancelled else { return }
-            isCopied = false
         }
     }
 

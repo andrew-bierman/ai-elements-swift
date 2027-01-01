@@ -158,6 +158,7 @@ public struct AIQueue: View {
         .onChange(of: items) { _, newValue in
             onItemsChange(newValue)
         }
+        .sensoryFeedback(.warning, trigger: cancelCount)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Queue")
     }
@@ -217,31 +218,21 @@ public struct AIQueue: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Spacer(minLength: 4)
-            VStack(spacing: 2) {
-                actionButton(icon: .arrowUp, label: "Run \(item.title) now",
-                             hint: "Moves the task to the front of the queue") {
-                    runNow(item)
+            HStack(spacing: 24) {
+                Button("Run \(item.title) now", systemImage: "arrow.up") { runNow(item) }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.borderless)
+                    .contentShape(AIHitTarget(minimum: theme.minimumInteractiveSize))
+                    .disabled(item.status != .queued)
+                    .sensoryFeedback(.success, trigger: runNowCount)
+                    .accessibilityHint("Moves the task to the front of the queue")
+                AIMoreMenu(label: "Actions for \(item.title)") {
+                    Button("Move Up", systemImage: "chevron.up") { move(item, offset: -1) }
+                        .disabled(index == 0)
+                    Button("Move Down", systemImage: "chevron.down") { move(item, offset: 1) }
+                        .disabled(index == items.count - 1)
+                    Button("Remove from Queue", systemImage: "trash", role: .destructive) { cancel(item) }
                 }
-                .disabled(item.status != .queued)
-                .sensoryFeedback(.success, trigger: runNowCount)
-
-                actionButton(icon: .chevronUp, label: "Move \(item.title) up",
-                             hint: "Moves the task earlier in the queue") {
-                    move(item, offset: -1)
-                }
-                .disabled(index == 0)
-
-                actionButton(icon: .chevronDown, label: "Move \(item.title) down",
-                             hint: "Moves the task later in the queue") {
-                    move(item, offset: 1)
-                }
-                .disabled(index == items.count - 1)
-
-                actionButton(icon: .circleX, label: "Cancel \(item.title)",
-                             hint: "Removes the task from the queue") {
-                    cancel(item)
-                }
-                .sensoryFeedback(.warning, trigger: cancelCount)
             }
         }
         .padding(.vertical, 6)
@@ -257,19 +248,6 @@ public struct AIQueue: View {
         .foregroundStyle(statusTint(for: item.status))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Status: \(item.status.label)")
-    }
-
-    private func actionButton(icon: AIIconName, label: String, hint: String,
-                              action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            AIIcon(icon, size: 13)
-                .frame(width: 30, height: AIHIG.hitTargetSize(for: 0))
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .foregroundStyle(theme.accent)
-        .accessibilityLabel(label)
-        .accessibilityHint(hint)
     }
 
     private var emptyState: some View {

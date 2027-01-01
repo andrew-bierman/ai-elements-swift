@@ -72,16 +72,17 @@ extension View {
 
 /// Content that may be wider than its box. It scrolls sideways, and the far edge fades to show there is more.
 struct AISidewaysScroll<Content: View>: View {
+    var showsIndicators = true
     @ViewBuilder let content: Content
     private let fade: CGFloat = 24
 
     var body: some View {
-        ScrollView(.horizontal) {
+        ScrollView(.horizontal, showsIndicators: showsIndicators) {
             // The same space at the end lets the last words scroll clear of the fade.
             content.padding(.trailing, fade)
         }
         .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
-        .scrollIndicatorsFlash(onAppear: true)
+        .scrollIndicatorsFlash(onAppear: showsIndicators)
         .mask {
             HStack(spacing: 0) {
                 Rectangle()

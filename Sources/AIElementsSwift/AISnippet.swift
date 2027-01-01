@@ -254,7 +254,7 @@ public struct AISnippet: View {
     @ViewBuilder
     private var snippetContent: some View {
         if truncation == .none && maxDisplayLength == nil && !isRedacted {
-            ScrollView(.horizontal, showsIndicators: false) {
+            AISidewaysScroll(showsIndicators: false) {
                 inlineRow
                     .fixedSize(horizontal: true, vertical: false)
             }

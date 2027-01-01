@@ -98,3 +98,33 @@ struct AICopyButton: View {
         }
     }
 }
+
+/// An ellipsis that opens a menu, for the actions that do not need to stay in reach.
+struct AIMoreMenu<Content: View>: View {
+    let label: String
+    @ViewBuilder let content: Content
+    @Environment(\.aiElementsTheme) private var theme
+    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 20
+
+    var body: some View {
+        Menu {
+            content
+        } label: {
+            Label(label, systemImage: "ellipsis")
+                .labelStyle(.iconOnly)
+                #if !os(macOS)
+                .frame(minWidth: theme.minimumInteractiveSize, minHeight: theme.minimumInteractiveSize)
+                .contentShape(Rectangle())
+                #endif
+        }
+        .aiBorderlessMenuStyle()
+        .fixedSize()
+        #if os(macOS)
+        .menuIndicator(.hidden)
+        #else
+        // A menu ignores a larger content shape, so give back the space its touch area adds.
+        .padding(-max(0, (theme.minimumInteractiveSize - iconSize) / 2))
+        #endif
+        .aiTooltip(label)
+    }
+}

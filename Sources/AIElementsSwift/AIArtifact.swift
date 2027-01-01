@@ -184,19 +184,16 @@ public struct AIArtifact: View {
                 state.toggleExpansion()
             } label: {
                 AIChevron(isExpanded: state.isExpanded)
-                    .frame(width: 28, height: 28)
-                    .contentShape(Rectangle())
+                    .contentShape(AIHitTarget(minimum: theme.minimumInteractiveSize))
             }
             .buttonStyle(.plain)
-            .frame(minWidth: theme.minimumInteractiveSize, minHeight: theme.minimumInteractiveSize)
             .accessibilityLabel(state.isExpanded ? "Collapse artifact" : "Expand artifact")
             .accessibilityValue(state.accessibilityValue)
             .accessibilityHint("Shows or hides the artifact content")
             .accessibilityAddTraits(.isButton)
             .sensoryFeedback(.selection, trigger: expandTrigger)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
+        .padding(.bottom, state.isExpanded ? 10 : 0)
     }
 
     // MARK: - Body
@@ -211,14 +208,10 @@ public struct AIArtifact: View {
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
-                .padding(.horizontal, 12)
                 .padding(.top, 10)
             }
             contentView
-                .padding(.horizontal, 12)
             actions
-                .padding(.horizontal, 12)
-                .padding(.bottom, 12)
         }
     }
 
@@ -279,8 +272,7 @@ public struct AIArtifact: View {
                     .font(.system(size: iconSize - 1, weight: .medium))
             }
         }
-        .buttonStyle(.plain)
-        .frame(minHeight: theme.minimumInteractiveSize)
+        .buttonStyle(.bordered)
         .accessibilityLabel(label)
         .accessibilityAddTraits(.isButton)
     }

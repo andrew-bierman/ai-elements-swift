@@ -276,7 +276,7 @@ public struct AIPromptComposer<LeadingTools: View, TrailingTools: View>: View {
 
     @ViewBuilder private var attachmentTray: some View {
         if !attachments.isEmpty {
-            ScrollView(.horizontal, showsIndicators: false) {
+            AISidewaysScroll(showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(attachments) { item in
                         AIAttachment(title: item.title) {

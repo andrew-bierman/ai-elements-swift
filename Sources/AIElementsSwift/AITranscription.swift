@@ -303,7 +303,7 @@ public struct AITranscription: View {
             }
 
             if speakers.count > 1 {
-                ScrollView(.horizontal, showsIndicators: false) {
+                AISidewaysScroll(showsIndicators: false) {
                     HStack(spacing: 6) {
                         speakerChip(title: "All speakers", isSelected: selectedSpeaker == nil) {
                             selectTrigger += 1

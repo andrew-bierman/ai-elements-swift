@@ -402,8 +402,6 @@ public struct AIQuestion: View {
                     Text("Submit")
                         .font(.footnote.weight(.medium))
                 }
-                .frame(maxWidth: .infinity)
-                .frame(minHeight: AIHIG.hitTargetSize(for: 0))
             }
             .buttonStyle(.borderedProminent)
             .disabled(!canSubmit)
@@ -421,11 +419,8 @@ public struct AIQuestion: View {
                         Text("Skip")
                             .font(.footnote.weight(.medium))
                     }
-                    .frame(maxWidth: .infinity)
-                    .frame(minHeight: AIHIG.hitTargetSize(for: 0))
                 }
-                .buttonStyle(.plain)
-                .foregroundStyle(theme.muted)
+                .buttonStyle(.bordered)
                 .sensoryFeedback(.selection, trigger: skipFeedbackCount)
                 .accessibilityLabel("Skip question")
                 .accessibilityHint("Continues without answering")

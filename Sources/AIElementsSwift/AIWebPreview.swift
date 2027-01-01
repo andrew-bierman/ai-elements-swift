@@ -79,14 +79,10 @@ public struct AIWebPreview<Content: View>: View {
     @State private var viewport: AIWebPreviewViewport
     @State private var reloadToken = 0
     @State private var viewportTrigger = 0
-    @State private var isAddressCopied = false
-    @State private var copyTrigger = 0
-    @State private var copyResetTask: Task<Void, Never>?
     @Environment(\.aiElementsTheme) private var theme
     @Environment(\.openURL) private var openURL
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .footnote) private var iconSize: CGFloat = 13
-    @ScaledMetric(relativeTo: .body) private var padding: CGFloat = 10
 
     public init(
         url: URL?,
@@ -115,44 +111,46 @@ public struct AIWebPreview<Content: View>: View {
         .aiContentGroup()
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.2) : nil, value: viewport)
         .sensoryFeedback(.impact(flexibility: .soft), trigger: reloadToken)
-        .sensoryFeedback(.success, trigger: copyTrigger)
-        .onDisappear { copyResetTask?.cancel() }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Web preview")
     }
 
+    /// One row where everything fits; otherwise the sizes move below, so the address stays readable.
     private var toolbar: some View {
-        HStack(spacing: 6) {
-            iconButton("arrow.clockwise", label: "Reload", hint: "Reloads the preview") {
-                reloadToken += 1
-                onReload()
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 6) {
+                reloadButton
+                addressBar
+                viewportPicker
+                addressActions
             }
-            addressBar
-            viewportPicker
-            if let url {
-                iconButton(
-                    isAddressCopied ? "checkmark" : "doc.on.doc",
-                    label: isAddressCopied ? "URL copied" : "Copy URL",
-                    hint: "Copies the preview address",
-                    tint: isAddressCopied ? .green : theme.muted
-                ) {
-                    AIPasteboard.copy(url.absoluteString)
-                    copyTrigger += 1
-                    isAddressCopied = true
-                    copyResetTask?.cancel()
-                    copyResetTask = Task { @MainActor in
-                        try? await Task.sleep(for: .seconds(1.5))
-                        if !Task.isCancelled { isAddressCopied = false }
-                    }
+            VStack(spacing: 4) {
+                HStack(spacing: 6) {
+                    reloadButton
+                    addressBar
+                    addressActions
                 }
+                viewportPicker
             }
-            iconButton("arrow.up.right.square", label: "Open in browser", hint: "Opens the page in your browser") {
-                if let url { openURL(url) }
-            }
-            .disabled(!AIWebPreviewAddress.canOpen(url))
+            .padding(.bottom, 8)
         }
-        .padding(.horizontal, padding)
-        .frame(minHeight: theme.minimumInteractiveSize)
+    }
+
+    private var reloadButton: some View {
+        iconButton("arrow.clockwise", label: "Reload", hint: "Reloads the preview") {
+            reloadToken += 1
+            onReload()
+        }
+    }
+
+    @ViewBuilder private var addressActions: some View {
+        if let url {
+            AICopyButton(label: "Copy URL") { url.absoluteString }
+        }
+        iconButton("arrow.up.right.square", label: "Open in browser", hint: "Opens the page in your browser") {
+            if let url { openURL(url) }
+        }
+        .disabled(!AIWebPreviewAddress.canOpen(url))
     }
 
     private var addressBar: some View {
@@ -195,7 +193,6 @@ public struct AIWebPreview<Content: View>: View {
         _ symbol: String,
         label: String,
         hint: String,
-        tint: Color? = nil,
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
@@ -205,7 +202,7 @@ public struct AIWebPreview<Content: View>: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .foregroundStyle(tint ?? theme.accent)
+        .foregroundStyle(theme.accent)
         .accessibilityLabel(label)
         .accessibilityHint(hint)
     }

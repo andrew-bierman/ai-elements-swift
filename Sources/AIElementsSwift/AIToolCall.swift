@@ -294,7 +294,7 @@ public struct AIToolCall: View {
             if isJSON && !preview.isTruncated {
                 AICodeBlock(preview.text, language: .json, title: title, showsLineNumbers: false)
             } else {
-                ScrollView(.horizontal, showsIndicators: false) {
+                AISidewaysScroll(showsIndicators: false) {
                     Text(verbatim: preview.text)
                         .font(.footnote.monospaced())
                         .aiTextSelectionEnabled()

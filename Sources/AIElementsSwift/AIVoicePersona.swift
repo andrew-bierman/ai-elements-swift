@@ -125,7 +125,7 @@ public struct AIVoiceSelector: View {
             }
 
             if !tags.isEmpty {
-                ScrollView(.horizontal, showsIndicators: false) {
+                AISidewaysScroll(showsIndicators: false) {
                     HStack(spacing: 6) {
                         tagChip("All", isSelected: selectedTag == nil) {
                             selectedTag = nil

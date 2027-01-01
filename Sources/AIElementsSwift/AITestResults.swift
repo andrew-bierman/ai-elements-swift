@@ -384,7 +384,7 @@ public struct AITestResults: View {
     }
 
     private var filterBar: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
+        AISidewaysScroll(showsIndicators: false) {
             HStack(spacing: 6) {
                 ForEach(AITestFilter.allCases, id: \.self) { filter in
                     filterChip(filter)

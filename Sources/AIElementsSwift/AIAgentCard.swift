@@ -214,7 +214,7 @@ public struct AIAgentCard: View {
     }
 
     private var handoffStrip: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
+        AISidewaysScroll(showsIndicators: false) {
             HStack(spacing: 6) {
                 ForEach(handoffs) { handoff in
                     HStack(spacing: 4) {
