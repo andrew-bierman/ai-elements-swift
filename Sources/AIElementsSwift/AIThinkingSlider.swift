@@ -39,7 +39,7 @@ public struct AIThinkingSlider: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: rowSpacing) {
-            HStack {
+            AIWrappingRow {
                 Text(title).font(.callout)
                 Spacer()
                 Text(valueLabel).font(.footnote.weight(.medium)).foregroundStyle(theme.muted)

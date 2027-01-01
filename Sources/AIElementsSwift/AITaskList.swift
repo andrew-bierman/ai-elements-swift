@@ -266,7 +266,7 @@ public struct AITaskList: View {
     }
 
     private var header: some View {
-        HStack(spacing: 8) {
+        AIWrappingRow(spacing: 8) {
             Text(title)
                 .font(.subheadline.weight(.semibold))
             Spacer()
@@ -306,7 +306,7 @@ public struct AITaskList: View {
 
     private func taskRow(_ item: AITaskItem, depth: Int) -> some View {
         let clampedDepth = min(depth, 4)
-        let rowContent = HStack(alignment: .top, spacing: 8) {
+        let rowContent = AIWrappingRow(alignment: .top, spacing: 8) {
             AIIcon(item.status.iconName, size: iconSize)
                 .foregroundStyle(tint(for: item.status))
                 .padding(.top, 2)

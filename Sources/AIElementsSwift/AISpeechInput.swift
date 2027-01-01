@@ -245,6 +245,7 @@ public struct AISpeechInput: View {
             HStack(spacing: 8) {
                 row
             }
+            .aiControlBarTextSize()
         }
         .padding(padding)
         .liquidGlassSurface(style: .interactive, cornerRadius: cornerRadius)

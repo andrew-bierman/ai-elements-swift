@@ -803,7 +803,7 @@ public struct AIImagePreview<Content: View>: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if metadata.trimmedFileName != nil || metadata.metadataSummary != nil {
-                HStack(spacing: 8) {
+                AIWrappingRow(spacing: 8) {
                     if let fileName = metadata.trimmedFileName {
                         HStack(spacing: 4) {
                             AIIcon(.image, size: iconSize - 2)

@@ -195,7 +195,7 @@ public struct AIVoiceSelector: View {
             } label: {
                 HStack(spacing: 8) {
                     VStack(alignment: .leading, spacing: 3) {
-                        HStack(spacing: 6) {
+                        AIWrappingRow(spacing: 6) {
                             Text(voice.name)
                                 .font(.callout.weight(isSelected ? .semibold : .medium))
                             if let accent = voice.accent, !accent.isEmpty {
@@ -211,7 +211,7 @@ public struct AIVoiceSelector: View {
                                 .lineLimit(1)
                         }
                         if !voice.styleTags.isEmpty {
-                            HStack(spacing: 4) {
+                            AIWrappingRow(spacing: 4) {
                                 ForEach(voice.styleTags.prefix(3), id: \.self) { tag in
                                     Text(tag)
                                         .font(.caption2)

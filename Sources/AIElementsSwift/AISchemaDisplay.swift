@@ -259,7 +259,7 @@ public struct AISchemaDisplay: View {
         Button {
             isExpanded.toggle()
         } label: {
-            HStack(spacing: 8) {
+            AIWrappingRow(spacing: 8) {
                 AIIcon(.slidersHorizontal, size: 13)
                     .foregroundStyle(theme.accent)
                 Text(title)
@@ -314,7 +314,7 @@ public struct AISchemaDisplay: View {
     private func fieldRow(_ field: AISchemaProperty, depth: Int) -> some View {
         let clampedDepth = min(depth, 4)
         return VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 6) {
+            AIWrappingRow(spacing: 6) {
                 Text(field.name)
                     .font(.footnote.weight(.semibold).monospaced())
                 Text(field.type.label)

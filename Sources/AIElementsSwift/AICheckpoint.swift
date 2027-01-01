@@ -308,12 +308,12 @@ public struct AICheckpoint: View {
     // MARK: - Sections
 
     private var header: some View {
-        HStack(alignment: .top, spacing: 8) {
+        AIWrappingRow(alignment: .top, spacing: 8) {
             AIIcon(status.iconName, size: iconSize)
                 .foregroundStyle(statusTint)
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
+                AIWrappingRow(spacing: 6) {
                     Text(checkpoint.label)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.primary)
@@ -333,7 +333,7 @@ public struct AICheckpoint: View {
     }
 
     private var metadataRow: some View {
-        HStack(spacing: 6) {
+        AIWrappingRow(spacing: 6) {
             AIIcon(.clock, size: 11)
                 .foregroundStyle(theme.muted)
             Text(timestampLabel)

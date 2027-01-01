@@ -204,7 +204,7 @@ public struct AIConfirmation: View {
     // MARK: - Sections
 
     private var header: some View {
-        HStack(alignment: .top, spacing: 8) {
+        AIWrappingRow(alignment: .top, spacing: 8) {
             AIIcon(.wrench, size: iconSize).foregroundStyle(theme.accent)
             VStack(alignment: .leading, spacing: 2) {
                 Text(toolName).font(.headline).fixedSize(horizontal: false, vertical: true)
@@ -229,7 +229,7 @@ public struct AIConfirmation: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Parameters").font(.caption.weight(.semibold)).foregroundStyle(theme.muted)
             ForEach(parameters) { parameter in
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                AIWrappingRow(alignment: .firstTextBaseline, spacing: 6) {
                     Text(parameter.name).font(.footnote).foregroundStyle(theme.muted)
                     Text(parameter.displayValue).font(.footnote.monospaced())
                         .aiTextSelectionEnabled()

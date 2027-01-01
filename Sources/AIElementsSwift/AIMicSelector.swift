@@ -331,7 +331,7 @@ public struct AIMicSelector: View {
     }
 
     private var header: some View {
-        HStack(spacing: 8) {
+        AIWrappingRow(spacing: 8) {
             Image(systemName: isMuted ? "mic.slash.fill" : "mic.fill")
                 .font(.system(size: iconSize, weight: .medium))
                 .foregroundStyle(isMuted ? .red : theme.accent)
@@ -389,7 +389,7 @@ public struct AIMicSelector: View {
     }
 
     private var permissionBanner: some View {
-        HStack(spacing: 10) {
+        AIWrappingRow(spacing: 10) {
             Image(systemName: permission.systemImage)
                 .font(.system(size: iconSize, weight: .medium))
                 .foregroundStyle(permission == .undetermined ? .orange : .red)
@@ -417,7 +417,7 @@ public struct AIMicSelector: View {
     private func levelMeterBar(level: Double) -> some View {
         let segments = AIMicLevelMeter.segments(level: level, barCount: 14)
         let peak = AIMicLevelMeter.peakState(forNormalizedLevel: level)
-        return HStack(spacing: 10) {
+        return AIWrappingRow(spacing: 10) {
             Text(isMuted ? "Muted" : "Input")
                 .font(.caption2.weight(.medium))
                 .foregroundStyle(theme.muted)
@@ -510,7 +510,7 @@ public struct AIMicSelector: View {
             selectionTrigger += 1
             onSelect(device)
         } label: {
-            HStack(spacing: 10) {
+            AIWrappingRow(spacing: 10) {
                 Image(systemName: device.transport.systemImage)
                     .font(.system(size: iconSize, weight: .medium))
                     .foregroundStyle(isSelected ? theme.accent : theme.muted)
@@ -518,7 +518,7 @@ public struct AIMicSelector: View {
                     .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 6) {
+                    AIWrappingRow(spacing: 6) {
                         Text(device.name)
                             .font(.callout.weight(isSelected ? .semibold : .regular))
                             .foregroundStyle(device.isAvailable ? .primary : theme.muted)

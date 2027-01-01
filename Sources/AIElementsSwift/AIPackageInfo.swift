@@ -705,7 +705,7 @@ public struct AIPackageInfo: View {
     // MARK: - Header
 
     private var header: some View {
-        HStack(alignment: .top, spacing: 10) {
+        AIWrappingRow(alignment: .top, spacing: 10) {
             Image(systemName: ecosystem.systemName)
                 .font(.system(size: iconSize, weight: .medium))
                 .foregroundStyle(ecosystem.tintColor)
@@ -713,7 +713,7 @@ public struct AIPackageInfo: View {
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
+                AIWrappingRow(spacing: 6) {
                     Text(verbatim: name)
                         .font(.footnote.weight(.semibold).monospaced())
                         .lineLimit(1)
@@ -787,7 +787,7 @@ public struct AIPackageInfo: View {
     // MARK: - Version & Upgrade Row
 
     private var versionRow: some View {
-        HStack(spacing: 8) {
+        AIWrappingRow(spacing: 8) {
             if let currentVersion, hasNonEmpty(currentVersion),
                let targetVersion, hasNonEmpty(targetVersion)
             {
@@ -975,7 +975,7 @@ public struct AIPackageInfo: View {
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(advisories) { advisory in
                     VStack(alignment: .leading, spacing: 4) {
-                        HStack(spacing: 6) {
+                        AIWrappingRow(spacing: 6) {
                             Image(systemName: advisory.severity.systemName)
                                 .font(.system(size: badgeIconSize, weight: .semibold))
                                 .foregroundStyle(advisory.severity.color)
@@ -1051,7 +1051,7 @@ public struct AIPackageInfo: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(dependencies) { dependency in
-                    HStack(spacing: 8) {
+                    AIWrappingRow(spacing: 8) {
                         Text(verbatim: dependency.name)
                             .font(.footnote.monospaced())
                             .foregroundStyle(.primary)

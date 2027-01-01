@@ -171,13 +171,13 @@ public struct AIAgentCard: View {
     }
 
     private var headerRow: some View {
-        HStack(alignment: .center, spacing: 10) {
+        AIWrappingRow(alignment: .center, spacing: 10) {
             AIIcon(.cpu, size: iconSize)
                 .foregroundStyle(status.isActive ? theme.accent : theme.muted)
                 .frame(width: 30, height: 30)
 
             VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
+                AIWrappingRow(spacing: 6) {
                     Text(name)
                         .font(.subheadline.weight(.semibold))
                     if let role, !role.isEmpty {
@@ -233,7 +233,7 @@ public struct AIAgentCard: View {
     }
 
     private var footerRow: some View {
-        HStack(spacing: 8) {
+        AIWrappingRow(spacing: 8) {
             if let summary = metrics?.summaryText {
                 Text(summary)
                     .font(.caption2.monospacedDigit())

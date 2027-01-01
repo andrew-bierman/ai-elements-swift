@@ -667,7 +667,7 @@ public struct AIEnvironmentVariables: View {
     // MARK: - Header
 
     private var header: some View {
-        HStack(spacing: 10) {
+        AIWrappingRow(spacing: 10) {
             Image(systemName: summary.secretCount > 0 ? "lock.shield" : "slider.horizontal.3")
                 .font(.system(size: iconSize, weight: .medium))
                 .foregroundStyle(summary.secretCount > 0 ? Color.orange : theme.muted)
@@ -675,7 +675,7 @@ public struct AIEnvironmentVariables: View {
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
+                AIWrappingRow(spacing: 6) {
                     Text(verbatim: title)
                         .font(.footnote.weight(.semibold))
                         .lineLimit(1)
@@ -901,9 +901,9 @@ public struct AIEnvironmentVariables: View {
             visibleSuffixCount: visibleSecretSuffixCount
         )
 
-        return HStack(alignment: .center, spacing: 8) {
+        return AIWrappingRow(alignment: .center, spacing: 8) {
             VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
+                AIWrappingRow(spacing: 6) {
                     if variable.isSecret {
                         Image(systemName: isRevealed ? "lock.open.fill" : "lock.fill")
                             .font(.system(size: max(10, badgeIconSize - 1), weight: .semibold))

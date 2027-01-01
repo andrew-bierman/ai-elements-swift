@@ -189,7 +189,7 @@ public struct AIPromptTemplatePicker: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack {
+            AIWrappingRow {
                 Text(title)
                     .font(.headline)
                 Spacer()
@@ -290,14 +290,14 @@ public struct AIPromptTemplatePicker: View {
                     slotValues = template.defaultValues
                 }
             } label: {
-                HStack(alignment: .top, spacing: 10) {
+                AIWrappingRow(alignment: .top, spacing: 10) {
                     AIIcon(template.category.icon, size: 14)
                         .foregroundStyle(theme.accent)
                         .padding(.top, 2)
                         .accessibilityHidden(true)
 
                     VStack(alignment: .leading, spacing: 2) {
-                        HStack(spacing: 6) {
+                        AIWrappingRow(spacing: 6) {
                             Text(template.title)
                                 .font(.footnote.weight(.semibold))
                                 .foregroundStyle(.primary)
@@ -353,7 +353,7 @@ public struct AIPromptTemplatePicker: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .aiTextSelectionEnabled()
 
-                HStack(spacing: 8) {
+                AIWrappingRow(spacing: 8) {
                     Button {
                         selectionTrigger += 1
                         onInsert(template, rendered)

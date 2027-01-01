@@ -463,7 +463,7 @@ public struct AIJSONInspector: View {
     }
 
     private var header: some View {
-        HStack(spacing: 8) {
+        AIWrappingRow(spacing: 8) {
             Image(systemName: "curlybraces")
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(theme.accent)
@@ -586,7 +586,7 @@ public struct AIJSONInspector: View {
     }
 
     private func jsonRow(_ row: AIJSONTreeRow) -> some View {
-        HStack(spacing: 6) {
+        AIWrappingRow(spacing: 6) {
             if row.isExpandable {
                 Button {
                     interactionTrigger += 1

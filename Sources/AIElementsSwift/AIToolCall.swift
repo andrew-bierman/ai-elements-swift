@@ -167,7 +167,7 @@ public struct AIToolCall: View {
     }
 
     private func headerRow(showsChevron: Bool) -> some View {
-        HStack(spacing: 10) {
+        AIWrappingRow(spacing: 10) {
             AIIcon(category.iconName, size: iconSize)
                 .foregroundStyle(status == .running ? theme.accent : theme.muted)
                 .frame(width: 28, height: 28)
@@ -243,7 +243,7 @@ public struct AIToolCall: View {
                 .foregroundStyle(theme.muted)
             VStack(alignment: .leading, spacing: 4) {
                 ForEach(arguments) { argument in
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    AIWrappingRow(alignment: .firstTextBaseline, spacing: 8) {
                         Text(argument.name)
                             .font(.caption.weight(.medium))
                             .foregroundStyle(theme.muted)
@@ -359,7 +359,7 @@ public struct AIToolCall: View {
     }
 
     private var actionRow: some View {
-        HStack(spacing: 8) {
+        AIWrappingRow(spacing: 8) {
             if canRetry, let onRetry {
                 Button {
                     actionTrigger += 1
@@ -457,7 +457,7 @@ public struct AIToolCallGroup: View {
             Button {
                 isExpanded.toggle()
             } label: {
-                HStack(spacing: 8) {
+                AIWrappingRow(spacing: 8) {
                     AIIcon(.wrench, size: 14)
                         .foregroundStyle(groupSummary.runningCount > 0 ? theme.accent : theme.muted)
                     VStack(alignment: .leading, spacing: 1) {

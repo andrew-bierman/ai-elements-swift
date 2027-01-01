@@ -228,13 +228,13 @@ public struct AIAttachmentGallery: View {
     }
 
     private var header: some View {
-        HStack {
+        AIWrappingRow {
             Text(summaryText)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(theme.muted)
             Spacer()
             if allowsLayoutToggle {
-                HStack(spacing: 4) {
+                AIWrappingRow(spacing: 4) {
                     ForEach(AIAttachmentGalleryLayout.allCases, id: \.self) { option in
                         let isSelected = layout == option
                         Button {
@@ -286,7 +286,7 @@ public struct AIAttachmentGallery: View {
     }
 
     private func listRow(_ item: AIAttachmentEntry) -> some View {
-        HStack(spacing: 10) {
+        AIWrappingRow(spacing: 10) {
             AIIcon(item.kind.iconName, size: 15)
                 .foregroundStyle(theme.accent)
                 .frame(width: 32, height: 32)

@@ -104,3 +104,26 @@ struct ConfirmationInputTests {
         #expect(AIConfirmation.masking([token], in: "{\"token\": \"abc\"}") == "{\"token\": \"••••••\"}")
     }
 }
+
+@Suite("Rows at accessibility text sizes")
+struct WrappingRowTests {
+    private func shape(_ widths: [CGFloat]) -> [[Int]] {
+        AIWrappingRowLayout.lines(widths: widths, available: 300, spacing: 8).map { $0.map(\.index) }
+    }
+
+    @Test("Parts that fit share a line")
+    func fits() { #expect(shape([20, 100, 100]) == [[0, 1, 2]]) }
+
+    @Test("Long text stays beside its icon, and what follows moves below")
+    func iconAndTitle() { #expect(shape([30, 500, 120, 20]) == [[0, 1], [2, 3]]) }
+
+    @Test("Long text after other text starts its own line")
+    func titleAndDetails() { #expect(shape([200, 250]) == [[0], [1]]) }
+
+    @Test("No part is wider than the row")
+    func widths() {
+        for line in AIWrappingRowLayout.lines(widths: [30, 500, 900, 40], available: 300, spacing: 8) {
+            for part in line { #expect(part.x + part.width <= 300) }
+        }
+    }
+}

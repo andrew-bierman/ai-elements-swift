@@ -259,7 +259,7 @@ public struct AIChainOfThought: View {
         return Button {
             isExpanded.toggle()
         } label: {
-            HStack(spacing: 10) {
+            AIWrappingRow(spacing: 10) {
                 AIIcon(.brain, size: headerIconSize)
                     .foregroundStyle(summary.isActive ? theme.accent : theme.muted)
 
@@ -325,7 +325,7 @@ public struct AIChainOfThought: View {
             }
 
             VStack(alignment: .leading, spacing: 6) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                AIWrappingRow(alignment: .firstTextBaseline, spacing: 6) {
                     Text(step.title)
                         .font(.footnote.weight(.medium))
                         .foregroundStyle(.primary)

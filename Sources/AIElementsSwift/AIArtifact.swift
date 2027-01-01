@@ -156,7 +156,7 @@ public struct AIArtifact: View {
     // MARK: - Header
 
     private var header: some View {
-        HStack(alignment: .center, spacing: 10) {
+        AIWrappingRow(alignment: .center, spacing: 10) {
             Image(systemName: "doc.text")
                 .font(.system(size: iconSize, weight: .medium))
                 .foregroundStyle(theme.accent)
@@ -242,7 +242,7 @@ public struct AIArtifact: View {
     }
 
     private var actions: some View {
-        HStack(spacing: 8) {
+        AIWrappingRow(spacing: 8) {
             actionButton(systemName: didCopy ? "checkmark" : "doc.on.doc",
                          label: didCopy ? "Copied" : "Copy") {
                 copy()

@@ -165,7 +165,8 @@ public struct AIConversationSearchBar: View {
                     navButton(.x, label: "Close search", enabled: true, action: onClose)
                 }
             }
-            HStack(spacing: 6) {
+            .aiControlBarTextSize()
+            AIWrappingRow(spacing: 6) {
                 ForEach(AIConversationSearchFilter.allCases) { option in
                     pill(option)
                 }

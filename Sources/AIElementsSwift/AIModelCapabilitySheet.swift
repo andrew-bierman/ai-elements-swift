@@ -125,7 +125,7 @@ public struct AIModelCapabilitySheet: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
+            AIWrappingRow {
                 Text("Compare models").font(.headline)
                 Spacer()
                 if let onDismiss {
@@ -157,7 +157,7 @@ public struct AIModelCapabilitySheet: View {
         let selected = model.id == selectedID
         return Button { onSelect(model) } label: {
             VStack(alignment: .leading, spacing: 8) {
-                HStack {
+                AIWrappingRow {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(model.name).font(.callout.weight(.semibold))
                         Text(model.provider).font(.caption).foregroundStyle(theme.muted)
@@ -165,14 +165,14 @@ public struct AIModelCapabilitySheet: View {
                     Spacer()
                     if selected { AIIcon(.check, size: 12).foregroundStyle(theme.accent) }
                 }
-                HStack(spacing: 6) {
+                AIWrappingRow(spacing: 6) {
                     badge("\(model.contextLabel) context", highlighted: model.id == comparison.largestContextID)
                     if model.id == comparison.cheapestInputID && models.count > 1 {
                         badge("Lowest price", highlighted: true)
                     }
                 }
                 Text(model.priceLabel).font(.caption.monospacedDigit()).foregroundStyle(theme.muted)
-                HStack(spacing: 6) {
+                AIWrappingRow(spacing: 6) {
                     ForEach(model.sortedModalities) { modality in
                         Image(systemName: modality.systemImage)
                             .font(.caption)

@@ -363,7 +363,7 @@ public struct AIFileTree: View {
 
     private var header: some View {
         let counts = nodeCounts
-        return HStack(spacing: 8) {
+        return AIWrappingRow(spacing: 8) {
             Image(systemName: "folder")
                 .font(.system(size: iconSize, weight: .medium))
                 .foregroundStyle(theme.muted)

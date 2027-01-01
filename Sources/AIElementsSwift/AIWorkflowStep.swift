@@ -139,7 +139,7 @@ public struct AIWorkflowStep: View {
 
     private var headerContent: some View {
         let tint = statusTint(status)
-        return HStack(alignment: .center, spacing: 10) {
+        return AIWrappingRow(alignment: .center, spacing: 10) {
             ZStack {
                 Circle().fill(tint.opacity(0.14))
                 AIIcon(status.icon, size: badgeIconSize + 2)

@@ -301,14 +301,14 @@ public struct AIMCPServerCard: View {
                 interactionTrigger += 1
                 isExpanded.toggle()
             } label: {
-                HStack(spacing: 10) {
+                AIWrappingRow(spacing: 10) {
                     Image(systemName: server.state.systemImage)
                         .font(.system(size: iconSize + 1, weight: .semibold))
                         .foregroundStyle(stateColor)
                         .accessibilityHidden(true)
 
                     VStack(alignment: .leading, spacing: 2) {
-                        HStack(spacing: 6) {
+                        AIWrappingRow(spacing: 6) {
                             Text(server.name)
                                 .font(.footnote.weight(.semibold))
                                 .foregroundStyle(.primary)
@@ -390,9 +390,9 @@ public struct AIMCPServerCard: View {
     }
 
     private func toolRow(_ tool: AIMCPToolDescriptor) -> some View {
-        HStack(spacing: 8) {
+        AIWrappingRow(spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
+                AIWrappingRow(spacing: 6) {
                     Text(tool.name)
                         .font(.caption.monospaced().weight(.medium))
                         .foregroundStyle(tool.isEnabled ? .primary : theme.muted)
@@ -479,7 +479,7 @@ public struct AIMCPServerList: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack {
+            AIWrappingRow {
                 Text(title)
                     .font(.headline)
                 Spacer()
@@ -488,7 +488,7 @@ public struct AIMCPServerList: View {
                     .foregroundStyle(theme.muted)
             }
 
-            HStack(spacing: 6) {
+            AIWrappingRow(spacing: 6) {
                 ForEach(AIMCPServerFilterMode.allCases, id: \.self) { option in
                     let isSelected = mode == option
                     Button {

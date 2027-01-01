@@ -116,7 +116,7 @@ public struct AIPlan: View {
             isExpanded.toggle()
         } label: {
             VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 8) {
+                AIWrappingRow(spacing: 8) {
                     AIIcon(.bookOpen, size: iconSize)
                         .foregroundStyle(theme.accent)
                     Text(title)
@@ -161,7 +161,7 @@ public struct AIPlan: View {
 
     private func stepRow(_ step: AIPlanStep) -> some View {
         let tint = statusTint(step.status)
-        return HStack(alignment: .top, spacing: 10) {
+        return AIWrappingRow(alignment: .top, spacing: 10) {
             AIIcon(step.status.icon, size: indicatorSize)
                 .foregroundStyle(tint)
                 .frame(width: indicatorSize, height: indicatorSize)

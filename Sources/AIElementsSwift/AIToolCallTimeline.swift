@@ -137,7 +137,7 @@ public struct AIToolCallTimeline: View {
     }
 
     private func header(now: Date) -> some View {
-        HStack(spacing: 6) {
+        AIWrappingRow(spacing: 6) {
             Text(summaryText).font(.footnote.weight(.semibold))
             Spacer(minLength: 8)
             if let total = AIToolCallTimelineFormat.totalDuration(steps, at: now),
@@ -166,7 +166,7 @@ public struct AIToolCallTimeline: View {
                         if isOpen { expanded.remove(step.id) } else { expanded.insert(step.id) }
                     }
                 } label: {
-                    HStack(spacing: 6) {
+                    AIWrappingRow(spacing: 6) {
                         Text(step.title).font(.footnote.weight(.medium))
                         Spacer(minLength: 8)
                         if let label = AIToolCallTimelineFormat.duration(step.duration(at: now)) {

@@ -855,7 +855,7 @@ public struct AIStackTrace: View {
     // MARK: - Header
 
     private var header: some View {
-        HStack(alignment: .top, spacing: 10) {
+        AIWrappingRow(alignment: .top, spacing: 10) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.system(size: iconSize, weight: .semibold))
                 .foregroundStyle(.red)
@@ -890,7 +890,7 @@ public struct AIStackTrace: View {
     }
 
     private var frameCountSummary: some View {
-        HStack(spacing: 6) {
+        AIWrappingRow(spacing: 6) {
             Text("\(parsed.frames.count) \(parsed.frames.count == 1 ? "frame" : "frames")")
                 .font(.caption2.monospacedDigit())
                 .foregroundStyle(theme.muted)
@@ -1025,7 +1025,7 @@ public struct AIStackTrace: View {
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 3) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                AIWrappingRow(alignment: .firstTextBaseline, spacing: 6) {
                     Text(frame.displaySymbol)
                         .font(.system(.footnote, design: .monospaced).weight(frame.origin.isDimmed ? .regular : .semibold))
                         .foregroundStyle(frame.origin.isDimmed ? theme.muted : Color.primary)

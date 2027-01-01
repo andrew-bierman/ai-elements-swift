@@ -169,7 +169,7 @@ public struct AIQueue: View {
         Button {
             isExpanded.toggle()
         } label: {
-            HStack(spacing: 8) {
+            AIWrappingRow(spacing: 8) {
                 AIIcon(.panelLeft, size: iconSize).foregroundStyle(theme.accent)
                 Text("Queue").font(.footnote.weight(.semibold))
                 Text("\(items.count)")
@@ -206,7 +206,7 @@ public struct AIQueue: View {
     }
 
     private func row(for item: AIQueueItem, at index: Int) -> some View {
-        HStack(alignment: .top, spacing: 8) {
+        AIWrappingRow(alignment: .top, spacing: 8) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(item.title).font(.footnote.weight(.medium))
                     .fixedSize(horizontal: false, vertical: true)

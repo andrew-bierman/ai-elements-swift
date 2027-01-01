@@ -479,7 +479,7 @@ public struct AIModelPickerCatalog: View {
         } label: {
             HStack(alignment: .center, spacing: 10) {
                 VStack(alignment: .leading, spacing: 3) {
-                    HStack(spacing: 6) {
+                    AIWrappingRow(spacing: 6) {
                         Text(model.name)
                             .font(.callout.weight(isSelected ? .semibold : .medium))
                             .lineLimit(1)
@@ -507,7 +507,7 @@ public struct AIModelPickerCatalog: View {
                             .font(.caption2)
                             .foregroundStyle(.orange)
                     } else if !model.capabilities.isEmpty || model.contextWindowTokens != nil {
-                        HStack(spacing: 6) {
+                        AIWrappingRow(spacing: 6) {
                             if let context = AIModelCatalog.formatContextWindow(model.contextWindowTokens) {
                                 Text("\(context) ctx")
                                     .font(.caption2.monospacedDigit())

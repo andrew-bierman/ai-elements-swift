@@ -330,7 +330,7 @@ public struct AITestResults: View {
     // MARK: - Header & Progress
 
     private var header: some View {
-        HStack(spacing: 8) {
+        AIWrappingRow(spacing: 8) {
             Image(systemName: summary.overallStatus.systemName)
                 .font(.system(size: iconSize + 1, weight: .semibold))
                 .foregroundStyle(summary.overallStatus.color)
@@ -459,7 +459,7 @@ public struct AITestResults: View {
             Button {
                 toggleSuite(suite.id)
             } label: {
-                HStack(spacing: 8) {
+                AIWrappingRow(spacing: 8) {
                     AIChevron(isExpanded: isExpanded)
 
                     Image(systemName: suiteSummary.overallStatus.systemName)
@@ -513,7 +513,7 @@ public struct AITestResults: View {
         let isFailureExpanded = expandedFailureIDs.contains(testCase.id)
 
         return VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) {
+            AIWrappingRow(spacing: 8) {
                 Image(systemName: testCase.status.systemName)
                     .font(.system(size: iconSize - 1, weight: .medium))
                     .foregroundStyle(testCase.status.color)
@@ -572,7 +572,7 @@ public struct AITestResults: View {
     }
 
     private func failureBox(_ message: String) -> some View {
-        HStack(alignment: .top, spacing: 8) {
+        AIWrappingRow(alignment: .top, spacing: 8) {
             Text(message)
                 .font(.caption.monospaced())
                 .foregroundStyle(.red)

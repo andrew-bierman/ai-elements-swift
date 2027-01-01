@@ -767,7 +767,7 @@ public struct AIDiffView: View {
 
     private func singleFileHeader(_ file: AIDiffFile) -> some View {
         let isCollapsed = collapsedFileIDs.contains(file.id)
-        return HStack(spacing: 8) {
+        return AIWrappingRow(spacing: 8) {
             Button {
                 toggleFile(file.id)
             } label: {
@@ -801,7 +801,7 @@ public struct AIDiffView: View {
     }
 
     private var multiFileHeader: some View {
-        HStack(spacing: 8) {
+        AIWrappingRow(spacing: 8) {
             Image(systemName: "doc.text.magnifyingglass")
                 .font(.system(size: iconSize, weight: .medium))
                 .foregroundStyle(theme.muted)
@@ -824,7 +824,7 @@ public struct AIDiffView: View {
         return Button {
             toggleFile(file.id)
         } label: {
-            HStack(spacing: 8) {
+            AIWrappingRow(spacing: 8) {
                 AIChevron(isExpanded: !isCollapsed)
 
                 Image(systemName: file.status.systemName)

@@ -265,7 +265,7 @@ public struct AIPromptComposer<LeadingTools: View, TrailingTools: View>: View {
                     }
                     .accessibilityLabel(placeholder)
             } footer: {
-                footerBar
+                footerBar.aiControlBarTextSize()
             }
         }
         .animation(AIHIG.shouldAnimate(reduceMotion: reduceMotion) ? .easeInOut(duration: 0.18) : nil, value: attachments.count)

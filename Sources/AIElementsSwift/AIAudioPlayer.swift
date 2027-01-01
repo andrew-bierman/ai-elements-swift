@@ -275,6 +275,7 @@ public struct AIAudioPlayer: View {
                 speedSelector
             }
         }
+        .aiControlBarTextSize()
         .aiContentGroup()
         .animation(animate ? .easeInOut(duration: 0.16) : nil, value: isPlaying)
         .animation(animate ? .easeInOut(duration: 0.16) : nil, value: isLoading)

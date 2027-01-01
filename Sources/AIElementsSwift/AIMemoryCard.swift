@@ -172,7 +172,7 @@ public struct AIMemoryCard: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .top, spacing: 8) {
+            AIWrappingRow(alignment: .top, spacing: 8) {
                 Image(systemName: item.category.systemImage)
                     .font(.system(size: iconSize, weight: .medium))
                     .foregroundStyle(theme.accent)
@@ -180,7 +180,7 @@ public struct AIMemoryCard: View {
                     .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 6) {
+                    AIWrappingRow(spacing: 6) {
                         Text(item.title)
                             .font(.footnote.weight(.semibold))
                             .foregroundStyle(.primary)
@@ -227,7 +227,7 @@ public struct AIMemoryCard: View {
                 .aiTextSelectionEnabled()
 
             if !item.tags.isEmpty || (item.source != nil && !(item.source?.isEmpty ?? true)) {
-                HStack(spacing: 6) {
+                AIWrappingRow(spacing: 6) {
                     if let source = item.source, !source.isEmpty {
                         Text(source)
                             .font(.caption2)
@@ -330,7 +330,7 @@ public struct AIMemoryList: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack {
+            AIWrappingRow {
                 Text(title)
                     .font(.headline)
                 Spacer()

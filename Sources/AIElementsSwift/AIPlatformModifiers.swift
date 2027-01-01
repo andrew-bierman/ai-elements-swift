@@ -135,6 +135,12 @@ extension View {
         background(isSelected ? AnyShapeStyle(.tint.opacity(0.15)) : AnyShapeStyle(.clear), in: .rect(cornerRadius: 8))
     }
 
+    /// Caps a bar of icons and short labels at the first accessibility size, as system bars do, so it still fits
+    /// across a phone. Use it on the bar only; text people read follows the full size.
+    func aiControlBarTextSize() -> some View {
+        dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
+
     /// Buttons that settle a request are large on iPhone and iPad, where the regular size is under 44 pt.
     @ViewBuilder
     func aiDecisionControlSize() -> some View {
