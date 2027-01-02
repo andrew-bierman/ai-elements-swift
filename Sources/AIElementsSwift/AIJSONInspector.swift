@@ -465,7 +465,7 @@ public struct AIJSONInspector: View {
     private var header: some View {
         AIWrappingRow(spacing: 8) {
             Image(systemName: "curlybraces")
-                .font(.system(size: 13, weight: .semibold))
+                .aiScaledFont(size: 13, weight: .semibold)
                 .foregroundStyle(theme.accent)
                 .accessibilityHidden(true)
 
@@ -494,7 +494,7 @@ public struct AIJSONInspector: View {
                     expandedPaths = areAllExpanded ? ["$"] : allExpandablePaths
                 } label: {
                     Image(systemName: areAllExpanded ? "rectangle.compress.vertical" : "rectangle.expand.vertical")
-                        .font(.system(size: 13, weight: .medium))
+                        .aiScaledFont(size: 13, weight: .medium)
                         .foregroundStyle(theme.muted)
                         .frame(
                             minWidth: theme.minimumInteractiveSize,

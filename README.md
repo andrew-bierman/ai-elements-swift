@@ -34,7 +34,7 @@ Upgrading from 1.x? Read [Migrating to 2.0](docs/MIGRATING_TO_2.md).
 
 `Demo/` contains **AI Elements Demo**, a native iOS and macOS SwiftUI app built entirely from the package. **Chat** streams a scripted reply with reasoning, tools, tables, code and sources. **Components** lists every component with sample content, searchable and grouped. Switch between light and dark from the Options menu. On the Mac both live in one sidebar.
 
-![AI Elements Demo on iPhone](docs/demo/screenshots/overview.png)
+![The demo chat on iPhone in light and dark](docs/demo/screenshots/overview.png)
 
 The Xcode project is generated from `Demo/project.yml` with [XcodeGen](https://github.com/yonaskolb/XcodeGen) and is not committed:
 

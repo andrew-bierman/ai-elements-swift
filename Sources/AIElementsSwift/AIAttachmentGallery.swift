@@ -179,6 +179,7 @@ public struct AIAttachmentGallery: View {
 
     private let summaryText: String
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.aiElementsTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 18
@@ -206,7 +207,7 @@ public struct AIAttachmentGallery: View {
             VStack(alignment: .leading, spacing: 10) {
                 header
                 if layout == .grid {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 10, alignment: .top)], spacing: 10) {
+                    LazyVGrid(columns: gridColumns, spacing: 10) {
                         ForEach(items) { item in
                             gridCard(item)
                         }
@@ -252,12 +253,18 @@ public struct AIAttachmentGallery: View {
         }
     }
 
+    /// One column at accessibility text sizes, where two would leave no room for a name.
+    private var gridColumns: [GridItem] {
+        let size: GridItem.Size = dynamicTypeSize.isAccessibilitySize ? .flexible() : .adaptive(minimum: 150)
+        return [GridItem(size, spacing: 10, alignment: .top)]
+    }
+
     private func gridCard(_ item: AIAttachmentEntry) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .top) {
                 AIIcon(item.kind.iconName, scaledSize: iconSize)
                     .foregroundStyle(theme.accent)
-                    .frame(width: 34, height: 34)
+                    .frame(minWidth: 34, minHeight: 34)
                 Spacer()
                 if let onRemove {
                     removeButton(for: item, handler: onRemove)
@@ -267,7 +274,6 @@ public struct AIAttachmentGallery: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.title)
                     .font(.footnote.weight(.semibold))
-                    .lineLimit(1)
                 metadataLine(for: item)
             }
 
@@ -294,7 +300,6 @@ public struct AIAttachmentGallery: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(item.title)
                     .font(.footnote.weight(.semibold))
-                    .lineLimit(1)
                 metadataLine(for: item)
                 uploadIndicator(for: item.uploadState)
             }
@@ -346,7 +351,6 @@ public struct AIAttachmentGallery: View {
             Text(parts.joined(separator: " · "))
                 .font(.caption2)
                 .foregroundStyle(theme.muted)
-                .lineLimit(1)
         }
     }
 
@@ -371,7 +375,6 @@ public struct AIAttachmentGallery: View {
                 Text(state.label)
                     .font(.caption2)
                     .foregroundStyle(.red)
-                    .lineLimit(1)
             }
         }
     }
