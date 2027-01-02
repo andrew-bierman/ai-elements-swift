@@ -184,7 +184,7 @@ public struct AIMessageToolbar: View {
             perform(action)
         } label: {
             Image(systemName: confirmed ? action.confirmedSystemImage : action.systemImage)
-                .font(.system(size: 14, weight: .medium))
+                .font(.footnote.weight(.medium))
                 .foregroundStyle(confirmed ? Color.green : theme.muted)
                 .frame(
                     minWidth: AIHIG.hitTargetSize(for: 0, minimum: theme.minimumInteractiveSize - 8),

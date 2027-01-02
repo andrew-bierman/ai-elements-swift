@@ -354,7 +354,7 @@ public struct AIMicSelector: View {
                 } label: {
                     HStack(spacing: 4) {
                         Image(systemName: isMuted ? "mic.slash" : "mic")
-                            .font(.system(size: 12, weight: .medium))
+                            .font(.caption.weight(.medium))
                         Text(isMuted ? "Muted" : "Mute")
                             .font(.caption.weight(.medium))
                     }

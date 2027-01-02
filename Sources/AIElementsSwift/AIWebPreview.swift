@@ -157,7 +157,7 @@ public struct AIWebPreview<Content: View>: View {
     private var addressBar: some View {
         HStack(spacing: 6) {
             Image(systemName: AIWebPreviewAddress.isSecure(url) ? "lock.fill" : "globe")
-                .font(.system(size: 11))
+                .font(.caption)
                 .foregroundStyle(theme.muted)
                 .accessibilityHidden(true)
             Text(AIWebPreviewAddress.displayString(for: url))

@@ -149,7 +149,7 @@ public struct AIConversationExportSheet: View {
             }
             ScrollView {
                 Text(preview.text)
-                    .font(.system(size: 12, design: .monospaced))
+                    .font(.caption.monospaced())
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }

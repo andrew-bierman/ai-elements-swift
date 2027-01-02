@@ -393,7 +393,7 @@ public struct AIModelPickerCatalog: View {
                     } label: {
                         HStack(spacing: 4) {
                             Image(systemName: capability.systemName)
-                                .font(.system(size: 11, weight: .medium))
+                                .font(.caption.weight(.medium))
                                 .accessibilityHidden(true)
                             Text(capability.label)
                                 .font(.caption.weight(.medium))
@@ -515,7 +515,7 @@ public struct AIModelPickerCatalog: View {
                             ForEach(model.capabilities.prefix(4)) { capability in
                                 HStack(spacing: 2) {
                                     Image(systemName: capability.systemName)
-                                        .font(.system(size: 9))
+                                        .font(.caption2)
                                         .accessibilityHidden(true)
                                     Text(capability.label)
                                         .font(.caption2)
