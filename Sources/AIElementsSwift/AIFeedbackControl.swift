@@ -175,7 +175,7 @@ public struct AIFeedbackControl: View {
             report()
         } label: {
             Image(systemName: isSelected ? value.selectedSystemImage : value.systemImage)
-                .font(.footnote.weight(.medium))
+                .aiScaledFont(size: 14, weight: .medium)
                 .foregroundStyle(isSelected ? theme.accent : theme.muted)
                 .frame(
                     minWidth: theme.minimumInteractiveSize,

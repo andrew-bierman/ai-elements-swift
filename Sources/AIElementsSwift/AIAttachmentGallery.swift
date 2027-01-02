@@ -264,7 +264,7 @@ public struct AIAttachmentGallery: View {
             HStack(alignment: .top) {
                 AIIcon(item.kind.iconName, scaledSize: iconSize)
                     .foregroundStyle(theme.accent)
-                    .frame(width: 34, height: 34)
+                    .frame(minWidth: 34, minHeight: 34)
                 Spacer()
                 if let onRemove {
                     removeButton(for: item, handler: onRemove)

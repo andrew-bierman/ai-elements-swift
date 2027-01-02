@@ -13,7 +13,7 @@ struct TextScalingTests {
             let source = try String(contentsOf: file, encoding: .utf8)
             #expect(
                 source.firstMatch(of: #/\.system\(size: *[0-9]/#) == nil,
-                "\(file.lastPathComponent): use a text style or a scaled size")
+                "\(file.lastPathComponent): use a text style or aiScaledFont")
         }
     }
 }
