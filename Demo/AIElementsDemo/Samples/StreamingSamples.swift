@@ -7,7 +7,7 @@ struct StreamingTextSample: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
             AIStreamingText(
-                "## Streaming overview\n\nHere is a **partial bold phrase with an open code block:\n\n```swift\nfunc greet(_ name: String) -> String {\n    \"Hello, \\(name)!\"",
+                "## Streaming overview\n\nHere is a **bold phrase**, then a code block that is still being written:\n\n```swift\nfunc greet(_ name: String) -> String {\n    \"Hello, \\(name)!\"",
                 state: .streaming,
                 cursorStyle: .bar,
                 metrics: AIStreamingMetrics(tokenCount: 142, tokensPerSecond: 68.4, elapsedSeconds: 2.1),
